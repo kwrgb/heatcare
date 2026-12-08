@@ -38,7 +38,7 @@ Sources: [Maricopa County Public Health, 2024 heat deaths](https://www.maricopa.
   <img src="docs/storyline/img/ending-911.jpg" alt="Elena calls 911 and paramedics arrive" width="32%">
 </p>
 
-The story has 15 endings across two streets, the same count the demo keeps as you play. The [storyline map](https://kwrgb.github.io/heatcare/storyline/) shows each one, the path that leads there, and what HeatCare did along the way. All people, places, phone numbers and medicines are simulated. Illustrations made with Google Cloud.
+The story has 15 endings across two streets, the same count the demo keeps as you play. The [storyline map](https://kwrgb.github.io/heatcare/storyline/) shows every fork in the story and what HeatCare does at each one. Three endings are open there; the rest stay sealed until you play them. All people, places, phone numbers and medicines are simulated.
 
 ## Try it
 
