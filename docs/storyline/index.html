@@ -413,6 +413,7 @@ tabs.forEach(function(t){
   });
 });
 
+window.addEventListener("hashchange", function(){ var k = location.hash.slice(1); if (E[k] && k !== current) { select(E[k].street); open(k); } });
 var h = location.hash.slice(1);
 if (E[h]) { select(E[h].street); open(h); } else { render(); }
 })();
