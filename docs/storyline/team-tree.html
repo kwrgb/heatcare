@@ -69,6 +69,9 @@ h2{font-family:var(--serif);font-size:26px;margin:26px 0 4px}
 /* go-to */
 .g{background:#fbf6ec;border:1.5px dashed var(--line);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.3;color:var(--muted)}
 .g b{color:var(--ink);display:block}
+.n.main{box-shadow:0 0 0 4px #f6c445,0 6px 16px rgba(60,40,20,.12)}
+.a.main{background:#fde7a6;font-weight:700}
+.legend .l-main{width:22px;height:8px;border-radius:4px;background:#f6c445}
 .bonus{margin-top:14px;color:var(--muted)}
 footer{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--rule);padding-top:14px}
 @media (prefers-reduced-motion:reduce){.e{transition:none}.e:hover{transform:none}}
@@ -83,6 +86,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid 
   <h1>Every choice, every ending</h1>
   <p class="lede">Each black box is a choice someone in the story makes. Follow any answer down and it always reaches an ending. No path is a dead end.</p>
   <div class="legend">
+    <span><i class="l-main"></i><b style="color:var(--ink)">Main demo path</b> (the one we present)</span>
     <span><i class="l-hc"></i>HeatCare acts on its own</span>
     <span><i class="l-q"></i>A person decides</span>
     <span><i class="l-ok"></i>Confirmed OK</span>
@@ -190,6 +194,18 @@ var WALTER = hc("Thursday 10:00 · HeatCare calls Walter's landline. It calls ag
     ["No answer, twice", WP]
   ]));
 
+// the main demo path (the one we present)
+function mainPath(root, picks){
+  var n = root, i = 0;
+  while (n) {
+    n.main = true;
+    if (n.k === "hc") n = n.next;
+    else if (n.k === "q") { var a = n.ans.filter(function(x){ return x.t === picks[i]; })[0]; i++; if (!a) break; a.main = true; n = a.to; }
+    else n = null;
+  }
+}
+mainPath(ROSA, ["2 · My AC isn't working", "In a meeting for 30 minutes", "1 · I'll go now", "Rosa is OK, but her AC is out", "211 ride"]);
+
 // layout
 var W = {hc:210, q:190, a:112, e:120, g:120}, GX = 12, GY = 26;
 function el(cls, html, tag){ var d = document.createElement(tag || "div"); d.className = cls; if (html != null) d.innerHTML = html; return d; }
@@ -201,7 +217,7 @@ function make(n, host){
   else if (n.k === "q") {
     var lk = locked(n.who);
     n.el = el("n q" + (lk ? " locked" : ""), '<img src="img/' + (lk ? "sil/" + n.who + ".png" : "cast/" + n.who + ".jpg") + '" alt=""><span>' + esc(n.t) + '</span>'); n.w = W.q;
-    n.ans.forEach(function(a){ a.el = el("n a", esc(a.t)); a.el.style.width = W.a + "px"; host.appendChild(a.el); make(a.to, host); });
+    n.ans.forEach(function(a){ a.el = el("n a" + (a.main ? " main" : ""), esc(a.t)); a.el.style.width = W.a + "px"; host.appendChild(a.el); make(a.to, host); });
   }
   else if (n.k === "e") {
     var d = E[n.id];
@@ -211,6 +227,7 @@ function make(n, host){
   }
   else if (n.k === "g") { n.el = el("n g", '<b>' + esc(n.title) + '</b>' + esc(n.t)); n.w = W.g; }
   n.el.style.width = n.w + "px";
+  if (n.main) n.el.classList.add("main");
   host.appendChild(n.el);
 }
 function groups(n){
@@ -238,7 +255,7 @@ function place(n, left, top){
   n.cx = cx; n.top = top; n.bottom = bottom;
   if (n.k === "hc") {
     var c = n.next; maxB = place(c, left + (w - width(c)) / 2, bottom + GY);
-    edges.push([cx, bottom, c.cx, c.top, "hc"]);
+    edges.push([cx, bottom, c.cx, c.top, "hc", n.main && c.main]);
   }
   if (n.k === "q") {
     var x = left + (w - n.tot) / 2, at = bottom + GY, ah = 0;
@@ -248,12 +265,12 @@ function place(n, left, top){
       g.ans.forEach(function(a, i){
         var l = ax + i * (W.a + 8); a.el.style.left = l + "px"; a.el.style.top = at + "px";
         a.cx = l + W.a / 2; a.top = at; a.bottom = at + a.el.offsetHeight;
-        edges.push([cx, bottom, a.cx, at, "q"]);
+        edges.push([cx, bottom, a.cx, at, "q", a.main]);
       });
       if (g.to.below) { n.later = g; x += g.w + GX; return; }
       var ct = at + ah + GY, c = g.to;
       var b = place(c, x + (g.w - width(c)) / 2, ct); maxB = Math.max(maxB, b);
-      g.ans.forEach(function(a){ edges.push([a.cx, a.bottom, c.cx, ct, "a"]); });
+      g.ans.forEach(function(a){ edges.push([a.cx, a.bottom, c.cx, ct, "a", a.main]); });
       x += g.w + GX;
     });
     if (n.later) {
@@ -271,10 +288,16 @@ function draw(id, root){
   host.style.width = w + "px"; host.style.height = (h + 4) + "px";
   var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
   svg.setAttribute("width", w); svg.setAttribute("height", h);
+  edges.filter(function(e){ return e[5]; }).forEach(function(e){
+    var p = document.createElementNS(NS, "path"), ym = e[3] - GY / 2;
+    p.setAttribute("d", "M" + e[0] + " " + e[1] + " V" + ym + " H" + e[2] + " V" + e[3]);
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", "#f6c445"); p.setAttribute("stroke-width", "10"); p.setAttribute("stroke-linejoin", "round"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("opacity", ".75");
+    svg.appendChild(p);
+  });
   edges.forEach(function(e){
     var p = document.createElementNS(NS, "path"), ym = e[3] - GY / 2;
     p.setAttribute("d", "M" + e[0] + " " + e[1] + " V" + ym + " H" + e[2] + " V" + e[3]);
-    p.setAttribute("fill", "none"); p.setAttribute("stroke", e[4] === "hc" ? "#8fc9c3" : "#b9ab94"); p.setAttribute("stroke-width", "2");
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", e[5] ? "#7a5200" : e[4] === "hc" ? "#8fc9c3" : "#b9ab94"); p.setAttribute("stroke-width", "2");
     svg.appendChild(p);
   });
   host.insertBefore(svg, host.firstChild);
