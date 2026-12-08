@@ -8,7 +8,7 @@ This repository holds the working demo: an interactive paper "stage" that plays 
 
 ## Try it
 
-- **Online:** link coming soon.
+- **Online:** https://heatcare-95791861116.us-central1.run.app/stage/ (use a laptop or desktop window at least 1280 pixels wide)
 - **On your computer** (Python 3.11 or newer):
 
 ```bash
