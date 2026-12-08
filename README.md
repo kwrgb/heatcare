@@ -73,7 +73,7 @@ IBM Bob planned every milestone and built the core escalation engine:
 - `docs/plans/`: Bob's plans. Each plan was reviewed, and Bob's open questions were decided in `docs/GUESSES.md` before any build.
 - `escalation/` and its tests: built by Bob in Agent mode, including two test-first bug fixes.
 
-Later milestones (the API layer, the providers and the interactive front end) were built from Bob's plans with Claude.
+Later milestones (the API layer, the providers and the interactive front end) were built from Bob's plans with Claude. Every Bob session, with what we corrected, is logged in [`bob-logs/LOG.md`](bob-logs/LOG.md).
 
 ## Deploy
 
