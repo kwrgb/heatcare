@@ -2,7 +2,7 @@
 
 Who did what, in short:
 
-- **IBM Bob** wrote the project rules (`AGENTS.md`, `.bob/`), planned every milestone (M0 to M5, `docs/plans/`), built the escalation engine in `escalation/` with 124 tests, and fixed two engine bugs test-first. 9 Bob sessions, 9 prompts (`prompts/`).
+- **IBM Bob** wrote the project rules (`AGENTS.md`, `.bob/`), planned every milestone (M0 to M5, `docs/plans/`), built the escalation engine in `escalation/` with 124 tests, and fixed two engine bugs test-first. 8 Bob sessions, 8 prompts (`prompts/`).
 - **Every Bob plan was reviewed** before any build. Bob's open questions were decided in `docs/GUESSES.md`; corrections are listed in the rows marked "Review (not Bob)".
 - **Claude** (Claude Code and Claude in the claude.ai project) built the API, the AI providers, the evaluation runner and the interactive stage from Bob's plans. Those rows say "not Bob".
 - The engine Bob built was never rewritten: every later screen drives Bob's state table.
@@ -85,8 +85,8 @@ One line per change to the demo page and the stage. No Bobcoins were used.
 
 ## Running totals (Dec 8)
 
-- Bob sessions: 9 (/init and rules, M0 plan, M0 build, M0 fix of row 31, M1 plan, M2 plan, M3–M5 plan, M0 fix of the callback lines)
-- Prompts sent to Bob: 9
+- Bob sessions: 8 (/init and rules, M0 plan, M0 build, M0 fix of row 31, M1 plan, M2 plan, M3–M5 plan, M0 fix of the callback lines)
+- Prompts sent to Bob: 8
 - Files Bob created: 26 (AGENTS.md, 3 mode rule files, PLAN-M0.md, GUESSES.md, 20 code and test files in M0), plus the M1, M2 and M3–M5 plans
 - Tests passing: 776 / 776 on Dec 8. Bob wrote 132 of them (124 in the M0 build, 4 in each of the two M0 fixes)
 - Bobcoin usage: total 3.90 → 7.95 after M0 build; M0 fix task 1.92; M1 plan task 1.96; M2 plan task 2.31. Budget panel on Dec 1 after the M2 plan: 19.98 of 50.00 used

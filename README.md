@@ -25,10 +25,10 @@ This repository holds the working demo: an interactive paper "stage" that plays 
 ## Why it matters
 
 <p align="center">
-  <img src="docs/assets/impact-v3.jpg" alt="88% to 70%: of people who died of heat indoors in Maricopa County in 2024, 88% had an AC, and 70% of those ACs were not working. 85%: of US adults 60 and older take at least one prescription medicine; many make heat more dangerous. 70% vs 0%: when she can't answer, someone reaches her door the same day 70% of the time with HeatCare, 0% with one family alert. $1: of AI checks on 3,000 older adults for one heat day; escalation itself uses no AI." width="820">
+  <img src="docs/assets/impact-v4.jpg" alt="88% to 70%: of people who died of heat indoors in Maricopa County in 2024, 88% had an AC, and 70% of those ACs were not working. 85%: of US adults 60 and older take at least one prescription medicine; many make heat more dangerous. 70% vs 0%: when she can't answer and a neighbor is on file, someone reaches her door the same day 70% of the time with HeatCare, 0% with one family alert. $1: of AI checks on 3,000 older adults for one heat day; escalation itself uses no AI." width="820">
 </p>
 
-Sources: [Maricopa County Public Health, 2024 heat deaths](https://www.maricopa.gov/CivicAlerts.aspx?AID=3222) · [CDC NCHS Data Brief 334](https://www.cdc.gov/nchs/products/databriefs/db334.htm) · 70% vs 0% from 76,000 simulated heat days on the real escalation engine (simulation, not field data: method and limits in [`eval/ESCALATION-BENCHMARK.md`](eval/ESCALATION-BENCHMARK.md)) · $1 for 3,000 people = measured live cost of $0.00033 per person per heat day (1 ÷ 0.00033 ≈ 3,030).
+Sources: [Maricopa County Public Health, 2024 heat deaths](https://www.maricopa.gov/CivicAlerts.aspx?AID=3222) · [CDC NCHS Data Brief 334](https://www.cdc.gov/nchs/products/databriefs/db334.htm) · 70% vs 0% from 76,000 simulated heat days on the real escalation engine, for an older adult with family and a neighbor on file (simulation, not field data: method and limits in [`eval/ESCALATION-BENCHMARK.md`](eval/ESCALATION-BENCHMARK.md)) · $1 for 3,000 people = measured live cost of $0.00033 per person per heat day (1 ÷ 0.00033 ≈ 3,030).
 
 ## Every ending is a person
 
@@ -63,17 +63,18 @@ Then open http://127.0.0.1:8000/stage/. Use a window at least 1280 pixels wide.
 - `web/`: plain HTML, CSS and JavaScript, no build step. `web/stage/` is the interactive stage, `web/app/` is the caregiver's phone app.
 - `eval/`: label-reading evaluation with a dictionary baseline. Results are in `eval/results/`.
 - `tests/`: pytest suite (run `pytest`).
+- `docs/`: dated planning documents from the build (specs, plans, reviews). Some numbers there predate the final demo; the demo's current story and numbers are in `scenario/data.py`.
 
 ## How we used IBM Bob
 
-IBM Bob planned every milestone and built the core escalation engine:
+IBM Bob planned the project and built its core, the escalation engine. Claude Code then built the rest from Bob's plans.
 
 - `AGENTS.md` and `.bob/`: project rules Bob wrote with `/init`.
-- `prompts/`: the prompts we gave Bob, one plan and one build prompt per milestone.
-- `docs/plans/`: Bob's plans. Each plan was reviewed, and Bob's open questions were decided in `docs/GUESSES.md` before any build.
+- `docs/plans/`: Bob's plans for all six milestones (M0 to M5). Each plan was reviewed, and Bob's open questions were decided in `docs/GUESSES.md` before any build.
 - `escalation/` and its tests: built by Bob in Agent mode, including two test-first bug fixes.
+- `prompts/`: what we pasted into Bob and into Claude Code. Bob ran 8 of them: the setup, the M0, M1 and M2 plans, one combined plan for M3 to M5 (`M3-M5-plan.md`, which replaced the separate M3, M4 and M5 plan prompts), the M0 build and two M0 fixes. The M1 to M5 build prompts were run in Claude Code from Bob's plans, as the top of each file says. `M0-plan-fixes.md` is our review of Bob's first plan, not a prompt.
 
-Later milestones (the API layer, the providers and the interactive front end) were built from Bob's plans with Claude. Every Bob session, with what we corrected, is logged in [`bob-logs/LOG.md`](bob-logs/LOG.md).
+Claude Code built the API layer, the AI providers and the interactive front end on top of Bob's engine, without rewriting it. Every Bob session, with what we corrected, is logged in [`bob-logs/LOG.md`](bob-logs/LOG.md).
 
 ## Deploy
 
