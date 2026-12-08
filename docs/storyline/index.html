@@ -79,7 +79,18 @@ h2{font-family:var(--serif);font-size:24px;margin:0 0 4px}
 .end .by{font-size:13px;color:var(--muted);margin-top:4px}
 .end .main{position:absolute;left:6px;top:6px;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;border-radius:4px;padding:1px 7px}
 .ok{--c:var(--ok)} .help{--c:var(--help)} .alarm{--c:var(--alarm)}
-.bonus[hidden]{display:none}
+.bonus[hidden],.found[hidden]{display:none}
+.end.sealed{cursor:default;box-shadow:none;border:1.5px dashed #b9ab94;background:#fbf6ec}
+.end.sealed:hover{transform:none;box-shadow:none}
+.end.sealed .pic{background:repeating-linear-gradient(135deg,#efe5d3 0 10px,#e8dcc6 10px 20px);display:flex;align-items:center;justify-content:center;font:700 34px Georgia,serif;color:#b9ab94}
+.end.sealed .txt{border-top-color:#d9ccb6}
+.end.sealed .tone{color:#8a7f73}
+.end.sealed .by{font-style:italic}
+.found{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 16px;margin-bottom:14px}
+.found b{font:700 22px Georgia,serif}
+.found .dots{display:flex;gap:5px}.found .dots i{width:13px;height:13px;border-radius:50%;border:2px dashed #b9ab94}
+.found .dots i.on{border:0;background:radial-gradient(circle at 40% 38%,#fff 0 18%,var(--teal-l) 40%,var(--teal))}
+.found span{color:var(--muted);font-size:14.5px}
 .bonus{margin-top:14px;display:flex;gap:16px;align-items:center;background:var(--card);border:1px dashed var(--rule);border-radius:14px;padding:12px 16px}
 .bonus p{margin:0;color:var(--muted);font-size:14.5px}
 
@@ -142,7 +153,7 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
   </header>
 
   <h1>Every path through the story</h1>
-  <p class="lede">Thursday is the hottest day of a heat wave in Mesa, Arizona. Two older neighbors live alone. HeatCare checks on each of them, and when no one has confirmed they are OK, it asks the next person, one step at a time. Pick any ending to see how the story gets there.</p>
+  <p class="lede">Thursday is the hottest day of a heat wave in Mesa, Arizona. Two older neighbors live alone. HeatCare checks on each of them, and when no one has confirmed they are OK, it asks the next person, one step at a time. Open an ending to see how the story gets there.</p>
 
   <section class="sec" aria-labelledby="map-h">
     <h2 id="map-h">The map</h2>
@@ -159,6 +170,7 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
         <span><i class="alarm"></i>Emergency help</span>
       </div>
     </div>
+    <div class="found" id="found" hidden></div>
     <div class="ladder" id="ladder" role="tabpanel" aria-labelledby="tab-rosa"></div>
     <div class="bonus" id="bonus" hidden></div>
   </section>
@@ -309,6 +321,17 @@ var E = {
     did:["Gave Dana the Mesa police number and what to say","Gave his pharmacist the Mesa police number and what to say"],
     note:"Dana and Walter's pharmacist made the calls, not HeatCare. It gave them the Mesa police number and a summary of what happened."}
 };
+var ALL = /[?&]all\b/.test(location.search);
+var OPEN = ["rosa_self","rosa_cooling","rosa_911"];
+var HINT = {
+  rosa_dana:"What if Dana picks up the phone herself?", rosa_elena_ok:"What if the neighbor knocks?",
+  rosa_loaner:"There is more than one way to cool a house.", rosa_elena_stays:"What if Elena stays?",
+  rosa_pharmacist:"Who else knows Rosa's name?", rosa_police:"What if no one can reach her?",
+  walter_self:"What if Walter just answers?", walter_911:"What if Walter asks for help?",
+  walter_pharmacist:"Who knows Walter at all?", walter_cooling:"Walter's house is hot.",
+  walter_loaner:"There is more than one way to cool a house.", walter_police:"What if no one can reach him?",
+  both_hospital:"What if both streets end the same way?"};
+function sealed(id){ return !ALL && OPEN.indexOf(id) < 0; }
 var TONE = {ok:"Confirmed OK", help:"Help arranged", alarm:"Emergency help"};
 var WITHOUT = "Without HeatCare, no one would have been asked to check on Rosa.";
 var WITHOUT_W = "Without HeatCare, Walter might not have been noticed in time.";
@@ -322,6 +345,11 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&
 
 function card(id){
   var e = E[id];
+  if (sealed(id)) {
+    var d = el("div", {"class":"end sealed", "aria-label":"A sealed ending"});
+    d.innerHTML = '<span class="pic" aria-hidden="true">?</span><span class="txt"><span class="tone">Sealed ending</span><b>Ending ?</b><span class="by">' + esc(HINT[id] || "Play the demo to find it.") + '</span></span>';
+    return d;
+  }
   var b = el("button", {"class":"end " + e.tone, type:"button", "data-id":id, "aria-haspopup":"dialog"});
   b.innerHTML =
     '<span class="pic"><img src="img/' + e.pics[0] + '.jpg" alt="" loading="lazy">' +
@@ -355,7 +383,7 @@ function render(){
   if (street === "walter") {
     bonus.hidden = false; bonus.innerHTML = "";
     bonus.appendChild(card("both_hospital"));
-    bonus.appendChild(el("p", null, "<b>One extra ending.</b> If both Rosa's street and Walter's street end with a police welfare check, the story closes on this picture."));
+    bonus.appendChild(el("p", null, sealed("both_hospital") ? "<b>One extra ending.</b> It only appears when the two streets end a certain way." : "<b>One extra ending.</b> If both Rosa's street and Walter's street end with a police welfare check, the story closes on this picture."));
   } else { bonus.hidden = true; }
 }
 
@@ -368,7 +396,7 @@ function open(id){
   }).join("");
   var path = e.path.map(function(s){ return '<li' + (s.hc ? ' class="hc"' : '') + '>' + esc(s.t) + '</li>'; }).join("");
   var did = e.did.map(function(d){ return '<li>' + esc(d) + '</li>'; }).join("");
-  var list = ORDER[e.street], k = list.indexOf(id);
+  var list = ORDER[e.street].filter(function(x){ return !sealed(x); }), k = list.indexOf(id);
   dlg.className = e.tone;
   dlg.innerHTML =
     '<div class="dlg"><div class="media">' + media + '</div><div class="info">' +
@@ -394,7 +422,7 @@ dlg.addEventListener("click", function(ev){ if (ev.target === dlg) dlg.close(); 
 document.addEventListener("keydown", function(ev){
   if (!current) return;
   if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
-    var list = ORDER[E[current].street], k = list.indexOf(current);
+    var list = ORDER[E[current].street].filter(function(x){ return !sealed(x); }), k = list.indexOf(current);
     open(list[(k + (ev.key === "ArrowRight" ? 1 : -1) + list.length) % list.length]);
   }
 });
@@ -413,9 +441,15 @@ tabs.forEach(function(t){
   });
 });
 
-window.addEventListener("hashchange", function(){ var k = location.hash.slice(1); if (E[k] && k !== current) { select(E[k].street); open(k); } });
+window.addEventListener("hashchange", function(){ var k = location.hash.slice(1); if (E[k] && !sealed(k) && k !== current) { select(E[k].street); open(k); } });
 var h = location.hash.slice(1);
-if (E[h]) { select(E[h].street); open(h); } else { render(); }
+var F = document.getElementById("found");
+if (!ALL) {
+  var n = Object.keys(E).filter(function(k){ return k !== "both_hospital"; }).length;
+  F.hidden = false;
+  F.innerHTML = '<b>' + OPEN.length + ' of ' + n + ' endings shown</b><span class="dots">' + Array.apply(null, Array(n)).map(function(_, i){ return '<i' + (i < OPEN.length ? ' class="on"' : '') + '></i>'; }).join("") + '</span><span>The rest stay sealed. Play the demo to find them.</span>';
+}
+if (E[h] && !sealed(h)) { select(E[h].street); open(h); } else { render(); }
 })();
 </script>
 </body>
