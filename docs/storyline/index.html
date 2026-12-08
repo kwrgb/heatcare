@@ -34,8 +34,8 @@ h2{font-family:var(--serif);font-size:24px;margin:0 0 4px}
 /* cast */
 .cast{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;background:#fdf9ec;border:1px solid var(--rule);border-radius:14px;padding:14px 14px 10px;box-shadow:var(--shadow)}
 .cast figure{margin:0;text-align:center}
-.cast.few{grid-template-columns:repeat(5,minmax(0,170px));justify-content:center}
-.cast .who-sealed .q{height:150px;display:flex;align-items:center;justify-content:center;border:1.5px dashed #b9ab94;border-radius:12px;background:repeating-linear-gradient(135deg,#efe5d3 0 10px,#e8dcc6 10px 20px);font:700 44px Georgia,serif;color:#b9ab94}
+.cast .locked img{opacity:.55}
+.cast .locked b{font:700 18px Georgia,serif;color:#8a7f73}
 .cast img{height:150px;width:100%;object-fit:contain;display:block}
 .cast figcaption{font-size:13px;line-height:1.3;margin-top:6px}
 .cast b{display:block;font-size:14px}
@@ -139,7 +139,6 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
   .dlg{grid-template-columns:1fr}
 }
 @media (max-width:640px){
-  .cast.few{grid-template-columns:repeat(3,1fr)}
   h1{font-size:30px}
   .end{width:100%}
   .endings{padding-left:0}
@@ -448,19 +447,17 @@ window.addEventListener("hashchange", function(){ var k = location.hash.slice(1)
 var h = location.hash.slice(1);
 var F = document.getElementById("found");
 if (!ALL) {
-  // Public page: only the people seen in the open endings' pictures.
-  var SEEN = {rosa:1, elena:1, ac_worker:1, paramedic:1};
-  var cast = document.querySelector(".cast"), hid = 0;
+  // Public page: people not yet seen in an open ending stay silhouettes. Dana is the main character, always shown.
+  var SEEN = {rosa:1, dana:1, elena:1, ac_worker:1, paramedic:1};
+  var cast = document.querySelector(".cast");
   Array.prototype.forEach.call(cast.querySelectorAll("figure[data-who]"), function(f){
-    if (!SEEN[f.getAttribute("data-who")]) { f.remove(); hid++; }
+    var w = f.getAttribute("data-who"), im = f.querySelector("img");
+    if (SEEN[w]) return;
+    f.classList.add("locked"); im.src = "img/sil/" + w + ".png"; im.alt = "A silhouette: someone you have not met yet";
+    f.querySelector("figcaption").innerHTML = "<b>?</b><span>not met yet</span>";
   });
   var drv = cast.querySelector('[data-who="ac_worker"]');
-  drv.querySelector("img").alt = "A man in a green polo shirt";
   drv.querySelector("figcaption").innerHTML = "<b>The driver</b><span>free 211 ride</span>";
-  cast.insertBefore(drv, cast.querySelector('[data-who="paramedic"]'));
-  var q = document.createElement("figure"); q.className = "who-sealed";
-  q.innerHTML = '<div class="q" aria-hidden="true">?</div><figcaption><b>+' + hid + ' more</b><span>in sealed endings</span></figcaption>';
-  cast.appendChild(q); cast.classList.add("few");
 
   var n = Object.keys(E).filter(function(k){ return k !== "both_hospital"; }).length;
   F.hidden = false;
