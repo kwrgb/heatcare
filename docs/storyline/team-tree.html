@@ -43,8 +43,8 @@ h2{font-family:var(--serif);font-size:26px;margin:26px 0 4px}
 .tree svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .n{position:absolute}
 /* HeatCare acts */
-.hc{background:var(--teal-bg);color:var(--teal-d);font-weight:600;font-size:13.5px;line-height:1.3;border-radius:12px;padding:7px 12px 7px 28px;border:1px solid #bfe0db}
-.hc::before{content:"";position:absolute;left:11px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
+.hcn{background:var(--teal-bg);color:var(--teal-d);font-weight:600;font-size:13.5px;line-height:1.3;border-radius:12px;padding:7px 12px 7px 28px;border:1px solid #bfe0db}
+.hcn::before{content:"";position:absolute;left:11px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
 /* decision */
 .q{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;line-height:1.25;box-shadow:var(--shadow)}
 .q img{width:30px;height:44px;object-fit:contain;flex:none}
@@ -74,7 +74,46 @@ h2{font-family:var(--serif);font-size:26px;margin:26px 0 4px}
 .legend .l-main{width:22px;height:8px;border-radius:4px;background:#f6c445}
 .bonus{margin-top:14px;color:var(--muted)}
 footer{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--rule);padding-top:14px}
-@media (prefers-reduced-motion:reduce){.e{transition:none}.e:hover{transform:none}}
+/* detail */
+dialog{border:0;padding:0;border-radius:16px;max-width:min(1100px,94vw);width:100%;max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(30,24,20,.55)}
+.dlg{display:grid;grid-template-columns:1.45fr 1fr;max-height:92vh}
+.dlg .media{background:#1e1a17;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:auto}
+.dlg .media figure{margin:0;position:relative}
+.dlg .media img{width:100%;display:block}
+.dlg .media figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;color:#fff;font-size:14px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.dlg .info{padding:22px 24px 20px;overflow:auto}
+.dlg .tone{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.dlg h2{font-size:26px;line-height:1.2;margin:4px 0 8px}
+.dlg .sum{margin:0 0 14px}
+.dlg h4{margin:16px 0 6px;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.path{margin:0;padding:0;list-style:none;position:relative}
+.path::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;background:var(--rule)}
+.path li{position:relative;padding:3px 0 3px 22px;font-size:14.5px;line-height:1.35}
+.path li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-sizing:border-box}
+.path li.hc{color:var(--teal-d);font-weight:600}
+.path li.hc::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
+.did{margin:0;padding-left:0;list-style:none}
+.did li{position:relative;padding-left:20px;margin:5px 0;font-size:14.5px}
+.did li::before{content:"";position:absolute;left:3px;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
+.callnote{margin-top:12px;font-size:14px;background:var(--alarm-bg);border-left:4px solid var(--alarm);padding:8px 12px;border-radius:4px}
+.without{margin-top:12px;font-size:14px;font-style:italic;color:var(--muted)}
+.did li{position:relative;padding-left:20px;margin:5px 0;font-size:14.5px}
+.did li::before{content:"";position:absolute;left:3px;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
+.callnote{margin-top:12px;font-size:14px;background:var(--alarm-bg);border-left:4px solid var(--alarm);padding:8px 12px;border-radius:4px}
+.without{margin-top:12px;font-size:14px;font-style:italic;color:var(--muted)}
+.x{position:absolute;right:12px;top:10px;font:inherit;font-size:22px;line-height:1;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.nav button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--rule);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+.nav button:hover{border-color:var(--ink)}
+
+.e .acb{display:block;font-style:normal;font-size:11.5px;line-height:1.25;color:var(--help);background:#fbf0dc;border-top:1px dashed #e6cfa6;padding:4px 8px;font-weight:600}
+.e.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 6px var(--teal-l)}100%{box-shadow:var(--shadow)}}
+.rule{background:#fbf0dc;border:1px solid #e6cfa6;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14.5px}
+.rule b{color:var(--help)}
+@media (max-width:1100px){.dlg{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.e{transition:none}.e:hover{transform:none}.e.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -96,16 +135,22 @@ footer{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid 
   <div class="found" id="found" hidden></div>
 
   <h2>Rosa's street</h2>
-  <p class="sub">Rosa, 78, lives alone. Her daughter Dana is in Chicago. Elena lives next door.</p>
+  <p class="sub">Rosa, 78, lives alone. Her daughter Dana is in Chicago. Elena lives next door. Setup chooses whether Elena is on file and whether she has a key.</p>
+  <p class="rule"><b>If Rosa replied 2 (her AC isn't working):</b> whenever someone other than Rosa confirms she is OK, Dana gets a card with two places and calls one: 211 for a free ride to a cooling center, or City of Mesa for a portable AC loaner. The ending is that help. It doesn't apply after 911 or a police check. Endings marked “AC out” below change this way.</p>
   <div class="wrap"><div class="tree" id="t-rosa"></div></div>
+
+  <h3 style="font-family:var(--serif);font-size:19px;margin:18px 0 6px">If no neighbor is on file</h3>
+  <div class="wrap"><div class="tree" id="t-alone"></div></div>
 
   <h2>Walter's street</h2>
   <p class="sub">Walter, 81, has only a landline and no family or neighbor on file.</p>
   <div class="wrap"><div class="tree" id="t-walter"></div></div>
   <p class="bonus" id="bonus"></p>
 
+  <dialog id="dlg" aria-labelledby="d-title"></dialog>
   <footer>All people, places, phone numbers and medicines in this demo are simulated.</footer>
 </main>
+<script src="endings.js"></script>
 <script>
 (function(){
 "use strict";
@@ -115,61 +160,55 @@ var SEEN = {rosa:1, dana:1, elena:1};
 function sealed(id){ return !ALL && OPEN.indexOf(id) < 0; }
 function locked(w){ return !ALL && !SEEN[w]; }
 var TONE = {ok:"Confirmed OK", help:"Help arranged", alarm:"Emergency help"};
-var E = {
-  rosa_self:["ok","Rosa answers herself","e01-rosa-self"],
-  rosa_dana:["ok","Dana reaches her mom","e04-rosa-dana-reached"],
-  rosa_elena_ok:["ok","Elena sees Rosa is OK","e02-rosa-elena-ok"],
-  rosa_cooling:["help","A free ride to a cooling center","e07-rosa-cooling-center"],
-  rosa_loaner:["help","A portable AC loaner","e09-rosa-ac-loaner"],
-  rosa_elena_stays:["help","Elena stays with Rosa","e03-rosa-elena-stays"],
-  rosa_911:["alarm","Elena calls 911","ending-911"],
-  rosa_pharmacist:["ok","Her pharmacist reaches her","e05-rosa-pharmacist"],
-  rosa_police:["alarm","Mesa police check on Rosa","e06a-rosa-police-found"],
-  walter_self:["ok","Walter answers","w01-walter-self"],
-  walter_911:["alarm","Walter presses 9 for 911","w06-walter-911"],
-  walter_pharmacist:["ok","His pharmacist reaches him","w02-walter-pharmacist"],
-  walter_cooling:["help","A free ride to a cooling center","w03-walter-cooling-center"],
-  walter_loaner:["help","A portable AC loaner","w04-walter-ac-loaner"],
-  walter_police:["alarm","Mesa police check on Walter","w05a-walter-police-found"]
-};
-var HINT = {
-  rosa_dana:"What if Dana picks up the phone herself?", rosa_elena_ok:"What if the neighbor knocks?",
-  rosa_loaner:"There is more than one way to cool a house.", rosa_elena_stays:"What if Elena stays?",
-  rosa_pharmacist:"Who else knows Rosa's name?", rosa_police:"What if no one can reach her?",
-  walter_self:"What if Walter just answers?", walter_911:"What if Walter asks for help?",
-  walter_pharmacist:"Who knows Walter at all?", walter_cooling:"Walter's house is hot.",
-  walter_loaner:"There is more than one way to cool a house.", walter_police:"What if no one can reach him?"};
+var FULL = window.HC_ENDINGS, E = {};
+Object.keys(FULL).forEach(function(k){ var x = FULL[k]; E[k] = [x.tone, x.title, x.pics[0]]; });
+var HINT = {};
 
 // tree builders
 function hc(t, next){ return {k:"hc", t:t, next:next}; }
 function q(who, t, ans){ return {k:"q", who:who, t:t, ans:ans.map(function(a){ return {t:a[0], to:a[1]}; })}; }
-function e(id){ return {k:"e", id:id}; }
+function e(id, ac){ return {k:"e", id:id, ac:ac}; }
 function go(title, t){ return {k:"g", title:title, t:t}; }
+var AC = "AC out: 211 ride or AC loaner instead";
+function place2(who, t, a, b){ return q(who, t, [["211 ride", e(a)], ["City of Mesa", e(b)]]); }
 
+// Rosa: the stage's own branches (scenario/data.py CHOICE, demo_session.py _outcome/_ending/_referral)
+var SUM = hc("HeatCare gives Dana the Mesa police number and what to say",
+  q("dana", "No one has reached Mom. Dana…", [
+    ["Calls Mesa police", e("rosa_police")],
+    ["Reaches her mom", e("rosa_dana", AC)]
+  ]));
 var PH_R = hc("HeatCare puts Rosa at the top of her pharmacy's list, with what was tried",
-  q("pharmacist", "Can her pharmacist reach Rosa?", [
-    ["Reached: she is OK", e("rosa_pharmacist")],
-    ["Reached: she needs follow-up", go("Dana arranges help", "HeatCare sends Dana places to call: the same two help endings as Elena's line")],
-    ["Couldn't reach her", hc("HeatCare gives Dana the Mesa police number and what to say", q("dana", "Dana asks Mesa police to check", [["Police go to her door", e("rosa_police")]]))]
+  q("pharmacist", "What does the pharmacist log?", [
+    ["Reached: she is OK", e("rosa_pharmacist", AC)],
+    ["Reached: needs follow-up", place2("dana", "Dana calls the pharmacy, then one place", "rosa_cooling", "rosa_loaner")],
+    ["Couldn't reach her", SUM],
+    ["No action", SUM],
+    ["Nothing logged in 30 minutes", SUM]
   ]));
-var FOUND = hc("20 minutes later, HeatCare calls Elena back",
+var LAST = q("dana", "Who reaches Rosa now?", [
+    ["Dana gets through", e("rosa_dana", AC)],
+    ["HeatCare flags her pharmacy", PH_R]
+  ]);
+LAST.below = true;
+var FOUND = hc("20 minutes later, HeatCare calls Elena back (again 10 minutes later if she misses it)",
   q("elena", "What did Elena find?", [
-    ["Rosa is OK, AC working", e("rosa_elena_ok")],
-    ["Rosa is OK, but her AC is out", q("dana", "Dana arranges help", [["211 ride", e("rosa_cooling")], ["City of Mesa", e("rosa_loaner")]])],
-    ["Rosa needs help", q("elena", "Who acts first?", [["Elena calls 911", e("rosa_911")], ["Dana reaches her mom", e("rosa_elena_stays")]])],
-    ["No one answered the door", go("↓ Her pharmacist", "Same as when Elena can't go")]
+    ["1 · Rosa is OK", q("dana", "Did Rosa reply 2 (AC out)?", [["No", e("rosa_elena_ok")], ["Yes", place2("dana", "Dana calls one place", "rosa_cooling", "rosa_loaner")]])],
+    ["2 · Rosa needs help", q("elena", "Elena is with her. Then…", [["Elena calls 911", e("rosa_911")], ["Dana calls her mom", e("rosa_elena_stays", AC)]])],
+    ["3 · No one answered the door (only if Elena has no key)", go("↓ Who reaches Rosa now?", "Dana is told at once")],
+    ["Misses the call back twice", go("↓ Who reaches Rosa now?", "Same as above")]
   ]));
-PH_R.below = true;
-var ELENA = hc("HeatCare calls Elena next door and asks her to knock",
+var ELENA = hc("HeatCare calls Elena and asks her to knock (again 10 minutes later if she misses it)",
   q("elena", "Can Elena go?", [
     ["1 · I'll go now", FOUND],
-    ["2 · I can't go", PH_R],
-    ["Doesn't pick up", PH_R]
+    ["2 · I can't go", LAST],
+    ["Misses the call twice", LAST]
   ]));
 var DANA = hc("HeatCare alerts Dana at once",
   q("dana", "What does Dana do?", [
-    ["Calls her mom and reaches her", q("dana", "Was Rosa's AC out?", [["No", e("rosa_dana")], ["Yes", go("Dana arranges help", "The same two help endings as Elena's line")]])],
-    ["Asks Elena to check", ELENA],
+    ["Calls her mom: she picks up", e("rosa_dana", AC)],
+    ["Calls her mom: no answer", go("Dana picks again", "That option greys out")],
+    ["Asks Elena now", ELENA],
     ["In a meeting for 30 minutes", ELENA]
   ]));
 var ROSA = hc("Thursday 10:00 · HeatCare texts Rosa. It calls at noon if she is silent.",
@@ -177,21 +216,36 @@ var ROSA = hc("Thursday 10:00 · HeatCare texts Rosa. It calls at noon if she is
     ["1 · I'm OK", e("rosa_self")],
     ["2 · My AC isn't working", DANA],
     ["3 · I need help", DANA],
+    ["A reply it can't read", DANA],
     ["No reply, even at noon", DANA]
   ]));
-
-var WP = hc("No family on file, so HeatCare puts Walter at the top of his pharmacy's list",
-  q("pharmacist", "Can his pharmacist reach Walter?", [
-    ["Reached: he is OK", e("walter_pharmacist")],
-    ["Reached: AC out or needs follow-up", q("pharmacist", "What does she arrange?", [["211 ride", e("walter_cooling")], ["City of Mesa", e("walter_loaner")]])],
-    ["Couldn't reach him", hc("HeatCare gives the pharmacist the Mesa police number and what to say", q("pharmacist", "She asks Mesa police to check", [["Police go to his door", e("walter_police")]]))]
+var ALONE = hc("No neighbor on file (Elena said STOP at setup): HeatCare alerts Dana at once",
+  q("dana", "What does Dana do?", [
+    ["Calls her mom: she picks up", e("rosa_dana", AC)],
+    ["No answer, or in a meeting", go("↓ Her pharmacy", "The same pharmacy step as above, with no neighbor")]
   ]));
-var WALTER = hc("Thursday 10:00 · HeatCare calls Walter's landline. It calls again at noon.",
-  q("walter", "What does Walter say?", [
+
+// Walter: three keys on his landline, a second call at noon, then his pharmacy (no family on file)
+var ARR = q("pharmacist", "What does she arrange?", [["211 ride", e("walter_cooling")], ["City of Mesa", e("walter_loaner")], ["Other help", e("walter_pharmacist")]]);
+var WP = hc("No family on file, so HeatCare puts Walter at the top of his pharmacy's list",
+  q("pharmacist", "What does the pharmacist log?", [
+    ["Reached: he is OK, AC working", e("walter_pharmacist")],
+    ["Reached: his AC is out", ARR],
+    ["Reached: needs follow-up", ARR],
+    ["Couldn't reach him", hc("HeatCare gives the pharmacist the Mesa police number and what to say",
+      q("pharmacist", "She…", [["Calls Mesa police", e("walter_police")], ["Tries Walter once more", go("She logs again", "Reached him, or calls police")]]))]
+  ]));
+var KEYS = q("walter", "What does Walter press?", [
     ["1 · I'm OK", e("walter_self")],
-    ["3 · I need help", hc("HeatCare offers to put him through to 911", q("walter", "Does Walter press 9?", [["Presses 9", e("walter_911")], ["Hangs up", go("↓ His pharmacist", "Same as no answer")]]))],
-    ["2 · My AC isn't working", WP],
-    ["No answer, twice", WP]
+    ["3 · I need help", hc("HeatCare offers to put him through to 911", q("walter", "Does he press 9?", [["Presses 9", e("walter_911")], ["Hangs up", go("↓ His pharmacy", "Same as below")]]))],
+    ["2 · My AC isn't working", go("↓ His pharmacy", "She must arrange help")]
+  ]);
+var WALTER = hc("Thursday 10:00 · HeatCare calls Walter's landline",
+  q("walter", "Does Walter pick up?", [
+    ["Picks up", KEYS],
+    ["No answer", hc("12:00 · HeatCare calls again, 2 hours later", q("walter", "Does he pick up now?", [
+      ["Picks up", go("Same three keys", "1, 2 or 3, as at 10:00")],
+      ["No answer again", WP]]))]
   ]));
 
 // the main demo path (the one we present)
@@ -204,8 +258,8 @@ function mainPath(root, picks){
     else n = null;
   }
 }
-mainPath(WALTER, ["No answer, twice", "Reached: AC out or needs follow-up", "City of Mesa"]);
-mainPath(ROSA, ["2 · My AC isn't working", "In a meeting for 30 minutes", "1 · I'll go now", "Rosa is OK, but her AC is out", "211 ride"]);
+mainPath(WALTER, ["No answer", "No answer again", "Reached: needs follow-up", "City of Mesa"]);
+mainPath(ROSA, ["2 · My AC isn't working", "In a meeting for 30 minutes", "1 · I'll go now", "1 · Rosa is OK", "Yes", "211 ride"]);
 
 // layout
 var W = {hc:210, q:190, a:112, e:120, g:120}, GX = 12, GY = 26;
@@ -214,7 +268,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&
 
 function make(n, host){
   if (n.el) return;
-  if (n.k === "hc") { n.el = el("n hc", esc(n.t)); n.w = W.hc; make(n.next, host); }
+  if (n.k === "hc") { n.el = el("n hcn", esc(n.t)); n.w = W.hc; make(n.next, host); }
   else if (n.k === "q") {
     var lk = locked(n.who);
     n.el = el("n q" + (lk ? " locked" : ""), '<img src="img/' + (lk ? "sil/" + n.who + ".png" : "cast/" + n.who + ".jpg") + '" alt=""><span>' + esc(n.t) + '</span>'); n.w = W.q;
@@ -222,8 +276,9 @@ function make(n, host){
   }
   else if (n.k === "e") {
     var d = E[n.id];
-    if (sealed(n.id)) { n.el = el("n e lock", '<span class="pic" aria-hidden="true">?</span><span><i>🔒 Ending ?</i><b>' + esc(HINT[n.id]) + '</b></span>'); n.el.setAttribute("aria-label", "A sealed ending"); }
-    else { n.el = el("n e " + d[0], '<img src="img/' + d[2] + '.jpg" alt=""><span><i>' + TONE[d[0]] + '</i><b>' + esc(d[1]) + '</b></span>', "a"); n.el.href = "./" + (ALL ? "?all" : "") + "#" + n.id; }
+    n.el = el("n e " + d[0], '<img src="img/' + d[2] + '.jpg" alt=""><span><i>' + TONE[d[0]] + '</i><b>' + esc(d[1]) + '</b></span>' + (n.ac ? '<em class="acb">' + esc(n.ac) + '</em>' : ''), "button");
+    n.el.type = "button"; n.el.dataset.id = n.id; n.el.setAttribute("aria-haspopup", "dialog");
+    n.el.addEventListener("click", function(){ openEnd(n.id); });
     n.w = W.e;
   }
   else if (n.k === "g") { n.el = el("n g", '<b>' + esc(n.title) + '</b>' + esc(n.t)); n.w = W.g; }
@@ -304,7 +359,50 @@ function draw(id, root){
   host.insertBefore(svg, host.firstChild);
 }
 draw("t-rosa", ROSA);
+draw("t-alone", ALONE);
 draw("t-walter", WALTER);
+
+// ending details, in place (same content as the map's dialog)
+var dlg = document.getElementById("dlg"), current = null;
+var ORDER = [];
+document.querySelectorAll(".e[data-id]").forEach(function(b){ if (ORDER.indexOf(b.dataset.id) < 0) ORDER.push(b.dataset.id); });
+var WITHOUT = "Without HeatCare, no one would have been asked to check on Rosa.";
+var WITHOUT_W = "Without HeatCare, Walter might not have been noticed in time.";
+function flash(id){
+  document.querySelectorAll('.e[data-id="' + id + '"]').forEach(function(b){ b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); });
+}
+function openEnd(id){
+  var x = FULL[id]; current = id;
+  var media = x.pics.map(function(f, i){
+    return '<figure><img src="img/' + f + '.jpg" alt="' + esc(x.caps ? x.caps[i] : x.title) + '">' + (x.caps ? '<figcaption>' + esc(x.caps[i]) + '</figcaption>' : '') + '</figure>';
+  }).join("");
+  var path = x.path.map(function(s){ return '<li' + (s.hc ? ' class="hc"' : '') + '>' + esc(s.t) + '</li>'; }).join("");
+  var did = x.did.map(function(d){ return '<li>' + esc(d) + '</li>'; }).join("");
+  dlg.className = x.tone;
+  dlg.innerHTML = '<div class="dlg"><div class="media">' + media + '</div><div class="info">' +
+    '<span class="tone">' + TONE[x.tone] + ' · settled by ' + esc(x.by) + '</span>' +
+    '<h2 id="d-title">' + esc(x.title) + '</h2><p class="sum">' + esc(x.sum) + '</p>' +
+    '<h4>One path here <span style="text-transform:none;letter-spacing:0;font-weight:400">(teal = HeatCare)</span></h4><ol class="path">' + path + '</ol>' +
+    (x.alt ? '<p class="without" style="font-style:normal">' + esc(x.alt) + '</p>' : '') +
+    '<h4>What HeatCare did</h4><ul class="did">' + did + '</ul>' +
+    (x.note ? '<div class="callnote">' + esc(x.note) + '</div>' : '') +
+    (x.without ? '<p class="without">' + esc(WITHOUT) + '</p>' : x.withoutW ? '<p class="without">' + esc(WITHOUT_W) + '</p>' : '') +
+    '<div class="nav"><button type="button" data-go="-1">‹ Previous ending</button><button type="button" data-go="1">Next ending ›</button></div>' +
+    '</div></div><button class="x" type="button" aria-label="Close">×</button>';
+  dlg.querySelector(".x").addEventListener("click", function(){ dlg.close(); });
+  dlg.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ step(Number(b.dataset.go)); }); });
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector(".x").focus(); dlg.querySelector(".info").scrollTop = 0;
+  flash(id);
+}
+function step(d){ var k = ORDER.indexOf(current); openEnd(ORDER[(k + d + ORDER.length) % ORDER.length]); }
+dlg.addEventListener("close", function(){ if (current) flash(current); current = null; });
+dlg.addEventListener("click", function(ev){ if (ev.target === dlg) dlg.close(); });
+document.addEventListener("keydown", function(ev){
+  if (!current) return;
+  if (ev.key === "ArrowRight") step(1);
+  if (ev.key === "ArrowLeft") step(-1);
+});
 function fit(){
   document.querySelectorAll(".tree").forEach(function(t){
     var wrap = t.parentNode, avail = wrap.clientWidth - 36, w = parseFloat(t.style.width), h = parseFloat(t.style.height);

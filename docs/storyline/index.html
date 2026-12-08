@@ -224,6 +224,7 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
 
 <dialog id="dlg" aria-labelledby="d-title"></dialog>
 
+<script src="endings.js"></script>
 <script>
 (function(){
 "use strict";
@@ -241,130 +242,54 @@ var FORKS = {
         A("No reply, not even to the noon call", "↓ Dana")]}]},
     {who:"dana", name:"Dana", role:"her daughter, Chicago", hc:"HeatCare alerts Dana at once", forks:[
       {q:"What does Dana do?", rows:[
-        A("Calls her mom and reaches her", ["rosa_dana"]),
+        A("Calls her mom, and she picks up", ["rosa_dana"]),
+        A("Calls her mom, no answer", "→ she picks again"),
         A("Asks Elena to check", "↓ Elena"),
         A("Is in a meeting for 30 minutes", "↓ Elena", "HeatCare calls Elena itself")]}]},
     {who:"elena", name:"Elena", role:"next door", hc:"HeatCare calls Elena, then calls back 20 minutes later", forks:[
       {q:"Can Elena go?", rows:[
         A("1 · I'll go now", "→ she knocks"),
-        A("2 · I can't go, or she doesn't pick up", "↓ Pharmacist")]},
+        A("2 · I can't go, or she misses the call twice", "↓ Dana again")]},
       {q:"What did Elena find?", rows:[
-        A("Rosa is OK", ["rosa_elena_ok"]),
-        A("Rosa is OK, but her AC is out", ["rosa_cooling","rosa_loaner"], "Dana arranges help"),
-        A("Rosa needs help", ["rosa_911","rosa_elena_stays"]),
-        A("No one answered the door", "↓ Pharmacist")]}]},
+        A("1 · Rosa is OK", ["rosa_elena_ok","rosa_cooling","rosa_loaner"], "If Rosa said her AC is out, Dana calls one place: a ride or an AC loaner"),
+        A("2 · Rosa needs help", ["rosa_911","rosa_elena_stays"]),
+        A("3 · No one answered the door", "↓ Dana again", "Only if Elena has no key")]}]},
+    {who:"dana", name:"Dana", role:"again", hc:"HeatCare tells Dana the neighbor couldn't settle it", forks:[
+      {q:"Who reaches Rosa now?", rows:[
+        A("Dana gets through", ["rosa_dana"]),
+        A("HeatCare flags her pharmacy", "↓ Pharmacist")]}]},
     {who:"pharmacist", name:"Pharmacist", role:"Mesa Community Pharmacy", hc:"HeatCare puts Rosa at the top of her pharmacy's list, with what was tried", forks:[
-      {q:"Can the pharmacist reach Rosa?", rows:[
+      {q:"What does the pharmacist log?", rows:[
         A("Reached her: she is OK", ["rosa_pharmacist"]),
-        A("Reached her: she needs follow-up", ["rosa_cooling","rosa_loaner"], "HeatCare sends Dana places to call"),
-        A("Couldn't reach her", "↓ Last step")]}]},
+        A("Reached her: she needs follow-up", ["rosa_cooling","rosa_loaner"], "Dana calls the pharmacy, then one place"),
+        A("Couldn't reach her, or logs nothing", "↓ Last step")]}]},
     {who:"police", name:"Last step", role:"Dana decides", hc:"HeatCare gives Dana the Mesa police number and what to say", forks:[
-      {q:"Dana asks Mesa police to check on her", rows:[
-        A("Police go to Rosa's door", ["rosa_police"])]}]}
+      {q:"No one has reached Mom. Dana…", rows:[
+        A("Asks Mesa police to check on her", ["rosa_police"]),
+        A("Reaches her mom herself", ["rosa_dana"])]}]}
   ],
   walter: [
-    {who:"walter", name:"Walter", role:"81, landline only", hc:"Thursday 10:00: HeatCare calls his landline, and again at noon", forks:[
-      {q:"What does Walter say?", rows:[
-        A("I'm OK", ["walter_self"]),
-        A("I need help, and stays on the line", ["walter_911"]),
-        A("I need help, then hangs up", "↓ Pharmacist"),
-        A("My AC isn't working", "↓ Pharmacist"),
-        A("No answer, twice", "↓ Pharmacist")]}]},
+    {who:"walter", name:"Walter", role:"81, landline only", hc:"Thursday 10:00: HeatCare calls his landline, and again at noon if he doesn't pick up", forks:[
+      {q:"What does Walter press?", rows:[
+        A("1 · I'm OK", ["walter_self"]),
+        A("3 · I need help, then presses 9", ["walter_911"], "HeatCare offers to put him through to 911"),
+        A("3 · I need help, then hangs up", "↓ Pharmacist"),
+        A("2 · My AC isn't working", "↓ Pharmacist"),
+        A("Doesn't pick up, twice", "↓ Pharmacist")]}]},
     {who:"pharmacist", name:"Pharmacist", role:"Mesa Community Pharmacy", hc:"No family on file, so HeatCare puts Walter at the top of his pharmacy's list", forks:[
-      {q:"Can the pharmacist reach Walter?", rows:[
+      {q:"What does the pharmacist log?", rows:[
         A("Reached him: he is OK", ["walter_pharmacist"]),
-        A("Reached him: his AC is out", ["walter_cooling","walter_loaner"]),
+        A("Reached him: AC out, or needs follow-up", ["walter_cooling","walter_loaner"], "She arranges a ride, an AC loaner, or other help"),
         A("Couldn't reach him", "↓ Last step")]}]},
     {who:"police", name:"Last step", role:"the pharmacist decides", hc:"HeatCare gives the pharmacist the Mesa police number and what to say", forks:[
-      {q:"The pharmacist asks Mesa police to check on him", rows:[
-        A("Police go to Walter's door", ["walter_police"])]}]}
+      {q:"No one has reached Walter. She…", rows:[
+        A("Asks Mesa police to check on him", ["walter_police"]),
+        A("Tries Walter once more", "↑ she logs again")]}]}
   ]
 };
 var LINK = { rosa:"Only if nobody has confirmed Rosa is OK", walter:"Only if nobody has confirmed Walter is OK" };
 
-var START_R = [p("HeatCare texted Rosa", HC)];
-var ALERT = p("HeatCare alerted Dana", HC);
-var TO_ELENA = [p("Rosa: I need help"), ALERT, p("Dana asked Elena to check"), p("HeatCare called Elena", HC), p("Elena: I'll go now")];
-
-var E = {
-  rosa_self: {street:"rosa", tone:"ok", title:"Rosa answers herself", by:"Rosa",
-    pics:["e01-rosa-self"], sum:"Rosa answered HeatCare's check-in herself.",
-    path: START_R.concat([p("Rosa: I'm OK")]),
-    did:["Checked on Rosa at 10:00, before the worst of the heat","Called no one else, because she answered"]},
-  rosa_dana: {street:"rosa", tone:"ok", title:"Dana reaches her mom", by:"Dana",
-    pics:["e04-rosa-dana-reached"], sum:"Dana reached her mom herself.",
-    path: START_R.concat([p("Rosa: I need help"), ALERT, p("Dana reached her mom")]),
-    did:["Alerted Dana in Chicago, 1,400 miles away","Stopped there, so nobody else was bothered"], without:true},
-  rosa_elena_ok: {street:"rosa", tone:"ok", title:"Elena sees Rosa is OK", by:"Elena",
-    pics:["e02-rosa-elena-ok"], sum:"Elena knocked and saw Rosa. She is OK.",
-    path: START_R.concat(TO_ELENA, [p("Elena: Rosa is OK")]),
-    alt:"Or: Dana was in a meeting, and HeatCare called Elena itself.",
-    did:["Alerted Dana in Chicago, 1,400 miles away","Called Elena for Dana, then called back to ask what she found"], without:true},
-  rosa_cooling: {street:"rosa", tone:"help", title:"A free ride to a cooling center", by:"Elena and Dana", main:true,
-    pics:["e07-rosa-cooling-center"], sum:"Elena knocked and saw Rosa. She is OK, and Dana arranged a free 211 ride to a cooling center.",
-    path: START_R.concat([p("Rosa: my AC isn't working"), p("HeatCare sent the 211 ride number", HC), ALERT, p("Dana asked Elena to check"), p("HeatCare called Elena", HC), p("Elena: I'll go now"), p("Elena: Rosa is OK"), p("Dana arranged a 211 ride")]),
-    alt:"The same two endings come up whenever Rosa said her AC isn't working and someone reaches her: Dana arranges the help.",
-    did:["Alerted Dana in Chicago, 1,400 miles away","Called Elena for Dana, then called back to ask what she found","Gave Dana the 211 number for a free ride to a cooling center"], without:true},
-  rosa_loaner: {street:"rosa", tone:"help", title:"A portable AC loaner", by:"Elena and Dana",
-    pics:["e09-rosa-ac-loaner"], sum:"Elena knocked and saw Rosa. She is OK, and Dana arranged a portable AC loaner from the City of Mesa.",
-    path: START_R.concat([p("Rosa: my AC isn't working"), p("HeatCare sent the 211 ride number", HC), ALERT, p("Dana asked Elena to check"), p("HeatCare called Elena", HC), p("Elena: I'll go now"), p("Elena: Rosa is OK"), p("Dana arranged an AC loaner")]),
-    alt:"The same two endings come up whenever Rosa said her AC isn't working and someone reaches her: Dana arranges the help.",
-    did:["Alerted Dana in Chicago, 1,400 miles away","Called Elena for Dana, then called back to ask what she found","Gave Dana the City of Mesa number for a portable AC loaner"], without:true},
-  rosa_elena_stays: {street:"rosa", tone:"help", title:"Elena stays with Rosa", by:"Elena and Dana",
-    pics:["e03-rosa-elena-stays"], sum:"Elena saw that Rosa needed help. Dana reached her mom, and Elena stayed with her.",
-    path: START_R.concat(TO_ELENA, [p("Elena: Rosa needs help"), ALERT, p("Dana reached her mom")]),
-    did:["Alerted Dana in Chicago, 1,400 miles away","Asked Elena, the one person close enough to knock","Alerted Dana at once when Elena said Rosa needed help"], without:true},
-  rosa_911: {street:"rosa", tone:"alarm", title:"Elena calls 911", by:"Elena",
-    pics:["ending-911"], sum:"Elena saw that Rosa needed help, and called 911.",
-    path: START_R.concat(TO_ELENA, [p("Elena: Rosa needs help"), p("Elena called 911")]),
-    did:["Alerted Dana in Chicago, 1,400 miles away","Asked Elena, the one person close enough to knock","Told Elena when to call 911","Flagged Rosa to her pharmacy"],
-    note:"Elena made the call, not HeatCare.", without:true},
-  rosa_pharmacist: {street:"rosa", tone:"ok", title:"Her pharmacist reaches her", by:"her pharmacist",
-    pics:["e05-rosa-pharmacist"], sum:"Rosa's pharmacist reached her. She is OK.",
-    path: START_R.concat([p("Rosa: I need help"), ALERT, p("Dana asked Elena to check"), p("HeatCare called Elena", HC), p("Elena: I can't go"), p("HeatCare flags her pharmacy", HC), p("Pharmacist reached Rosa")]),
-    alt:"If the pharmacist logs “needs follow-up”, HeatCare sends Dana places to call, and she arranges help.",
-    did:["Alerted Dana in Chicago, 1,400 miles away","Asked Elena, the one person close enough to knock","Put Rosa at the top of her pharmacy's list, with what was tried"], without:true},
-  rosa_police: {street:"rosa", tone:"alarm", title:"Mesa police check on Rosa", by:"Dana",
-    pics:["e06a-rosa-police-found","e06b-rosa-hospital"], caps:["Mesa police found her in time.","That evening: recovering in the hospital."],
-    sum:"Nobody could reach Rosa, so Dana asked Mesa police to check on her. They found her weak at home, and paramedics took her to the hospital. She is recovering.",
-    path: START_R.concat([p("Rosa didn't answer"), ALERT, p("Dana asked Elena to check"), p("HeatCare called Elena", HC), p("Elena: I can't go"), p("HeatCare flags her pharmacy", HC), p("Pharmacist couldn't reach Rosa"), p("Dana asked Mesa police to check"), p("Police found Rosa: off to the hospital")]),
-    did:["Alerted Dana in Chicago, 1,400 miles away","Asked Elena, the one person close enough to knock","Put Rosa at the top of her pharmacy's list, with what was tried","Gave Dana the Mesa police number and what to say"],
-    note:"Dana made the call, not HeatCare. It gave her the Mesa police number and a summary of what happened.", without:true},
-
-  walter_self: {street:"walter", tone:"ok", title:"Walter answers", by:"Walter",
-    pics:["w01-walter-self"], sum:"Walter answered HeatCare's call himself.",
-    path:[p("HeatCare called Walter", HC), p("Walter: I'm OK")],
-    did:["Called Walter on his landline","Called no one else, because he answered"]},
-  walter_911: {street:"walter", tone:"alarm", title:"Walter presses 9 for 911", by:"Walter",
-    pics:["w06-walter-911"], sum:"Walter told HeatCare he needed help. On the same call he pressed 9 and talked to 911.",
-    path:[p("HeatCare called Walter", HC), p("Walter: I need help"), p("HeatCare offered to put him through to 911", HC), p("Walter pressed 9: put through to 911")],
-    did:["Called Walter on his landline","Offered to put Walter through to 911 on the same call","Flagged Walter to his pharmacy as urgent"],
-    note:"Walter chose to call 911 by pressing 9. HeatCare put the call through; it never calls 911 on its own."},
-  walter_pharmacist: {street:"walter", tone:"ok", title:"His pharmacist reaches him", by:"his pharmacist",
-    pics:["w02-walter-pharmacist"], sum:"Walter has no family on file. His pharmacist saw he hadn't answered, called, and reached him.",
-    path:[p("HeatCare called Walter", HC), p("Walter didn't answer"), p("HeatCare called him again", HC), p("Walter didn't answer"), p("Put Walter at the top of his pharmacy's list", HC), p("Pharmacist reached Walter")],
-    did:["Called Walter on his landline","Called him again when he didn't answer","Put Walter at the top of his pharmacy's list, since he has no family on file"], withoutW:true},
-  walter_cooling: {street:"walter", tone:"help", title:"A free ride to a cooling center", by:"his pharmacist",
-    pics:["w03-walter-cooling-center"], sum:"Walter told HeatCare his AC wasn't working. He has no family on file, so his pharmacist called, reached him, and arranged a free 211 ride to a cooling center.",
-    path:[p("HeatCare called Walter", HC), p("Walter: my AC isn't working"), p("Put Walter at the top of his pharmacy's list", HC), p("Pharmacist reached Walter"), p("Pharmacist arranged a 211 ride")],
-    did:["Called Walter on his landline","Put Walter at the top of his pharmacy's list, since he has no family on file","Gave his pharmacist ways to help: a 211 ride or an AC loaner"], withoutW:true},
-  walter_loaner: {street:"walter", tone:"help", title:"A portable AC loaner", by:"his pharmacist",
-    pics:["w04-walter-ac-loaner"], sum:"Walter told HeatCare his AC wasn't working. He has no family on file, so his pharmacist called, reached him, and arranged a portable AC loaner from the City of Mesa.",
-    path:[p("HeatCare called Walter", HC), p("Walter: my AC isn't working"), p("Put Walter at the top of his pharmacy's list", HC), p("Pharmacist reached Walter"), p("Pharmacist arranged an AC loaner")],
-    did:["Called Walter on his landline","Put Walter at the top of his pharmacy's list, since he has no family on file","Gave his pharmacist ways to help: a 211 ride or an AC loaner"], withoutW:true},
-  walter_police: {street:"walter", tone:"alarm", title:"Mesa police check on Walter", by:"his pharmacist",
-    pics:["w05a-walter-police-found","w05b-walter-hospital"], caps:["Mesa police found him in time.","That evening: his pharmacist came to see him."],
-    sum:"Nobody could reach Walter. He has no family on file, so his pharmacist asked Mesa police to check on him. They found him weak at home, and paramedics took him to the hospital. He is recovering, and his pharmacist came to see him.",
-    path:[p("HeatCare called Walter", HC), p("Walter didn't answer"), p("HeatCare called him again", HC), p("Walter didn't answer"), p("Put Walter at the top of his pharmacy's list", HC), p("Pharmacist couldn't reach Walter"), p("Pharmacist asked Mesa police to check"), p("Police found Walter: off to the hospital")],
-    did:["Called Walter on his landline","Called him again when he didn't answer","Put Walter at the top of his pharmacy's list, since he has no family on file","Gave his pharmacist the Mesa police number and what to say"],
-    note:"Walter's pharmacist made the call, not HeatCare. It gave them the Mesa police number and a summary of what happened.", withoutW:true},
-  both_hospital: {street:"walter", tone:"alarm", title:"Rosa and Walter, side by side", by:"Dana and Walter's pharmacist",
-    pics:["b01-both-hospital"], caps:["That evening: Rosa and Walter, recovering side by side."],
-    sum:"When both streets end with a police welfare check, the story closes on one more picture.",
-    path:[p("Rosa's street ends with Mesa police"), p("Walter's street ends with Mesa police")],
-    did:["Gave Dana the Mesa police number and what to say","Gave his pharmacist the Mesa police number and what to say"],
-    note:"Dana and Walter's pharmacist made the calls, not HeatCare. It gave them the Mesa police number and a summary of what happened."}
-};
+var E = window.HC_ENDINGS;
 var ALL = /[?&]all\b/.test(location.search);
 var OPEN = ["rosa_self","rosa_cooling","rosa_911"];
 var HINT = {
@@ -423,7 +348,7 @@ function render(){
       '<div>' + esc(bd.name) + '<span>' + esc(bd.role) + '</span></div></div>' +
       '<div><span class="hcact">' + esc(bd.hc) + '</span><div class="flist">' + bd.forks.map(function(f){
         return '<div class="fork"><h3>' + esc(f.q) + '</h3>' + f.rows.map(function(r){
-          var res = typeof r.r === "string" ? '<span class="' + (r.r.charAt(0) === "↓" ? 'down' : 'next') + '">' + esc(r.r) + '</span>' : r.r.map(chip).join("");
+          var res = typeof r.r === "string" ? '<span class="' + (r.r.charAt(0) === "↓" || r.r.charAt(0) === "↑" ? 'down' : 'next') + '">' + esc(r.r) + '</span>' : r.r.map(chip).join("");
           return '<div class="ans"><span class="a">' + esc(r.a) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span><span class="res">' + res + '</span></div>';
         }).join("") + '</div>';
       }).join("") + '</div></div>';
