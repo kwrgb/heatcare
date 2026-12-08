@@ -54,7 +54,7 @@ HEATCARE_PROVIDER=sample uvicorn api.main:app --port 8000
 
 Then open http://127.0.0.1:8000/stage/. Use a window at least 1280 pixels wide.
 
-`HEATCARE_PROVIDER=sample` uses handwritten sample results, so no AI key is needed and nothing is sent to a model. To use a live model, copy `.env.example` to `.env`, fill in a key (Cloud, a second vendor or watsonx.ai) and set the provider. Never commit `.env`.
+`HEATCARE_PROVIDER=sample` uses handwritten sample results, so no AI key is needed and nothing is sent to a model. To use a live model, copy `.env.example` to `.env`, fill in a key for one of the supported providers and set the provider. Never commit `.env`.
 
 ## How it is built
 
