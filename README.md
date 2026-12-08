@@ -25,7 +25,7 @@ This repository holds the working demo: an interactive paper "stage" that plays 
 ## Why it matters
 
 <p align="center">
-  <img src="docs/assets/impact.jpg" alt="88% to 70%: of people who died of heat indoors in Maricopa County in 2024, 88% had an AC, and 70% of those ACs were not working. 85%: of US adults 60 and older take at least one prescription medicine; many make heat more dangerous. 70% vs 0%: when she can't answer, someone reaches her door the same day 70% of the time with HeatCare, 0% with one family alert. $1: of AI checks on 3,000 older adults for one heat day; escalation itself uses no AI." width="820">
+  <img src="docs/assets/impact-v3.jpg" alt="88% to 70%: of people who died of heat indoors in Maricopa County in 2024, 88% had an AC, and 70% of those ACs were not working. 85%: of US adults 60 and older take at least one prescription medicine; many make heat more dangerous. 70% vs 0%: when she can't answer, someone reaches her door the same day 70% of the time with HeatCare, 0% with one family alert. $1: of AI checks on 3,000 older adults for one heat day; escalation itself uses no AI." width="820">
 </p>
 
 Sources: [Maricopa County Public Health, 2024 heat deaths](https://www.maricopa.gov/CivicAlerts.aspx?AID=3222) · [CDC NCHS Data Brief 334](https://www.cdc.gov/nchs/products/databriefs/db334.htm) · 70% vs 0% from 76,000 simulated heat days on the real escalation engine (simulation, not field data: method and limits in [`eval/ESCALATION-BENCHMARK.md`](eval/ESCALATION-BENCHMARK.md)) · $1 for 3,000 people = measured live cost of $0.00033 per person per heat day (1 ÷ 0.00033 ≈ 3,030).
