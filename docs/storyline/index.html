@@ -511,6 +511,7 @@ if (!ALL) {
   F.hidden = false;
   F.innerHTML = '<b>' + OPEN.length + ' of ' + n + ' endings shown</b><span class="dots">' + Array.apply(null, Array(n)).map(function(_, i){ return '<i' + (i < OPEN.length ? ' class="on"' : '') + '></i>'; }).join("") + '</span><span>The rest stay sealed. Play the demo to find them.</span>';
 }
+if (ALL) { var tl = el("p", {"class":"note"}, 'Teammates: <a href="team-tree.html">every choice and every ending as one decision tree ›</a>'); document.getElementById("map-h").parentNode.insertBefore(tl, document.getElementById("found")); }
 if (E[h] && !sealed(h)) { select(E[h].street); open(h); } else { render(); }
 })();
 </script>

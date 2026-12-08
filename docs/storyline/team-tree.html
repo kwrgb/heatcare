@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatCare · Every choice, every ending</title>
+<link rel="icon" href="img/favicon.svg">
+<style>
+:root{
+  --paper:#f4ecdd; --card:#fffaf1; --ink:#2a2420; --muted:#6b6058; --rule:#d9ccb6; --line:#b9ab94;
+  --teal:#3f8f8c; --teal-l:#8fd3cf; --teal-d:#1e6e6b; --teal-bg:#e3f2ef;
+  --ok:#2f7d4f; --help:#a8660f; --alarm:#b4232a;
+  --shadow:0 1px 0 #e4d6bf, 0 6px 16px rgba(60,40,20,.08);
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
+main{max-width:1440px;margin:0 auto;padding:22px 28px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{height:38px}
+.top nav{display:flex;gap:10px;flex-wrap:wrap}
+.top a{font-weight:600;text-decoration:none;border-radius:999px;padding:8px 16px;color:var(--teal-d);border:1px solid var(--rule);background:var(--card)}
+.top a.cta{background:var(--teal-d);color:#fff;border-color:var(--teal-d)}
+h1{font-family:var(--serif);font-size:38px;line-height:1.15;margin:24px 0 6px}
+.lede{color:var(--muted);font-size:17px;max-width:48em;margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);align-items:center;margin:0 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .l-hc{background:var(--teal);border-radius:50%}
+.legend .l-q{background:#fff;border:2px solid var(--ink);border-radius:3px}
+.legend .l-ok{background:var(--ok)} .legend .l-help{background:var(--help)} .legend .l-alarm{background:var(--alarm)}
+.found{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px 16px;margin-bottom:18px}
+.found[hidden]{display:none}
+.found b{font:700 22px var(--serif)}
+.found .dots{display:flex;gap:5px}.found .dots i{width:13px;height:13px;border-radius:50%;border:2px dashed var(--line)}
+.found .dots i.on{border:0;background:radial-gradient(circle at 40% 38%,#fff 0 18%,var(--teal-l) 40%,var(--teal))}
+.found span{color:var(--muted);font-size:14.5px}
+h2{font-family:var(--serif);font-size:26px;margin:26px 0 4px}
+.sub{color:var(--muted);margin:0 0 10px}
+.wrap{background:var(--card);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow-x:auto;padding:18px}
+.tree{position:relative;margin:0 auto;transform-origin:0 0}
+.tree svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.n{position:absolute}
+/* HeatCare acts */
+.hc{background:var(--teal-bg);color:var(--teal-d);font-weight:600;font-size:13.5px;line-height:1.3;border-radius:12px;padding:7px 12px 7px 28px;border:1px solid #bfe0db}
+.hc::before{content:"";position:absolute;left:11px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
+/* decision */
+.q{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px 6px 6px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;line-height:1.25;box-shadow:var(--shadow)}
+.q img{width:30px;height:44px;object-fit:contain;flex:none}
+.q.locked img{opacity:.55}
+/* answer */
+.a{background:#f1eadc;border-radius:999px;padding:4px 10px;font-size:13px;line-height:1.25;text-align:center;color:var(--ink)}
+/* endings */
+.e{all:unset;box-sizing:border-box;position:absolute;display:block;background:#fff;border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s ease}
+.e:hover{transform:translateY(-3px)}
+.e:focus-visible{outline:3px solid var(--teal-l);outline-offset:2px}
+.e img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.e span{display:block;padding:6px 8px 8px;border-top:4px solid var(--c)}
+.e i{display:block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.e b{display:block;font-size:13.5px;line-height:1.25}
+.ok{--c:var(--ok)} .help{--c:var(--help)} .alarm{--c:var(--alarm)}
+.e.lock{cursor:default;box-shadow:none;border:1.5px dashed var(--line);background:#fbf6ec}
+.e.lock:hover{transform:none}
+.e.lock .pic{aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#efe5d3 0 10px,#e8dcc6 10px 20px);display:flex;align-items:center;justify-content:center;font:700 28px var(--serif);color:var(--line)}
+.e.lock span{border-top-color:#d9ccb6}
+.e.lock i{color:#8a7f73}
+.e.lock b{font-weight:400;font-style:italic;color:var(--muted);font-size:12.5px}
+/* go-to */
+.g{background:#fbf6ec;border:1.5px dashed var(--line);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.3;color:var(--muted)}
+.g b{color:var(--ink);display:block}
+.bonus{margin-top:14px;color:var(--muted)}
+footer{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--rule);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.e{transition:none}.e:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <img src="img/logo-light.svg" alt="HeatCare">
+    <nav><a href="./?all">Storyline map</a><a class="cta" href="https://heatcare-95791861116.us-central1.run.app/stage/" target="_blank" rel="noopener">Try the live demo ↗</a></nav>
+  </header>
+  <h1>Every choice, every ending</h1>
+  <p class="lede">Each black box is a choice someone in the story makes. Follow any answer down and it always reaches an ending. No path is a dead end.</p>
+  <div class="legend">
+    <span><i class="l-hc"></i>HeatCare acts on its own</span>
+    <span><i class="l-q"></i>A person decides</span>
+    <span><i class="l-ok"></i>Confirmed OK</span>
+    <span><i class="l-help"></i>Help arranged</span>
+    <span><i class="l-alarm"></i>Emergency help</span>
+  </div>
+  <div class="found" id="found" hidden></div>
+
+  <h2>Rosa's street</h2>
+  <p class="sub">Rosa, 78, lives alone. Her daughter Dana is in Chicago. Elena lives next door.</p>
+  <div class="wrap"><div class="tree" id="t-rosa"></div></div>
+
+  <h2>Walter's street</h2>
+  <p class="sub">Walter, 81, has only a landline and no family or neighbor on file.</p>
+  <div class="wrap"><div class="tree" id="t-walter"></div></div>
+  <p class="bonus" id="bonus"></p>
+
+  <footer>All people, places, phone numbers and medicines in this demo are simulated.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var ALL = true; // teammate-only page: not linked from the public map
+var OPEN = ["rosa_self","rosa_cooling","rosa_911"];
+var SEEN = {rosa:1, dana:1, elena:1};
+function sealed(id){ return !ALL && OPEN.indexOf(id) < 0; }
+function locked(w){ return !ALL && !SEEN[w]; }
+var TONE = {ok:"Confirmed OK", help:"Help arranged", alarm:"Emergency help"};
+var E = {
+  rosa_self:["ok","Rosa answers herself","e01-rosa-self"],
+  rosa_dana:["ok","Dana reaches her mom","e04-rosa-dana-reached"],
+  rosa_elena_ok:["ok","Elena sees Rosa is OK","e02-rosa-elena-ok"],
+  rosa_cooling:["help","A free ride to a cooling center","e07-rosa-cooling-center"],
+  rosa_loaner:["help","A portable AC loaner","e09-rosa-ac-loaner"],
+  rosa_elena_stays:["help","Elena stays with Rosa","e03-rosa-elena-stays"],
+  rosa_911:["alarm","Elena calls 911","ending-911"],
+  rosa_pharmacist:["ok","Her pharmacist reaches her","e05-rosa-pharmacist"],
+  rosa_police:["alarm","Mesa police check on Rosa","e06a-rosa-police-found"],
+  walter_self:["ok","Walter answers","w01-walter-self"],
+  walter_911:["alarm","Walter presses 9 for 911","w06-walter-911"],
+  walter_pharmacist:["ok","His pharmacist reaches him","w02-walter-pharmacist"],
+  walter_cooling:["help","A free ride to a cooling center","w03-walter-cooling-center"],
+  walter_loaner:["help","A portable AC loaner","w04-walter-ac-loaner"],
+  walter_police:["alarm","Mesa police check on Walter","w05a-walter-police-found"]
+};
+var HINT = {
+  rosa_dana:"What if Dana picks up the phone herself?", rosa_elena_ok:"What if the neighbor knocks?",
+  rosa_loaner:"There is more than one way to cool a house.", rosa_elena_stays:"What if Elena stays?",
+  rosa_pharmacist:"Who else knows Rosa's name?", rosa_police:"What if no one can reach her?",
+  walter_self:"What if Walter just answers?", walter_911:"What if Walter asks for help?",
+  walter_pharmacist:"Who knows Walter at all?", walter_cooling:"Walter's house is hot.",
+  walter_loaner:"There is more than one way to cool a house.", walter_police:"What if no one can reach him?"};
+
+// tree builders
+function hc(t, next){ return {k:"hc", t:t, next:next}; }
+function q(who, t, ans){ return {k:"q", who:who, t:t, ans:ans.map(function(a){ return {t:a[0], to:a[1]}; })}; }
+function e(id){ return {k:"e", id:id}; }
+function go(title, t){ return {k:"g", title:title, t:t}; }
+
+var PH_R = hc("HeatCare puts Rosa at the top of her pharmacy's list, with what was tried",
+  q("pharmacist", "Can her pharmacist reach Rosa?", [
+    ["Reached: she is OK", e("rosa_pharmacist")],
+    ["Reached: she needs follow-up", go("Dana arranges help", "HeatCare sends Dana places to call: the same two help endings as Elena's line")],
+    ["Couldn't reach her", hc("HeatCare gives Dana the Mesa police number and what to say", q("dana", "Dana asks Mesa police to check", [["Police go to her door", e("rosa_police")]]))]
+  ]));
+var FOUND = hc("20 minutes later, HeatCare calls Elena back",
+  q("elena", "What did Elena find?", [
+    ["Rosa is OK, AC working", e("rosa_elena_ok")],
+    ["Rosa is OK, but her AC is out", q("dana", "Dana arranges help", [["211 ride", e("rosa_cooling")], ["City of Mesa", e("rosa_loaner")]])],
+    ["Rosa needs help", q("elena", "Who acts first?", [["Elena calls 911", e("rosa_911")], ["Dana reaches her mom", e("rosa_elena_stays")]])],
+    ["No one answered the door", go("↓ Her pharmacist", "Same as when Elena can't go")]
+  ]));
+PH_R.below = true;
+var ELENA = hc("HeatCare calls Elena next door and asks her to knock",
+  q("elena", "Can Elena go?", [
+    ["1 · I'll go now", FOUND],
+    ["2 · I can't go", PH_R],
+    ["Doesn't pick up", PH_R]
+  ]));
+var DANA = hc("HeatCare alerts Dana at once",
+  q("dana", "What does Dana do?", [
+    ["Calls her mom and reaches her", q("dana", "Was Rosa's AC out?", [["No", e("rosa_dana")], ["Yes", go("Dana arranges help", "The same two help endings as Elena's line")]])],
+    ["Asks Elena to check", ELENA],
+    ["In a meeting for 30 minutes", ELENA]
+  ]));
+var ROSA = hc("Thursday 10:00 · HeatCare texts Rosa. It calls at noon if she is silent.",
+  q("rosa", "What does Rosa reply?", [
+    ["1 · I'm OK", e("rosa_self")],
+    ["2 · My AC isn't working", DANA],
+    ["3 · I need help", DANA],
+    ["No reply, even at noon", DANA]
+  ]));
+
+var WP = hc("No family on file, so HeatCare puts Walter at the top of his pharmacy's list",
+  q("pharmacist", "Can his pharmacist reach Walter?", [
+    ["Reached: he is OK", e("walter_pharmacist")],
+    ["Reached: AC out or needs follow-up", q("pharmacist", "What does she arrange?", [["211 ride", e("walter_cooling")], ["City of Mesa", e("walter_loaner")]])],
+    ["Couldn't reach him", hc("HeatCare gives the pharmacist the Mesa police number and what to say", q("pharmacist", "She asks Mesa police to check", [["Police go to his door", e("walter_police")]]))]
+  ]));
+var WALTER = hc("Thursday 10:00 · HeatCare calls Walter's landline. It calls again at noon.",
+  q("walter", "What does Walter say?", [
+    ["1 · I'm OK", e("walter_self")],
+    ["3 · I need help", hc("HeatCare offers to put him through to 911", q("walter", "Does Walter press 9?", [["Presses 9", e("walter_911")], ["Hangs up", go("↓ His pharmacist", "Same as no answer")]]))],
+    ["2 · My AC isn't working", WP],
+    ["No answer, twice", WP]
+  ]));
+
+// layout
+var W = {hc:210, q:190, a:112, e:120, g:120}, GX = 12, GY = 26;
+function el(cls, html, tag){ var d = document.createElement(tag || "div"); d.className = cls; if (html != null) d.innerHTML = html; return d; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+function make(n, host){
+  if (n.el) return;
+  if (n.k === "hc") { n.el = el("n hc", esc(n.t)); n.w = W.hc; make(n.next, host); }
+  else if (n.k === "q") {
+    var lk = locked(n.who);
+    n.el = el("n q" + (lk ? " locked" : ""), '<img src="img/' + (lk ? "sil/" + n.who + ".png" : "cast/" + n.who + ".jpg") + '" alt=""><span>' + esc(n.t) + '</span>'); n.w = W.q;
+    n.ans.forEach(function(a){ a.el = el("n a", esc(a.t)); a.el.style.width = W.a + "px"; host.appendChild(a.el); make(a.to, host); });
+  }
+  else if (n.k === "e") {
+    var d = E[n.id];
+    if (sealed(n.id)) { n.el = el("n e lock", '<span class="pic" aria-hidden="true">?</span><span><i>🔒 Ending ?</i><b>' + esc(HINT[n.id]) + '</b></span>'); n.el.setAttribute("aria-label", "A sealed ending"); }
+    else { n.el = el("n e " + d[0], '<img src="img/' + d[2] + '.jpg" alt=""><span><i>' + TONE[d[0]] + '</i><b>' + esc(d[1]) + '</b></span>', "a"); n.el.href = "./" + (ALL ? "?all" : "") + "#" + n.id; }
+    n.w = W.e;
+  }
+  else if (n.k === "g") { n.el = el("n g", '<b>' + esc(n.title) + '</b>' + esc(n.t)); n.w = W.g; }
+  n.el.style.width = n.w + "px";
+  host.appendChild(n.el);
+}
+function groups(n){
+  var gs = [];
+  n.ans.forEach(function(a){ var g = gs[gs.length - 1]; if (g && g.to === a.to) g.ans.push(a); else gs.push({to:a.to, ans:[a]}); });
+  return gs;
+}
+function width(n){
+  if (n._w) return n._w;
+  var w = n.w;
+  if (n.k === "hc") w = Math.max(n.w, width(n.next));
+  if (n.k === "q") {
+    var tot = 0, bw = 0;
+    n.gs = groups(n);
+    n.gs.forEach(function(g, i){ var cw = g.ans.length * W.a + (g.ans.length - 1) * 8; g.w = g.to.below ? cw : Math.max(cw, width(g.to)); if (g.to.below) bw = Math.max(bw, width(g.to)); tot += g.w + (i ? GX : 0); });
+    n.tot = tot; w = Math.max(n.w, tot, bw);
+  }
+  return (n._w = w);
+}
+var edges;
+function place(n, left, top){
+  var w = width(n), cx = left + w / 2;
+  n.el.style.left = (cx - n.w / 2) + "px"; n.el.style.top = top + "px";
+  var h = n.el.offsetHeight, bottom = top + h, maxB = bottom;
+  n.cx = cx; n.top = top; n.bottom = bottom;
+  if (n.k === "hc") {
+    var c = n.next; maxB = place(c, left + (w - width(c)) / 2, bottom + GY);
+    edges.push([cx, bottom, c.cx, c.top, "hc"]);
+  }
+  if (n.k === "q") {
+    var x = left + (w - n.tot) / 2, at = bottom + GY, ah = 0;
+    n.ans.forEach(function(a){ ah = Math.max(ah, a.el.offsetHeight); });
+    n.gs.forEach(function(g){
+      var cw = g.ans.length * W.a + (g.ans.length - 1) * 8, ax = x + (g.w - cw) / 2;
+      g.ans.forEach(function(a, i){
+        var l = ax + i * (W.a + 8); a.el.style.left = l + "px"; a.el.style.top = at + "px";
+        a.cx = l + W.a / 2; a.top = at; a.bottom = at + a.el.offsetHeight;
+        edges.push([cx, bottom, a.cx, at, "q"]);
+      });
+      if (g.to.below) { n.later = g; x += g.w + GX; return; }
+      var ct = at + ah + GY, c = g.to;
+      var b = place(c, x + (g.w - width(c)) / 2, ct); maxB = Math.max(maxB, b);
+      g.ans.forEach(function(a){ edges.push([a.cx, a.bottom, c.cx, ct, "a"]); });
+      x += g.w + GX;
+    });
+    if (n.later) {
+      var lg = n.later, lc = lg.to, lt = maxB + GY * 2;
+      maxB = Math.max(maxB, place(lc, left + w - width(lc), lt));
+      lg.ans.forEach(function(a){ edges.push([a.cx, a.bottom, lc.cx, lt, "a"]); });
+    }
+  }
+  return maxB;
+}
+function draw(id, root){
+  var host = document.getElementById(id);
+  make(root, host); edges = [];
+  var w = width(root), h = place(root, 0, 0);
+  host.style.width = w + "px"; host.style.height = (h + 4) + "px";
+  var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("width", w); svg.setAttribute("height", h);
+  edges.forEach(function(e){
+    var p = document.createElementNS(NS, "path"), ym = e[3] - GY / 2;
+    p.setAttribute("d", "M" + e[0] + " " + e[1] + " V" + ym + " H" + e[2] + " V" + e[3]);
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", e[4] === "hc" ? "#8fc9c3" : "#b9ab94"); p.setAttribute("stroke-width", "2");
+    svg.appendChild(p);
+  });
+  host.insertBefore(svg, host.firstChild);
+}
+draw("t-rosa", ROSA);
+draw("t-walter", WALTER);
+function fit(){
+  document.querySelectorAll(".tree").forEach(function(t){
+    var wrap = t.parentNode, avail = wrap.clientWidth - 36, w = parseFloat(t.style.width), h = parseFloat(t.style.height);
+    var k = Math.min(1, Math.max(.72, avail / w));
+    t.style.transform = k < 1 ? "scale(" + k + ")" : ""; t.style.marginBottom = (h * k - h) + "px";
+    t.style.marginLeft = k < 1 ? "0" : "auto"; t.style.marginRight = k < 1 ? (w * k - w) + "px" : "auto";
+  });
+}
+fit(); window.addEventListener("resize", fit);
+
+document.getElementById("bonus").textContent = sealed("both_hospital") || !ALL ? "One extra ending appears only when the two streets end a certain way." : "One extra ending: if both streets end with a police welfare check, the story closes on Rosa and Walter recovering side by side.";
+if (!ALL) {
+  var n = Object.keys(E).length, F = document.getElementById("found");
+  F.hidden = false;
+  F.innerHTML = '<b>' + OPEN.length + ' of ' + n + ' endings shown</b><span class="dots">' + Array.apply(null, Array(n)).map(function(_, i){ return '<i' + (i < OPEN.length ? ' class="on"' : '') + '></i>'; }).join("") + '</span><span>The rest stay sealed. Play the demo to find them.</span>';
+}
+})();
+</script>
+</body>
+</html>
