@@ -14,27 +14,21 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/stage-tour.gif" alt="A tour of the demo: Dana gets a heat alert, Rosa's pharmacist approves heat notes drafted by AI, Rosa reports that her AC isn't working, HeatCare asks the neighbor Elena to knock, and Rosa gets a free ride to a cooling center." width="820">
+  <a href="https://heatcare-95791861116.us-central1.run.app/stage/"><img src="docs/assets/cover.jpg" alt="Thursday, 116°F. Rosa, 78, lives alone in Mesa. Her daughter is 1,400 miles away. What if Rosa doesn't answer? Who will knock? Click to play the demo." width="820"></a>
 </p>
-
 HeatCare helps a family make sure an older adult who lives alone is checked on during a dangerous heat day.
 
 A caregiver photographs the parent's medicine labels once. On heat-risk days HeatCare explains which medicines raise the risk, sends the parent a simple check-in, and, if there is no clear "I'm OK", works through a ladder of people: the caregiver, a trusted neighbor, and the pharmacy. HeatCare never calls 911 or the police itself; it tells a person when to call and what to say.
 
 This repository holds the working demo: an interactive paper "stage" that plays the story of Rosa (78, Mesa, Arizona), her daughter Dana in Chicago, her neighbor Elena, and a second resident, Walter, whom only the pharmacy knows.
 
-## What the numbers say
+## Why it matters
 
-| | HeatCare | Without it |
-|---|---|---|
-| Medicine labels read correctly (19 readable test labels) | **19 / 19** | 9 / 19 with a dictionary lookup |
-| Hidden or blurred names the AI filled in by guessing | **0** (abstained on 7 of 7) | |
-| She never answers: a person knows within 3 hours (family and neighbor on file) | **99%** | 90% with one family alert |
-| She never answers: someone at her door the same day | **70%** | 0% with one family alert |
-| Times HeatCare itself called 911 or the police (76,000 simulated days) | **0** | |
-| AI cost per person per heat day | **$0.00033** | |
+<p align="center">
+  <img src="docs/assets/impact.jpg" alt="88% to 70%: of people who died of heat indoors in Maricopa County in 2024, 88% had an AC, and 70% of those ACs were not working. 85%: of US adults 60 and older take at least one prescription medicine; many make heat more dangerous. 70% vs 0%: when she can't answer, someone reaches her door the same day 70% of the time with HeatCare, 0% with one family alert. $330: in AI cost to check on 1,000,000 older adults for one heat day; escalation itself uses no AI." width="820">
+</p>
 
-Simulation, not field data: method, assumptions and limits are in [`eval/ESCALATION-BENCHMARK.md`](eval/ESCALATION-BENCHMARK.md).
+Sources: [Maricopa County Public Health, 2024 heat deaths](https://www.maricopa.gov/CivicAlerts.aspx?AID=3222) · [CDC NCHS Data Brief 334](https://www.cdc.gov/nchs/products/databriefs/db334.htm) · 70% vs 0% from 76,000 simulated heat days on the real escalation engine (simulation, not field data: method and limits in [`eval/ESCALATION-BENCHMARK.md`](eval/ESCALATION-BENCHMARK.md)) · $330 = measured live cost of $0.00033 per person per heat day × 1,000,000.
 
 ## Every ending is a person
 
