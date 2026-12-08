@@ -51,24 +51,39 @@ h2{font-family:var(--serif);font-size:24px;margin:0 0 4px}
 .legend .hc{background:var(--teal);border-radius:50%}
 .legend .ok{background:var(--ok)} .legend .help{background:var(--help)} .legend .alarm{background:var(--alarm)}
 
-/* the ladder */
-.ladder{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:8px 20px 8px 20px;box-shadow:var(--shadow)}
-.ladder::before{content:"";position:absolute;left:47px;top:44px;bottom:44px;width:4px;border-radius:2px;background:linear-gradient(var(--teal-l),var(--teal-d))}
-.rung{position:relative;display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start;padding:20px 0;border-top:1px dashed var(--rule)}
-.rung:first-child{border-top:0}
-.step{position:relative;padding-left:58px}
-.step .dot{position:absolute;left:14px;top:2px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff 0 18%,var(--teal-l) 40%,var(--teal) 100%);box-shadow:0 0 0 4px var(--card),0 0 16px 4px rgba(143,211,207,.8);color:var(--teal-d);font:700 13px/30px var(--sans);text-align:center}
-.step .dot span{position:relative;color:#0f4645}
-.step h3{margin:0;font-size:17px;line-height:1.3}
-.step .when{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-bg);border-radius:4px;padding:1px 7px;margin-bottom:5px}
-.step p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
-.step .down{margin-top:10px;font-size:13.5px;color:var(--muted);border-left:3px solid var(--rule);padding-left:10px}
-.endings{display:flex;flex-wrap:wrap;gap:14px 22px}
-.grp{display:flex;flex-direction:column;gap:6px}
-.grp > span{font-size:13px;font-weight:600;color:var(--muted)}
-.grp > div{display:flex;flex-wrap:wrap;gap:14px}
-.endings:empty::after{content:attr(data-empty);color:var(--muted);font-size:14px;padding-top:6px}
-
+/* the fork chart */
+.forks{display:flex;flex-direction:column}
+.band{display:grid;grid-template-columns:96px 1fr;gap:18px;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.who{text-align:center;font-size:13.5px;font-weight:700;line-height:1.25}
+.who img{display:block;height:118px;width:100%;object-fit:contain;margin-bottom:4px}
+.who.locked img{opacity:.55}
+.who span{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.hcact{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--teal-d);background:var(--teal-bg);border-radius:999px;padding:3px 12px 3px 8px;margin-bottom:10px}
+.hcact::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px 2px rgba(143,211,207,.9)}
+.flist{display:flex;flex-wrap:wrap;gap:14px}
+.fork{flex:1 1 360px;min-width:0;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fork h3{margin:0;font-size:15.5px;padding:8px 14px;background:#f3ebdc;display:flex;align-items:center;gap:8px}
+.fork h3::before{content:"";width:10px;height:10px;background:#8a7f73;transform:rotate(45deg);flex:none}
+.ans{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border-top:1px dashed var(--rule)}
+.ans:first-of-type{border-top:0}
+.ans .a{font-size:15px;line-height:1.35}
+.ans .a small{display:block;font-size:13px;color:var(--teal-d)}
+.res{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none;max-width:62%}
+.down,.next{font-size:13.5px;font-weight:600;border-radius:999px;padding:3px 11px;white-space:nowrap;color:var(--muted);background:#f1eadc}
+.next{background:none;border:1px dashed var(--rule)}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--c);border-radius:10px;padding:3px 10px 3px 3px;box-shadow:var(--shadow);transition:transform .15s ease}
+.chip:hover{transform:translateY(-2px)}
+.chip:focus-visible{outline:3px solid var(--teal-l);outline-offset:2px}
+.chip img{width:60px;height:34px;object-fit:cover;border-radius:7px;display:block}
+.chip span{display:flex;flex-direction:column;line-height:1.2}
+.chip i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.chip b{font-size:14px}
+.chip.lock{cursor:default;box-shadow:none;border:1.5px dashed #b9ab94;background:#fbf6ec;padding:4px 10px}
+.chip.lock:hover{transform:none}
+.chip.lock i{color:#8a7f73}
+.chip.lock b{font-weight:400;font-style:italic;font-size:13px;color:var(--muted)}
+.link{display:flex;align-items:center;gap:10px;padding:6px 0 6px 52px;color:var(--muted);font-size:13.5px}
+.link::before{content:"";width:4px;height:30px;border-radius:2px;background:linear-gradient(var(--teal-l),var(--teal-d))}
 .end{all:unset;box-sizing:border-box;cursor:pointer;width:228px;background:#fff;border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s ease, box-shadow .15s ease;position:relative;display:flex;flex-direction:column}
 .end:hover{transform:translateY(-3px);box-shadow:0 1px 0 #e4d6bf,0 12px 24px rgba(60,40,20,.14)}
 .end:focus-visible{outline:3px solid var(--teal-l);outline-offset:2px}
@@ -132,19 +147,20 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
 .nav button:hover{border-color:var(--ink)}
 
 @media (max-width:1100px){
-  .rung{grid-template-columns:1fr}
-  .endings{padding-left:58px}
   .cast{grid-template-columns:repeat(5,1fr)}
   .rules{grid-template-columns:1fr}
   .dlg{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   h1{font-size:30px}
-  .end{width:100%}
-  .endings{padding-left:0}
+  .band{grid-template-columns:1fr}
+  .who{display:flex;align-items:center;gap:10px;text-align:left}
+  .who img{height:64px;width:40px;margin:0}
+  .ans{flex-direction:column;align-items:flex-start}
+  .res{align-items:flex-start;max-width:none}
   .cast{grid-template-columns:repeat(3,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.end{transition:none}.end:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.end,.chip{transition:none}.end:hover,.chip:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -159,7 +175,7 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
 
   <section class="sec" aria-labelledby="map-h">
     <h2 id="map-h">The map</h2>
-    <p class="note">Read top to bottom. Each teal step is something HeatCare does on its own. It only moves down a step when nobody has confirmed the person is OK yet. The cards beside each step are the endings that can happen there.</p>
+    <p class="note">Read top to bottom: HeatCare asks one person at a time. Each box is a fork, not a step everyone goes through. Every answer either ends the story (a card) or hands it down to the next person (↓).</p>
     <div class="bar">
       <div role="tablist" aria-label="Street">
         <button role="tab" id="tab-rosa" aria-selected="true" aria-controls="ladder" data-street="rosa">Rosa's street</button>
@@ -167,13 +183,14 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
       </div>
       <div class="legend" aria-label="Legend">
         <span><i class="hc"></i>HeatCare acts on its own</span>
+        <span>↓ next person</span>
         <span><i class="ok"></i>Confirmed OK</span>
         <span><i class="help"></i>Help arranged</span>
         <span><i class="alarm"></i>Emergency help</span>
       </div>
     </div>
     <div class="found" id="found" hidden></div>
-    <div class="ladder" id="ladder" role="tabpanel" aria-labelledby="tab-rosa"></div>
+    <div class="forks" id="ladder" role="tabpanel" aria-labelledby="tab-rosa"></div>
     <div class="bonus" id="bonus" hidden></div>
   </section>
 
@@ -213,32 +230,57 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
 var HC = "hc";
 function p(t, who){ return {t:t, hc: who === HC}; }
 
-var DATA = {
-  rosa: {
-    rungs: [
-      {when:"Thursday 10:00", title:"HeatCare texts Rosa", text:"“Hi Rosa, it's very hot today. Reply 1 if you're OK, 2 if your AC isn't working, 3 if you need help.”",
-       down:"She replies 2 or 3, or doesn't answer the text or the noon call", ends:["rosa_self"]},
-      {when:"At once", title:"HeatCare alerts Dana in Chicago", text:"Dana is 1,400 miles away. She can call her mom, ask Elena, or miss the alert because she is in a meeting.",
-       down:"Dana asks Elena, or nobody acts for 30 minutes", ends:["rosa_dana"]},
-      {when:"Next", title:"HeatCare calls Elena next door", text:"It asks if she can knock on Rosa's door, then calls her back 20 minutes later to ask what she found.",
-       down:"Elena can't go, doesn't pick up, or no one answers the door", ends:["rosa_elena_ok","rosa_cooling","rosa_loaner","rosa_elena_stays","rosa_911"], groups:[["Elena: Rosa is OK",["rosa_elena_ok","rosa_cooling","rosa_loaner"]],["Elena: Rosa needs help",["rosa_elena_stays","rosa_911"]]]},
-      {when:"Next", title:"HeatCare puts Rosa at the top of her pharmacy's list", text:"With the reason and everything already tried. The pharmacist decides to call her.",
-       down:"The pharmacist can't reach her", ends:["rosa_pharmacist"]},
-      {when:"Last step", title:"HeatCare gives Dana the Mesa police number and what to say", text:"Asking police to check on her is Dana's decision. HeatCare never calls them itself.",
-       ends:["rosa_police"]}
-    ]
-  },
-  walter: {
-    rungs: [
-      {when:"Thursday 10:00", title:"HeatCare calls Walter's landline", text:"He has no cell phone and no family or neighbor on file. If he doesn't answer, HeatCare calls again at noon.",
-       down:"He says his AC isn't working, hangs up after saying he needs help, or doesn't answer either call", ends:["walter_self","walter_911"], groups:[["Walter: I'm OK",["walter_self"]],["Walter: I need help",["walter_911"]]]},
-      {when:"Next", title:"HeatCare puts Walter at the top of his pharmacy's list", text:"He has no one else, so his pharmacist is the next person HeatCare asks. She calls him and logs what she found.",
-       down:"The pharmacist can't reach him", ends:["walter_pharmacist","walter_cooling","walter_loaner"], groups:[["Pharmacist reached Walter",["walter_pharmacist","walter_cooling","walter_loaner"]]]},
-      {when:"Last step", title:"HeatCare gives the pharmacist the Mesa police number and what to say", text:"Asking police to check on him is the pharmacist's decision.",
-       ends:["walter_police"]}
-    ]
-  }
+function A(a, r, sub){ return {a:a, r:r, sub:sub}; }
+var FORKS = {
+  rosa: [
+    {who:"rosa", name:"Rosa", role:"78, lives alone", hc:"Thursday 10:00: HeatCare texts her, and calls at noon if she is silent", forks:[
+      {q:"What does Rosa reply?", rows:[
+        A("1 · I'm OK", ["rosa_self"]),
+        A("2 · My AC isn't working", "↓ Dana", "HeatCare texts her the free 211 ride number"),
+        A("3 · I need help", "↓ Dana"),
+        A("No reply, not even to the noon call", "↓ Dana")]}]},
+    {who:"dana", name:"Dana", role:"her daughter, Chicago", hc:"HeatCare alerts Dana at once", forks:[
+      {q:"What does Dana do?", rows:[
+        A("Calls her mom and reaches her", ["rosa_dana"]),
+        A("Asks Elena to check", "↓ Elena"),
+        A("Is in a meeting for 30 minutes", "↓ Elena", "HeatCare calls Elena itself")]}]},
+    {who:"elena", name:"Elena", role:"next door", hc:"HeatCare calls Elena, then calls back 20 minutes later", forks:[
+      {q:"Can Elena go?", rows:[
+        A("1 · I'll go now", "→ she knocks"),
+        A("2 · I can't go, or she doesn't pick up", "↓ Pharmacist")]},
+      {q:"What did Elena find?", rows:[
+        A("Rosa is OK", ["rosa_elena_ok"]),
+        A("Rosa is OK, but her AC is out", ["rosa_cooling","rosa_loaner"], "Dana arranges help"),
+        A("Rosa needs help", ["rosa_911","rosa_elena_stays"]),
+        A("No one answered the door", "↓ Pharmacist")]}]},
+    {who:"pharmacist", name:"Pharmacist", role:"Mesa Community Pharmacy", hc:"HeatCare puts Rosa at the top of her pharmacy's list, with what was tried", forks:[
+      {q:"Can the pharmacist reach Rosa?", rows:[
+        A("Reached her: she is OK", ["rosa_pharmacist"]),
+        A("Reached her: she needs follow-up", ["rosa_cooling","rosa_loaner"], "HeatCare sends Dana places to call"),
+        A("Couldn't reach her", "↓ Last step")]}]},
+    {who:"police", name:"Last step", role:"Dana decides", hc:"HeatCare gives Dana the Mesa police number and what to say", forks:[
+      {q:"Dana asks Mesa police to check on her", rows:[
+        A("Police go to Rosa's door", ["rosa_police"])]}]}
+  ],
+  walter: [
+    {who:"walter", name:"Walter", role:"81, landline only", hc:"Thursday 10:00: HeatCare calls his landline, and again at noon", forks:[
+      {q:"What does Walter say?", rows:[
+        A("I'm OK", ["walter_self"]),
+        A("I need help, and stays on the line", ["walter_911"]),
+        A("I need help, then hangs up", "↓ Pharmacist"),
+        A("My AC isn't working", "↓ Pharmacist"),
+        A("No answer, twice", "↓ Pharmacist")]}]},
+    {who:"pharmacist", name:"Pharmacist", role:"Mesa Community Pharmacy", hc:"No family on file, so HeatCare puts Walter at the top of his pharmacy's list", forks:[
+      {q:"Can the pharmacist reach Walter?", rows:[
+        A("Reached him: he is OK", ["walter_pharmacist"]),
+        A("Reached him: his AC is out", ["walter_cooling","walter_loaner"]),
+        A("Couldn't reach him", "↓ Last step")]}]},
+    {who:"police", name:"Last step", role:"the pharmacist decides", hc:"HeatCare gives the pharmacist the Mesa police number and what to say", forks:[
+      {q:"The pharmacist asks Mesa police to check on him", rows:[
+        A("Police go to Walter's door", ["walter_police"])]}]}
+  ]
 };
+var LINK = { rosa:"Only if nobody has confirmed Rosa is OK", walter:"Only if nobody has confirmed Walter is OK" };
 
 var START_R = [p("HeatCare texted Rosa", HC)];
 var ALERT = p("HeatCare alerted Dana", HC);
@@ -337,10 +379,11 @@ function sealed(id){ return !ALL && OPEN.indexOf(id) < 0; }
 var TONE = {ok:"Confirmed OK", help:"Help arranged", alarm:"Emergency help"};
 var WITHOUT = "Without HeatCare, no one would have been asked to check on Rosa.";
 var WITHOUT_W = "Without HeatCare, Walter might not have been noticed in time.";
-var ORDER = { rosa:[], walter:[] };
-DATA.rosa.rungs.forEach(function(r){ ORDER.rosa = ORDER.rosa.concat(r.ends); });
-DATA.walter.rungs.forEach(function(r){ ORDER.walter = ORDER.walter.concat(r.ends); });
-ORDER.walter.push("both_hospital");
+var ORDER = {
+  rosa:["rosa_self","rosa_dana","rosa_elena_ok","rosa_cooling","rosa_loaner","rosa_911","rosa_elena_stays","rosa_pharmacist","rosa_police"],
+  walter:["walter_self","walter_911","walter_pharmacist","walter_cooling","walter_loaner","walter_police","both_hospital"] };
+var SEEN = ALL ? null : {rosa:1, dana:1, elena:1, ac_worker:1, paramedic:1};
+function locked(w){ return SEEN && !SEEN[w]; }
 
 function el(tag, attrs, html){ var n = document.createElement(tag); if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]); if (html != null) n.innerHTML = html; return n; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
@@ -363,24 +406,30 @@ function card(id){
   return b;
 }
 
+function chip(id){
+  var e = E[id];
+  if (sealed(id)) return '<span class="chip lock" aria-label="A sealed ending"><span><i>🔒 Ending ?</i><b>' + esc(HINT[id] || "Play the demo to find it.") + '</b></span></span>';
+  return '<button class="chip ' + e.tone + '" type="button" data-id="' + id + '" aria-haspopup="dialog"><img src="img/' + e.pics[0] + '.jpg" alt="" loading="lazy"><span><i>' + TONE[e.tone] + '</i><b>' + esc(e.title) + '</b></span></button>';
+}
 var street = "rosa";
 function render(){
   var lad = document.getElementById("ladder");
   lad.innerHTML = "";
-  DATA[street].rungs.forEach(function(r, i){
-    var row = el("div", {"class":"rung"});
-    var s = el("div", {"class":"step"});
-    s.innerHTML = '<span class="dot" aria-hidden="true"><span>' + (i + 1) + '</span></span>' +
-      '<span class="when">' + esc(r.when) + '</span><h3>' + esc(r.title) + '</h3><p>' + esc(r.text) + '</p>' +
-      (r.down ? '<div class="down">Goes to step ' + (i + 2) + ' if: ' + esc(r.down) + '</div>' : '');
-    var ends = el("div", {"class":"endings"});
-    if (r.groups) r.groups.forEach(function(g){
-      var gd = el("div", {"class":"grp"}), lab = el("span", null, esc(g[0])), row2 = el("div");
-      g[1].forEach(function(id){ row2.appendChild(card(id)); }); gd.appendChild(lab); gd.appendChild(row2); ends.appendChild(gd);
-    });
-    else r.ends.forEach(function(id){ ends.appendChild(card(id)); });
-    row.appendChild(s); row.appendChild(ends); lad.appendChild(row);
+  FORKS[street].forEach(function(bd, i){
+    if (i) lad.appendChild(el("div", {"class":"link"}, "↓ " + esc(LINK[street])));
+    var lk = locked(bd.who);
+    var band = el("section", {"class":"band", "aria-label":bd.name});
+    band.innerHTML = '<div class="who' + (lk ? ' locked' : '') + '"><img src="img/' + (lk ? 'sil/' + bd.who + '.png' : 'cast/' + bd.who + '.jpg') + '" alt="">' +
+      '<div>' + esc(bd.name) + '<span>' + esc(bd.role) + '</span></div></div>' +
+      '<div><span class="hcact">' + esc(bd.hc) + '</span><div class="flist">' + bd.forks.map(function(f){
+        return '<div class="fork"><h3>' + esc(f.q) + '</h3>' + f.rows.map(function(r){
+          var res = typeof r.r === "string" ? '<span class="' + (r.r.charAt(0) === "↓" ? 'down' : 'next') + '">' + esc(r.r) + '</span>' : r.r.map(chip).join("");
+          return '<div class="ans"><span class="a">' + esc(r.a) + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span><span class="res">' + res + '</span></div>';
+        }).join("") + '</div>';
+      }).join("") + '</div></div>';
+    lad.appendChild(band);
   });
+  lad.querySelectorAll(".chip[data-id]").forEach(function(b){ b.addEventListener("click", function(){ open(b.dataset.id); }); });
   var bonus = document.getElementById("bonus");
   if (street === "walter") {
     bonus.hidden = false; bonus.innerHTML = "";
@@ -448,7 +497,6 @@ var h = location.hash.slice(1);
 var F = document.getElementById("found");
 if (!ALL) {
   // Public page: people not yet seen in an open ending stay silhouettes. Dana is the main character, always shown.
-  var SEEN = {rosa:1, dana:1, elena:1, ac_worker:1, paramedic:1};
   var cast = document.querySelector(".cast");
   Array.prototype.forEach.call(cast.querySelectorAll("figure[data-who]"), function(f){
     var w = f.getAttribute("data-who"), im = f.querySelector("img");
