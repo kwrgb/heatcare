@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatCare demo · Mesa · July heat wave</title>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-l="1">
+<header class="top">
+  <div class="word logo"><img src="/assets/brand/logo-dark.svg" alt="HeatCare"></div>
+  <div class="scen"><strong id="scen-name">Mesa · July heat wave</strong> · <span id="sim-note">simulated demo</span></div>
+  <div class="views mode" role="group" aria-label="Demo mode">
+    <a href="/" aria-current="page">Guided</a>
+    <a href="/stage/">Interactive</a>
+  </div>
+  <div class="clock" id="clock" aria-label="Simulated time">Mon 09:00</div>
+  <span class="lv" id="level" data-l="1">Level 1 · Minor</span>
+  <span class="badge" id="ai-badge" data-mode="sample" role="status">AI: sample results</span>
+  <div class="views" role="group" aria-label="View">
+    <button type="button" id="view-family" aria-pressed="true">Family</button>
+    <button type="button" id="view-rx" aria-pressed="false">Pharmacy</button>
+  </div>
+</header>
+
+<main>
+  <section class="stepline" aria-live="polite">
+    <span class="stepno" id="step-no">Ready</span>
+    <strong id="step-title">Press Next to start</strong>
+    <span id="step-what"></span>
+  </section>
+
+  <div class="family" id="family">
+    <div class="col" id="col-dana">
+      <div class="col-h"><h2>Dana</h2><span>daughter, in Chicago · caregiver app</span><span class="sim">simulated</span></div>
+      <div class="phone ios" id="dana-phone">
+        <div class="phone-bar"><span id="dana-time">9:00</span><span class="sig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+        <div class="screen" id="dana" tabindex="0" aria-label="Dana's HeatCare app"></div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+
+    <div class="col" id="col-mid">
+      <div class="weekwrap" id="weekwrap">
+        <p class="week-h">HeatRisk forecast for Mesa <span>National Weather Service scale, Level 0 to 4</span><span class="sim">simulated</span></p>
+        <div class="week" id="week" aria-label="Forecast for the week (simulated)"></div>
+      </div>
+      <div class="col-h h-elena"><h2>Elena</h2><span>next-door neighbor · local backup contact</span><span class="sim">simulated</span></div>
+      <div class="callcard" id="elena" aria-live="polite"></div>
+      <div class="col-h second h-walter"><h2>Walter</h2><span>81, lives alone, landline · no family or local contact on file</span><span class="sim">simulated</span></div>
+      <div class="callcard land" id="walter" aria-live="polite"></div>
+    </div>
+
+    <div class="col" id="col-rosa">
+      <div class="col-h"><h2>Rosa</h2><span>78, Mesa AZ · receives texts, no app</span><span class="sim">simulated</span></div>
+      <div class="phone msgs" id="rosa-phone">
+        <div class="phone-bar"><span id="rosa-time">9:00</span><span class="sig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+        <div class="thread-h"><span class="avatar logo"><img src="/assets/brand/icon-circle.svg" alt=""></span><strong>HeatCare</strong><small>Text Message</small></div>
+        <div class="screen thread" id="rosa" tabindex="0" aria-label="Rosa's text messages" aria-live="polite"></div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="win" id="rx" hidden aria-label="Pharmacy view"></section>
+</main>
+
+<footer class="bar" id="bar">
+  <button type="button" class="ctl" id="btn-reset">Reset</button>
+  <button type="button" class="ctl" id="btn-branches">Branches</button>
+  <span class="progress" id="progress" aria-hidden="true"></span>
+  <button type="button" class="ctl" id="btn-play">Play all</button>
+  <button type="button" class="ctl primary" id="btn-next">Next</button>
+</footer>
+
+<dialog id="branches" aria-labelledby="br-h">
+  <form method="dialog">
+    <h2 id="br-h">Branches</h2>
+    <p class="sub">Choose what the people do. The demo restarts with your choices.</p>
+    <label>Rosa's reply to the check-in
+      <select id="br-rosa">
+        <option value="2">2 · my AC isn't working (default)</option>
+        <option value="1">1 · I'm OK</option>
+        <option value="3">3 · I need help</option>
+        <option value="unclear">Something else ("hot here")</option>
+        <option value="none">No reply</option>
+      </select></label>
+    <label>Dana's action on the urgent alert
+      <select id="br-dana">
+        <option value="ask">Ask Elena to check on her (default)</option>
+        <option value="reached">I reached her</option>
+      </select></label>
+    <label>Walter's call
+      <select id="br-walter">
+        <option value="none">No answer (default)</option>
+        <option value="1">Answers and presses 1</option>
+      </select></label>
+    <div class="row end">
+      <button type="submit" value="cancel" class="ctl">Cancel</button>
+      <button type="submit" value="apply" class="ctl primary">Apply and restart</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

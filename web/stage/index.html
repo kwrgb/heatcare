@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatCare — interactive demo</title>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/stage/stage.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+</head>
+<body data-level="1">
+<!-- A cut-paper theatre curtain covers the page while it loads, then parts: four layers each side, the front first. -->
+<div id="curtain" aria-hidden="true"><div class="cl cl-l k0"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibl0" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shl0" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shl0)"><path d="M-1600 -20 L850.0 -20 L850.0 0 L852.2 12 L854.3 24 L856.5 36 L858.6 48 L860.7 60 L862.7 72 L864.6 84 L866.5 96 L868.3 108 L870.0 120 L871.7 132 L873.2 144 L874.6 156 L875.9 168 L877.0 180 L878.1 192 L879.0 204 L879.8 216 L880.4 228 L880.9 240 L881.3 252 L881.6 264 L881.7 276 L881.7 288 L881.5 300 L881.3 312 L880.9 324 L880.5 336 L879.9 348 L879.2 360 L878.5 372 L877.6 384 L876.7 396 L875.8 408 L874.8 420 L873.7 432 L872.7 444 L871.6 456 L870.5 468 L869.4 480 L868.3 492 L867.3 504 L866.3 516 L865.4 528 L864.5 540 L863.6 552 L862.9 564 L862.2 576 L861.7 588 L861.2 600 L860.8 612 L860.6 624 L860.5 636 L860.5 648 L860.7 660 L861.0 672 L861.4 684 L861.9 696 L862.7 708 L863.5 720 L864.5 732 L865.6 744 L866.9 756 L868.3 768 L869.8 780 L871.5 792 L873.2 804 L875.1 816 L877.1 828 L879.2 840 L881.4 852 L883.6 864 L885.9 876 L888.3 888 L890.8 900 L890.8 920 L-1600 920Z" fill="#4a080e" stroke="#240806" stroke-width="3" filter="url(#fibl0)"/><path d="M847.0 0 L849.2 12 L851.3 24 L853.5 36 L855.6 48 L857.7 60 L859.7 72 L861.6 84 L863.5 96 L865.3 108 L867.0 120 L868.7 132 L870.2 144 L871.6 156 L872.9 168 L874.0 180 L875.1 192 L876.0 204 L876.8 216 L877.4 228 L877.9 240 L878.3 252 L878.6 264 L878.7 276 L878.7 288 L878.5 300 L878.3 312 L877.9 324 L877.5 336 L876.9 348 L876.2 360 L875.5 372 L874.6 384 L873.7 396 L872.8 408 L871.8 420 L870.7 432 L869.7 444 L868.6 456 L867.5 468 L866.4 480 L865.3 492 L864.3 504 L863.3 516 L862.4 528 L861.5 540 L860.6 552 L859.9 564 L859.2 576 L858.7 588 L858.2 600 L857.8 612 L857.6 624 L857.5 636 L857.5 648 L857.7 660 L858.0 672 L858.4 684 L858.9 696 L859.7 708 L860.5 720 L861.5 732 L862.6 744 L863.9 756 L865.3 768 L866.8 780 L868.5 792 L870.2 804 L872.1 816 L874.1 828 L876.2 840 L878.4 852 L880.6 864 L882.9 876 L885.3 888 L887.8 900" stroke="#b5544a" stroke-width="3" fill="none" opacity=".7"/></g></svg></div><div class="cl cl-r k0"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibr0" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="12" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shr0" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shr0)"><path d="M3200 -20 L750.0 -20 L750.0 0 L747.8 12 L745.7 24 L743.5 36 L741.4 48 L739.3 60 L737.3 72 L735.4 84 L733.5 96 L731.7 108 L730.0 120 L728.3 132 L726.8 144 L725.4 156 L724.1 168 L723.0 180 L721.9 192 L721.0 204 L720.2 216 L719.6 228 L719.1 240 L718.7 252 L718.4 264 L718.3 276 L718.3 288 L718.5 300 L718.7 312 L719.1 324 L719.5 336 L720.1 348 L720.8 360 L721.5 372 L722.4 384 L723.3 396 L724.2 408 L725.2 420 L726.3 432 L727.3 444 L728.4 456 L729.5 468 L730.6 480 L731.7 492 L732.7 504 L733.7 516 L734.6 528 L735.5 540 L736.4 552 L737.1 564 L737.8 576 L738.3 588 L738.8 600 L739.2 612 L739.4 624 L739.5 636 L739.5 648 L739.3 660 L739.0 672 L738.6 684 L738.1 696 L737.3 708 L736.5 720 L735.5 732 L734.4 744 L733.1 756 L731.7 768 L730.2 780 L728.5 792 L726.8 804 L724.9 816 L722.9 828 L720.8 840 L718.6 852 L716.4 864 L714.1 876 L711.7 888 L709.2 900 L709.2 920 L3200 920Z" fill="#4a080e" stroke="#240806" stroke-width="3" filter="url(#fibr0)"/></g></svg></div><div class="cl cl-l k1"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibl1" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="13" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shl1" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shl1)"><path d="M-1600 -20 L750.4 -20 L750.4 0 L750.4 12 L750.1 24 L749.7 36 L749.1 48 L748.4 60 L747.5 72 L746.4 84 L745.2 96 L743.9 108 L742.5 120 L740.9 132 L739.3 144 L737.5 156 L735.7 168 L733.8 180 L731.9 192 L730.0 204 L728.0 216 L726.1 228 L724.1 240 L722.2 252 L720.3 264 L718.5 276 L716.7 288 L715.1 300 L713.5 312 L712.0 324 L710.6 336 L709.4 348 L708.3 360 L707.3 372 L706.5 384 L705.9 396 L705.4 408 L705.1 420 L705.0 432 L705.0 444 L705.2 456 L705.6 468 L706.2 480 L706.9 492 L707.8 504 L708.9 516 L710.2 528 L711.6 540 L713.1 552 L714.9 564 L716.7 576 L718.7 588 L720.7 600 L722.9 612 L725.2 624 L727.5 636 L730.0 648 L732.5 660 L735.0 672 L737.6 684 L740.2 696 L742.7 708 L745.3 720 L747.9 732 L750.4 744 L753.0 756 L755.4 768 L757.8 780 L760.1 792 L762.4 804 L764.5 816 L766.6 828 L768.5 840 L770.4 852 L772.1 864 L773.7 876 L775.2 888 L776.6 900 L776.6 920 L-1600 920Z" fill="#5e0c14" stroke="#240806" stroke-width="3" filter="url(#fibl1)"/><path d="M747.4 0 L747.4 12 L747.1 24 L746.7 36 L746.1 48 L745.4 60 L744.5 72 L743.4 84 L742.2 96 L740.9 108 L739.5 120 L737.9 132 L736.3 144 L734.5 156 L732.7 168 L730.8 180 L728.9 192 L727.0 204 L725.0 216 L723.1 228 L721.1 240 L719.2 252 L717.3 264 L715.5 276 L713.7 288 L712.1 300 L710.5 312 L709.0 324 L707.6 336 L706.4 348 L705.3 360 L704.3 372 L703.5 384 L702.9 396 L702.4 408 L702.1 420 L702.0 432 L702.0 444 L702.2 456 L702.6 468 L703.2 480 L703.9 492 L704.8 504 L705.9 516 L707.2 528 L708.6 540 L710.1 552 L711.9 564 L713.7 576 L715.7 588 L717.7 600 L719.9 612 L722.2 624 L724.5 636 L727.0 648 L729.5 660 L732.0 672 L734.6 684 L737.2 696 L739.7 708 L742.3 720 L744.9 732 L747.4 744 L750.0 756 L752.4 768 L754.8 780 L757.1 792 L759.4 804 L761.5 816 L763.6 828 L765.5 840 L767.4 852 L769.1 864 L770.7 876 L772.2 888 L773.6 900" stroke="#b5544a" stroke-width="3" fill="none" opacity=".7"/></g></svg></div><div class="cl cl-r k1"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibr1" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="14" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shr1" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shr1)"><path d="M3200 -20 L849.6 -20 L849.6 0 L849.6 12 L849.9 24 L850.3 36 L850.9 48 L851.6 60 L852.5 72 L853.6 84 L854.8 96 L856.1 108 L857.5 120 L859.1 132 L860.7 144 L862.5 156 L864.3 168 L866.2 180 L868.1 192 L870.0 204 L872.0 216 L873.9 228 L875.9 240 L877.8 252 L879.7 264 L881.5 276 L883.3 288 L884.9 300 L886.5 312 L888.0 324 L889.4 336 L890.6 348 L891.7 360 L892.7 372 L893.5 384 L894.1 396 L894.6 408 L894.9 420 L895.0 432 L895.0 444 L894.8 456 L894.4 468 L893.8 480 L893.1 492 L892.2 504 L891.1 516 L889.8 528 L888.4 540 L886.9 552 L885.1 564 L883.3 576 L881.3 588 L879.3 600 L877.1 612 L874.8 624 L872.5 636 L870.0 648 L867.5 660 L865.0 672 L862.4 684 L859.8 696 L857.3 708 L854.7 720 L852.1 732 L849.6 744 L847.0 756 L844.6 768 L842.2 780 L839.9 792 L837.6 804 L835.5 816 L833.4 828 L831.5 840 L829.6 852 L827.9 864 L826.3 876 L824.8 888 L823.4 900 L823.4 920 L3200 920Z" fill="#5e0c14" stroke="#240806" stroke-width="3" filter="url(#fibr1)"/></g></svg></div><div class="cl cl-l k2"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibl2" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="15" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shl2" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shl2)"><path d="M-1600 -20 L588.4 -20 L588.4 0 L585.8 12 L583.2 24 L580.7 36 L578.3 48 L575.9 60 L573.7 72 L571.6 84 L569.7 96 L567.9 108 L566.3 120 L564.8 132 L563.5 144 L562.5 156 L561.6 168 L560.9 180 L560.5 192 L560.2 204 L560.2 216 L560.3 228 L560.7 240 L561.2 252 L562.0 264 L563.0 276 L564.1 288 L565.4 300 L566.9 312 L568.5 324 L570.3 336 L572.3 348 L574.3 360 L576.5 372 L578.7 384 L581.0 396 L583.4 408 L585.9 420 L588.4 432 L590.9 444 L593.4 456 L595.9 468 L598.3 480 L600.8 492 L603.1 504 L605.4 516 L607.7 528 L609.8 540 L611.8 552 L613.7 564 L615.5 576 L617.2 588 L618.7 600 L620.1 612 L621.3 624 L622.4 636 L623.4 648 L624.1 660 L624.8 672 L625.3 684 L625.6 696 L625.8 708 L625.8 720 L625.8 732 L625.6 744 L625.3 756 L624.9 768 L624.4 780 L623.9 792 L623.3 804 L622.6 816 L621.9 828 L621.2 840 L620.5 852 L619.9 864 L619.3 876 L618.7 888 L618.2 900 L618.2 920 L-1600 920Z" fill="#730f19" stroke="#240806" stroke-width="3" filter="url(#fibl2)"/><path d="M585.4 0 L582.8 12 L580.2 24 L577.7 36 L575.3 48 L572.9 60 L570.7 72 L568.6 84 L566.7 96 L564.9 108 L563.3 120 L561.8 132 L560.5 144 L559.5 156 L558.6 168 L557.9 180 L557.5 192 L557.2 204 L557.2 216 L557.3 228 L557.7 240 L558.2 252 L559.0 264 L560.0 276 L561.1 288 L562.4 300 L563.9 312 L565.5 324 L567.3 336 L569.3 348 L571.3 360 L573.5 372 L575.7 384 L578.0 396 L580.4 408 L582.9 420 L585.4 432 L587.9 444 L590.4 456 L592.9 468 L595.3 480 L597.8 492 L600.1 504 L602.4 516 L604.7 528 L606.8 540 L608.8 552 L610.7 564 L612.5 576 L614.2 588 L615.7 600 L617.1 612 L618.3 624 L619.4 636 L620.4 648 L621.1 660 L621.8 672 L622.3 684 L622.6 696 L622.8 708 L622.8 720 L622.8 732 L622.6 744 L622.3 756 L621.9 768 L621.4 780 L620.9 792 L620.3 804 L619.6 816 L618.9 828 L618.2 840 L617.5 852 L616.9 864 L616.3 876 L615.7 888 L615.2 900" stroke="#b5544a" stroke-width="3" fill="none" opacity=".7"/></g></svg></div><div class="cl cl-r k2"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibr2" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="16" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shr2" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shr2)"><path d="M3200 -20 L1011.6 -20 L1011.6 0 L1014.2 12 L1016.8 24 L1019.3 36 L1021.7 48 L1024.1 60 L1026.3 72 L1028.4 84 L1030.3 96 L1032.1 108 L1033.7 120 L1035.2 132 L1036.5 144 L1037.5 156 L1038.4 168 L1039.1 180 L1039.5 192 L1039.8 204 L1039.8 216 L1039.7 228 L1039.3 240 L1038.8 252 L1038.0 264 L1037.0 276 L1035.9 288 L1034.6 300 L1033.1 312 L1031.5 324 L1029.7 336 L1027.7 348 L1025.7 360 L1023.5 372 L1021.3 384 L1019.0 396 L1016.6 408 L1014.1 420 L1011.6 432 L1009.1 444 L1006.6 456 L1004.1 468 L1001.7 480 L999.2 492 L996.9 504 L994.6 516 L992.3 528 L990.2 540 L988.2 552 L986.3 564 L984.5 576 L982.8 588 L981.3 600 L979.9 612 L978.7 624 L977.6 636 L976.6 648 L975.9 660 L975.2 672 L974.7 684 L974.4 696 L974.2 708 L974.2 720 L974.2 732 L974.4 744 L974.7 756 L975.1 768 L975.6 780 L976.1 792 L976.7 804 L977.4 816 L978.1 828 L978.8 840 L979.5 852 L980.1 864 L980.7 876 L981.3 888 L981.8 900 L981.8 920 L3200 920Z" fill="#730f19" stroke="#240806" stroke-width="3" filter="url(#fibr2)"/></g></svg></div><div class="cl cl-l k3"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibl3" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="17" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shl3" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shl3)"><path d="M-1600 -20 L403.7 -20 L403.7 0 L404.4 12 L405.3 24 L406.4 36 L407.7 48 L409.2 60 L410.9 72 L412.7 84 L414.7 96 L416.8 108 L419.0 120 L421.3 132 L423.7 144 L426.2 156 L428.7 168 L431.3 180 L433.8 192 L436.4 204 L438.9 216 L441.4 228 L443.8 240 L446.2 252 L448.4 264 L450.6 276 L452.6 288 L454.5 300 L456.2 312 L457.8 324 L459.2 336 L460.5 348 L461.6 360 L462.4 372 L463.1 384 L463.6 396 L463.9 408 L464.0 420 L463.9 432 L463.6 444 L463.2 456 L462.5 468 L461.7 480 L460.8 492 L459.7 504 L458.4 516 L457.1 528 L455.6 540 L454.1 552 L452.5 564 L450.8 576 L449.1 588 L447.3 600 L445.6 612 L443.9 624 L442.3 636 L440.7 648 L439.2 660 L437.8 672 L436.6 684 L435.5 696 L434.5 708 L433.7 720 L433.2 732 L432.9 744 L432.8 756 L432.9 768 L433.3 780 L434.0 792 L435.0 804 L436.3 816 L437.9 828 L439.8 840 L442.1 852 L444.6 864 L447.5 876 L450.7 888 L454.3 900 L454.3 920 L-1600 920Z" fill="#86141e" stroke="#240806" stroke-width="3" filter="url(#fibl3)"/><path d="M400.7 0 L401.4 12 L402.3 24 L403.4 36 L404.7 48 L406.2 60 L407.9 72 L409.7 84 L411.7 96 L413.8 108 L416.0 120 L418.3 132 L420.7 144 L423.2 156 L425.7 168 L428.3 180 L430.8 192 L433.4 204 L435.9 216 L438.4 228 L440.8 240 L443.2 252 L445.4 264 L447.6 276 L449.6 288 L451.5 300 L453.2 312 L454.8 324 L456.2 336 L457.5 348 L458.6 360 L459.4 372 L460.1 384 L460.6 396 L460.9 408 L461.0 420 L460.9 432 L460.6 444 L460.2 456 L459.5 468 L458.7 480 L457.8 492 L456.7 504 L455.4 516 L454.1 528 L452.6 540 L451.1 552 L449.5 564 L447.8 576 L446.1 588 L444.3 600 L442.6 612 L440.9 624 L439.3 636 L437.7 648 L436.2 660 L434.8 672 L433.6 684 L432.5 696 L431.5 708 L430.7 720 L430.2 732 L429.9 744 L429.8 756 L429.9 768 L430.3 780 L431.0 792 L432.0 804 L433.3 816 L434.9 828 L436.8 840 L439.1 852 L441.6 864 L444.5 876 L447.7 888 L451.3 900" stroke="#b5544a" stroke-width="3" fill="none" opacity=".7"/></g></svg></div><div class="cl cl-r k3"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibr3" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="18" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shr3" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shr3)"><path d="M3200 -20 L1196.3 -20 L1196.3 0 L1195.6 12 L1194.7 24 L1193.6 36 L1192.3 48 L1190.8 60 L1189.1 72 L1187.3 84 L1185.3 96 L1183.2 108 L1181.0 120 L1178.7 132 L1176.3 144 L1173.8 156 L1171.3 168 L1168.7 180 L1166.2 192 L1163.6 204 L1161.1 216 L1158.6 228 L1156.2 240 L1153.8 252 L1151.6 264 L1149.4 276 L1147.4 288 L1145.5 300 L1143.8 312 L1142.2 324 L1140.8 336 L1139.5 348 L1138.4 360 L1137.6 372 L1136.9 384 L1136.4 396 L1136.1 408 L1136.0 420 L1136.1 432 L1136.4 444 L1136.8 456 L1137.5 468 L1138.3 480 L1139.2 492 L1140.3 504 L1141.6 516 L1142.9 528 L1144.4 540 L1145.9 552 L1147.5 564 L1149.2 576 L1150.9 588 L1152.7 600 L1154.4 612 L1156.1 624 L1157.7 636 L1159.3 648 L1160.8 660 L1162.2 672 L1163.4 684 L1164.5 696 L1165.5 708 L1166.3 720 L1166.8 732 L1167.1 744 L1167.2 756 L1167.1 768 L1166.7 780 L1166.0 792 L1165.0 804 L1163.7 816 L1162.1 828 L1160.2 840 L1157.9 852 L1155.4 864 L1152.5 876 L1149.3 888 L1145.7 900 L1145.7 920 L3200 920Z" fill="#86141e" stroke="#240806" stroke-width="3" filter="url(#fibr3)"/></g></svg></div><div class="cv"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs><filter id="fibv" x="-5%" y="-5%" width="115%" height="115%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="19" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .15  0 0 0 0 .02  0 0 0 0 .02  0 0 0 .16 0" result="f"/><feComposite in="f" in2="SourceGraphic" operator="in" result="fi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="fi"/></feMerge></filter><filter id="shv" x="-10%" y="-5%" width="125%" height="115%"><feDropShadow dx="10" dy="6" stdDeviation="12" flood-color="#100201" flood-opacity=".85"/></filter></defs><g filter="url(#shv)"><path d="M-20 -20 H1620 V112 Q1525.7 178 1411.4 112 Q1297.1 178 1182.9 112 Q1068.6 178 954.3 112 Q840.0 178 725.7 112 Q611.4 178 497.1 112 Q382.9 178 268.6 112 Q154.3 178 40.0 112 L-20 112 Z" fill="#5e0c14" stroke="#240806" stroke-width="3" filter="url(#fibv)"/></g><g filter="url(#shv)"><path d="M-20 -20 H1620 V90 H-20 Z" fill="#a87a2a" stroke="#240806" stroke-width="2.5"/></g><g filter="url(#shv)"><path d="M-20 -20 H1620 V80 Q1511.1 130 1422.2 80 Q1333.3 130 1244.4 80 Q1155.6 130 1066.7 80 Q977.8 130 888.9 80 Q800.0 130 711.1 80 Q622.2 130 533.3 80 Q444.4 130 355.6 80 Q266.7 130 177.8 80 Q88.9 130 0.0 80 L-20 80 Z" fill="#86141e" stroke="#240806" stroke-width="3" filter="url(#fibv)"/></g></svg></div><div class="clight"></div></div>
+<!-- Below 1280 px the stage does not fit: one paper note covers the page and says what to do. Nothing behind it can be used. -->
+<div class="narrow" id="narrow" role="alertdialog" aria-labelledby="narrow-t" aria-describedby="narrow-d">
+  <div class="narrow-card"><span class="sp-tape t1" aria-hidden="true"></span><span class="sp-tape t2" aria-hidden="true"></span>
+    <img src="/assets/brand/logo-light.svg" alt="HeatCare">
+    <h2 id="narrow-t">This demo needs a wider window.</h2>
+    <p id="narrow-d">Make this window at least 1280 pixels wide, or zoom out. On a phone or small tablet, open this link on a laptop or desktop computer.</p>
+    <small>This window is <b id="narrow-w"></b> pixels wide.</small>
+  </div>
+</div>
+<header class="top">
+  <div class="word logo"><img src="/assets/brand/logo-dark.svg" alt="HeatCare"></div>
+  <div class="scen"><strong id="scen-name">Mesa · July heat wave</strong><span class="sep"> · </span><span id="sim-note">simulated demo</span></div>
+  <span class="badge" id="ai-badge" data-mode="none" role="status">AI: not used yet</span>
+  <!-- the day, quietly: where the big day title settles; HeatCare's next step slides out of it for a moment -->
+  <div class="daychip" id="daychip" aria-live="polite"><b id="dc-day"></b><span id="dc-temp"></span><span class="lv" id="dc-lv"></span><span class="dots" id="dc-dots" aria-hidden="true"></span><span class="dc-next" id="dc-next"></span></div>
+  <button type="button" class="pm-btn" id="btn-presenter" popovertarget="presenter">⋯ Presenter</button>
+</header>
+
+<main>
+  <section class="stepline now-line" aria-live="polite">
+    <strong id="hint"></strong>
+    <span id="hint-more"></span>
+  </section>
+
+  <div class="family scene-layout" id="family">
+    <div class="col" id="col-dana">
+      <div id="dana-side">
+      <button type="button" class="idstrip dana" id="dana-chip" aria-expanded="true" aria-controls="dana-phone"><img class="face-dana" alt=""><div class="idt"><strong>Dana</strong><small>Rosa's daughter · Chicago</small><small class="dstat" id="dana-status"></small></div><span class="dphone" aria-hidden="true"><b class="dbadge" id="dana-badge" hidden></b></span><em class="dopen" aria-hidden="true">Open</em></button>
+      <div class="devwrap">
+      <div class="phone ios" id="dana-phone">
+        <div class="phone-bar"><span id="dana-time">9:00</span><span class="sig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+        <iframe class="appframe" id="dana-app" src="/app/" title="Dana's HeatCare app"></iframe>
+        <div class="homebar"></div>
+      </div>
+      </div>
+      </div>
+      <div id="rx-side" hidden>
+        <button type="button" class="idstrip dana rxid" id="rx-chip" aria-expanded="true" aria-controls="rx-tablet"><img class="face-pharmacist" alt=""><div class="idt"><strong>Pharmacist</strong><small>Mesa Community Pharmacy</small><small class="dstat" id="rx-status"></small></div><span class="dphone tab" aria-hidden="true"></span><em class="dopen" aria-hidden="true">Open</em></button>
+        <div class="devwrap"><div class="tablet" id="rx-tablet"><div class="tab-screen rxtab" id="rxt" aria-live="polite"></div></div><div class="tab-stand" aria-hidden="true"></div></div>
+      </div>
+    </div>
+
+    <div class="scenewrap" id="scenewrap">
+      <canvas id="book" aria-hidden="true"></canvas>
+      <svg id="scene" viewBox="0 0 1420 884" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mesa, Arizona: Rosa's street">
+        <defs>
+          <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9e6"/><stop offset="1" stop-color="#d9efff"/></linearGradient>
+          <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63a8dd"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient>
+          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a45"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient>
+          <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1f1c"/><stop offset="1" stop-color="#ee7a3a"/></linearGradient>
+          <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f0d47"/><stop offset="1" stop-color="#c8356f"/></linearGradient>
+          <linearGradient id="nightg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050916"/><stop offset="1" stop-color="#1a2440"/></linearGradient>
+          <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e6f96"/><stop offset="1" stop-color="#c3d3e6"/></linearGradient>
+          <clipPath id="round"><rect x="0" y="0" width="1420" height="884" rx="26"/></clipPath>
+          <clipPath id="facecut"><circle r="25"/></clipPath>
+          <clipPath id="porthole"><circle cx="130" cy="540" r="90"/></clipPath>
+          <symbol id="person" viewBox="-20 -92 40 92" overflow="visible">
+            <rect x="-13" y="-58" width="26" height="40" rx="11" fill="var(--top)"/>
+            <rect x="-11" y="-22" width="9" height="22" rx="4" fill="#33405c"/><rect x="2" y="-22" width="9" height="22" rx="4" fill="#33405c"/>
+            <circle cx="0" cy="-74" r="15" fill="var(--skin)"/><path d="M-15,-76 a15,15 0 0 1 30,0 q-15,-9 -30,0Z" fill="var(--hair)"/>
+          </symbol>
+        </defs>
+        <g clip-path="url(#round)">
+          <g id="skies">
+            <rect class="sky" data-l="0" width="1420" height="884" fill="url(#sky0)"/>
+            <rect class="sky" data-l="1" width="1420" height="884" fill="url(#sky1)"/>
+            <rect class="sky" data-l="2" width="1420" height="884" fill="url(#sky2)"/>
+            <rect class="sky" data-l="3" width="1420" height="884" fill="url(#sky3)"/>
+            <rect class="sky" data-l="4" width="1420" height="884" fill="url(#sky4)"/>
+          </g>
+          <rect id="night" width="1420" height="884" fill="url(#nightg)"/>
+          <g id="stars" fill="#fff">
+            <circle cx="90" cy="70" r="2"/><circle cx="210" cy="150" r="1.6"/><circle cx="330" cy="60" r="2.2"/><circle cx="470" cy="190" r="1.5"/><circle cx="560" cy="90" r="2"/>
+            <circle cx="700" cy="40" r="1.6"/><circle cx="790" cy="170" r="2.2"/><circle cx="930" cy="80" r="1.6"/><circle cx="1040" cy="300" r="2"/><circle cx="1150" cy="330" r="1.5"/>
+            <circle cx="1290" cy="300" r="2.2"/><circle cx="1370" cy="360" r="1.6"/><circle cx="150" cy="300" r="1.6"/><circle cx="640" cy="280" r="1.8"/><circle cx="860" cy="330" r="1.5"/>
+          </g>
+
+          <!-- the sun: its level is its shape, its colour and its face; its place is the time of day -->
+          <g id="sun">
+            <circle id="sun-glow2" r="170" opacity=".10"/><circle id="sun-glow1" r="128" opacity=".16"/>
+            <g id="sun-rays"></g>
+            <circle id="sun-disc" r="72"/>
+            <circle cx="-22" cy="-24" r="28" fill="#fff" opacity=".2"/>
+            <g id="sun-face"></g>
+          </g>
+
+          <!-- the heat readout: small, in the top-left corner, so the stage can stand in the middle -->
+          <g id="hud" class="keep" transform="translate(18 16) scale(.58)">
+            <rect class="hud-bg" x="14" y="16" width="560" height="282" rx="28"/>
+            <text id="temp" x="36" y="140">104°</text>
+            <g id="lvl"><rect id="lvl-box" x="40" y="166" width="238" height="48" rx="24"/><text id="lvl-text" x="159" y="198" text-anchor="middle">Level 1 · Minor</text></g>
+            <text id="when" x="42" y="250">Monday 09:00 · Mesa, Arizona</text>
+            <text class="simnote" x="42" y="276">forecast simulated · NWS HeatRisk scale, Level 0 to 4</text>
+            <!-- a paper clock: on each Next event its hands sweep to the new time (across a night, one turn) -->
+            <g id="hclock" transform="translate(478 112)" aria-hidden="true">
+              <circle class="hc-face" r="74"/><circle class="hc-rim" r="68"/>
+              <g class="hc-ticks"><line x1="0" y1="-62" x2="0" y2="-46" transform="rotate(0)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(30)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(60)"/><line x1="0" y1="-62" x2="0" y2="-46" transform="rotate(90)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(120)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(150)"/><line x1="0" y1="-62" x2="0" y2="-46" transform="rotate(180)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(210)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(240)"/><line x1="0" y1="-62" x2="0" y2="-46" transform="rotate(270)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(300)"/><line x1="0" y1="-62" x2="0" y2="-52" transform="rotate(330)"/></g>
+              <line id="hc-hour" class="hc-hand h" x1="0" y1="8" x2="0" y2="-36"/>
+              <line id="hc-min" class="hc-hand m" x1="0" y1="10" x2="0" y2="-54"/>
+              <circle class="hc-pin" r="6"/>
+            </g>
+          </g>
+
+          <!-- land -->
+          <path d="M0,560 L130,470 L250,530 L380,440 L520,540 L660,470 L800,550 L960,480 L1100,560 L1260,490 L1420,560 L1420,640 L0,640Z" fill="#8c6f5c" opacity=".9"/>
+          <path d="M0,600 L180,540 L360,600 L620,560 L860,610 L1120,566 L1420,612 L1420,640 L0,640Z" fill="#a98566"/>
+          <rect y="640" width="1420" height="244" fill="#d9bd94"/>
+          <rect y="664" width="1420" height="40" fill="#6d5a4b"/><path d="M0,684 h1420" stroke="#f1e1bf" stroke-width="3.5" stroke-dasharray="30 26"/>
+          <rect class="keep" y="748" width="1420" height="136" fill="#101a30"/>
+          <g fill="#3f8a5a"><rect x="676" y="566" width="18" height="74" rx="9"/><path d="M676,604 h-18 a8,8 0 0 1 -8,-8 v-16 a7,7 0 0 1 14,0 v10 h12Z"/><path d="M694,614 h18 a8,8 0 0 0 8,-8 v-22 a7,7 0 0 0 -14,0 v16 h-12Z"/></g>
+
+          <!-- Dana, far away: a cool window onto Chicago -->
+          <g class="hit" id="hit-dana" data-who="dana">
+            <circle cx="130" cy="540" r="96" fill="#fff"/>
+            <g clip-path="url(#porthole)">
+              <rect x="34" y="444" width="192" height="192" fill="url(#cool)"/>
+              <g fill="#36506f"><rect x="50" y="520" width="26" height="120"/><rect x="82" y="490" width="30" height="150"/><rect x="118" y="530" width="22" height="110"/><rect x="170" y="500" width="28" height="140"/><rect x="202" y="540" width="24" height="100"/></g>
+              <rect x="34" y="612" width="192" height="30" fill="#7f95ad"/>
+              <use href="#person" x="134" y="540" width="46" height="106" style="--top:#3d6fe0;--skin:#e8b48c;--hair:#3a2a22"/>
+            </g>
+            <ellipse class="ring" id="ring-dana" cx="130" cy="652" rx="46" ry="9"/>
+          </g>
+          <text class="name" x="130" y="726" text-anchor="middle">Dana</text><text class="sub" x="130" y="744" text-anchor="middle" style="fill:#3a4a66">Chicago · 1,400 mi away</text>
+
+          <!-- Rosa's house, cut open: the room is the story -->
+          <g class="hit" id="hit-rosa" data-who="rosa" tabindex="0" role="button" aria-label="Rosa: open her phone">
+            <path d="M254,392 L460,318 L666,392Z" fill="#a8583a"/>
+            <rect x="270" y="390" width="380" height="250" fill="#efe1cc"/>
+            <rect id="rosa-room" class="room" x="288" y="408" width="344" height="232"/>
+            <g id="rosa-ac"><rect x="306" y="424" width="118" height="42" rx="8" fill="#e8eef5" stroke="#8fa0b5" stroke-width="3"/><path d="M318,446 h94" stroke="#8fa0b5" stroke-width="4"/>
+              <g class="ac-ok" stroke="#3d8fe0" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M330,476 q-6,10 0,20 M364,476 q-6,10 0,20 M398,476 q-6,10 0,20"/></g>
+              <g class="ac-bad"><circle cx="430" cy="424" r="16" fill="#d92d20"/><path d="M422,416 l16,16 m0,-16 l-16,16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+            </g>
+            <g class="heatwaves" stroke="#d92d20" stroke-width="4" fill="none" stroke-linecap="round"><path d="M344,560 q8,-12 0,-24 q-8,-12 0,-24"/><path d="M372,572 q8,-12 0,-24 q-8,-12 0,-24"/><path d="M590,566 q8,-12 0,-24 q-8,-12 0,-24"/></g>
+            <rect x="414" y="574" width="92" height="58" rx="14" fill="#8c5a44"/><rect x="404" y="598" width="112" height="40" rx="12" fill="#a56b52"/>
+            <rect x="590" y="548" width="40" height="92" fill="#7b4a2d"/><circle cx="598" cy="596" r="4" fill="#f1e1bf"/>
+            <use href="#person" x="438" y="514" width="46" height="106" style="--top:#c0478a;--skin:#e8b48c;--hair:#f3f3f3"/>
+            <ellipse class="ring" id="ring-rosa" cx="460" cy="652" rx="74" ry="10"/>
+          </g>
+          <text class="name" x="460" y="726" text-anchor="middle">Rosa, 78</text><text class="sub" x="460" y="744" text-anchor="middle" style="fill:#3a4a66">lives alone · tap to open her phone</text>
+
+          <!-- Elena, next door -->
+          <g class="hit" id="hit-elena" data-who="elena" tabindex="0" role="button" aria-label="Elena: open her phone">
+            <path d="M708,462 L825,400 L942,462Z" fill="#7d6450"/><rect x="720" y="460" width="210" height="180" fill="#e3d6c1"/>
+            <rect x="744" y="488" width="62" height="56" fill="#a9d3f5"/><rect x="852" y="548" width="42" height="92" fill="#6b4630"/>
+            <use href="#person" x="905" y="548" width="42" height="96" style="--top:#1f9e8f;--skin:#c98f66;--hair:#3a2a22"/>
+            <ellipse class="ring" id="ring-elena" cx="926" cy="652" rx="46" ry="9"/>
+          </g>
+          <text class="name" x="840" y="726" text-anchor="middle">Elena</text><text class="sub" x="840" y="744" text-anchor="middle" style="fill:#3a4a66">next-door neighbor</text>
+
+          <!-- the pharmacy -->
+          <g class="hit" id="hit-rx" data-who="pharmacy" tabindex="0" role="button" aria-label="Pharmacy: open the pharmacy view">
+            <rect x="1000" y="474" width="200" height="166" fill="#f1f4f8"/><rect x="1000" y="440" width="200" height="38" fill="#1f8f5f"/>
+            <text x="1100" y="466" text-anchor="middle" class="sign">Pharmacy</text>
+            <rect x="1078" y="494" width="44" height="44" rx="8" fill="#1f8f5f"/><path d="M1100,502 v28 M1086,516 h28" stroke="#fff" stroke-width="7"/>
+            <rect x="1072" y="560" width="56" height="80" fill="#b9c4d2"/>
+            <ellipse class="ring" id="ring-rx" cx="1100" cy="652" rx="60" ry="9"/>
+          </g>
+          <text class="name" x="1100" y="726" text-anchor="middle">Pharmacy</text><text class="sub" x="1100" y="744" text-anchor="middle" style="fill:#3a4a66">sees who is unconfirmed</text>
+
+          <!-- Walter: further off, on his own -->
+          <g class="hit" id="hit-walter" data-who="walter" tabindex="0" role="button" aria-label="Walter: open his landline">
+            <path d="M1246,512 L1327,462 L1408,512Z" fill="#525d6e"/><rect x="1256" y="510" width="142" height="130" fill="#b8ac9c"/>
+            <rect x="1272" y="530" width="56" height="50" fill="#2e3a55"/><rect x="1346" y="566" width="36" height="74" fill="#55473c"/>
+            <use href="#person" x="1286" y="536" width="26" height="60" style="--top:#6f7f99;--skin:#e2b494;--hair:#e6e6e6"/>
+            <ellipse class="ring" id="ring-walter" cx="1327" cy="652" rx="56" ry="9"/>
+          </g>
+          <text class="name" x="1327" y="726" text-anchor="middle">Walter, 81</text><text class="sub" x="1327" y="744" text-anchor="middle" style="fill:#3a4a66">alone · landline</text>
+
+          <!-- the relay: who has the check-in now -->
+          <text class="relay-h keep" x="150" y="784">Rosa's check-in</text>
+          <path class="seg keep" id="seg-1" d="M250,822 H500"/><path class="seg keep" id="seg-2" d="M500,822 H750"/><path class="seg keep" id="seg-3" d="M750,822 H1000"/>
+          <g class="node keep" id="rl-rosa" transform="translate(250,822)"><circle class="halo" r="29"/><image class="face face-rosa" x="-25" y="-25" width="50" height="50" clip-path="url(#facecut)"/><g class="badge" transform="translate(21,19)"><circle r="12"/><text y="5" text-anchor="middle"></text></g></g>
+          <g class="node keep" id="rl-dana" transform="translate(500,822)"><circle class="halo" r="29"/><image class="face face-dana" x="-25" y="-25" width="50" height="50" clip-path="url(#facecut)"/><g class="badge" transform="translate(21,19)"><circle r="12"/><text y="5" text-anchor="middle"></text></g></g>
+          <g class="node keep" id="rl-elena" transform="translate(750,822)"><circle class="halo" r="29"/><image class="face face-elena" x="-25" y="-25" width="50" height="50" clip-path="url(#facecut)"/><g class="badge" transform="translate(21,19)"><circle r="12"/><text y="5" text-anchor="middle"></text></g></g>
+          <g class="node keep" id="rl-rx" transform="translate(1000,822)"><circle class="halo" r="29"/><image class="face face-pharmacy" x="-25" y="-25" width="50" height="50" clip-path="url(#facecut)"/><g class="badge" transform="translate(21,19)"><circle r="12"/><text y="5" text-anchor="middle"></text></g></g>
+          <text class="relay-n keep" x="250" y="872" text-anchor="middle">Rosa</text><text class="relay-n keep" x="500" y="872" text-anchor="middle">Dana</text>
+          <text class="relay-n keep" x="750" y="872" text-anchor="middle">Elena</text><text class="relay-n keep" x="1000" y="872" text-anchor="middle">Pharmacy</text>
+          <text class="relay-h keep" x="1150" y="784">Walter's check-in</text>
+          <path class="seg keep" id="wseg" d="M1200,822 H1360"/>
+          <g class="node keep" id="wl-walter" transform="translate(1200,822)"><circle class="halo" r="29"/><image class="face face-walter" x="-25" y="-25" width="50" height="50" clip-path="url(#facecut)"/><g class="badge" transform="translate(21,19)"><circle r="12"/><text y="5" text-anchor="middle"></text></g></g>
+          <g class="node keep" id="wl-rx" transform="translate(1360,822)"><circle class="halo" r="29"/><image class="face face-pharmacy" x="-25" y="-25" width="50" height="50" clip-path="url(#facecut)"/><g class="badge" transform="translate(21,19)"><circle r="12"/><text y="5" text-anchor="middle"></text></g></g>
+          <text class="relay-n keep" x="1200" y="872" text-anchor="middle">Walter</text><text class="relay-n keep" x="1360" y="872" text-anchor="middle">Pharmacy</text>
+        </g>
+      </svg>
+
+      <button type="button" class="turn" id="btn-turn" hidden>Walter's street ⟳</button>
+
+      <div class="daycard" id="daycard" aria-hidden="true"><b id="daycard-day"></b><span id="daycard-sub"></span></div>
+      <div class="scenecard" id="scenecard" role="status" aria-live="polite"><p id="scenecard-text"></p><small id="scenecard-note"></small></div>
+      <!-- the one choice that changes the story: Dana acts, or nobody does -->
+      <div class="choice" id="choice" hidden role="group" aria-labelledby="choice-title">
+        <strong id="choice-title"></strong><span id="choice-sub"></span>
+        <div class="choice-opts">
+          <button type="button" id="choice-ask"><b></b><small></small></button>
+          <button type="button" id="choice-busy"><b></b><small></small></button>
+          <button type="button" id="choice-third" hidden><b></b><small></small></button>
+        </div>
+      </div>
+
+      <div class="pops" id="pops">
+        <div class="devswitch" id="devswitch" hidden></div>
+        <div class="pop device" id="rosa-pop" hidden>
+          <div class="devwrap"><div class="phone ios devphone" id="rosa-phone">
+            <div class="phone-bar"><span class="devtime" id="rosa-time">9:00</span><span class="sig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+            <div class="msg-h"><span class="back" aria-hidden="true">‹</span><span class="av hcav" data-call-state="idle" aria-hidden="true"><i class="hcav-ring r1"></i><i class="hcav-ring r2"></i><i class="hcav-frame"></i><span class="hcav-disc"><img src="/assets/brand/logo-mark.svg" alt=""></span></span><strong>HeatCare</strong><small>Set up by Dana · SMS</small></div>
+            <div class="thread" id="rosa" tabindex="0" aria-label="Rosa's text messages" aria-live="polite"></div>
+            <form class="composer" id="rosa-form" autocomplete="off">
+              <div class="suggest" id="rosa-quick" aria-label="Quick replies: each sends exactly what it shows"></div>
+              <div class="send"><input type="text" id="rosa-text" aria-label="Rosa's reply" placeholder="Text Message" maxlength="160" enterkeyhint="send"><button type="submit" aria-label="Send Rosa's reply">↑</button></div>
+            </form>
+            <div class="homebar"></div>
+          </div>
+          </div>
+          <div class="idstrip"><img class="face-rosa" alt=""><div class="idt"><strong>Rosa</strong><small>78 · lives alone · Mesa</small></div><span class="sim">simulated</span><button type="button" class="x" data-close="rosa" aria-label="Put Rosa's phone away">×</button></div>
+        </div>
+        <div class="pop device" id="blk-elena" hidden>
+          <div class="devwrap"><div class="phone ios devphone" id="elena-phone">
+            <div class="phone-bar"><span class="devtime" id="elena-time">9:00</span><span class="sig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="batt"></span></span></div>
+            <div class="devscreen" id="elena" aria-live="polite"></div>
+            <div class="homebar"></div>
+          </div>
+          </div>
+          <div class="idstrip"><img class="face-elena" alt=""><div class="idt"><strong>Elena</strong><small>Rosa's next-door neighbor</small></div><span class="sim">simulated</span><button type="button" class="x" data-close="elena" aria-label="Put Elena's phone away">×</button></div>
+        </div>
+        <div class="pop device" id="blk-walter" hidden>
+          <div class="idstrip"><img class="face-walter" alt=""><div class="idt"><strong>Walter</strong><small>81 · lives alone · landline only</small></div><span class="sim">simulated</span><button type="button" class="x" data-close="walter" aria-label="Put Walter's landline away">×</button></div>
+          <div class="landline" id="walter" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="win" id="rx" hidden aria-label="Pharmacy view"></section>
+  <button type="button" id="rx-close" class="rx-close" hidden aria-label="Close the pharmacy view and go back to the family view">✕ Back to the family view</button>
+</main>
+
+<footer class="bar clockbar" id="bar">
+  <div class="now" aria-live="polite"><span class="simtag">simulated clock</span><b id="clock">Mon 09:00</b></div>
+  <button type="button" class="ctl primary nextbig" id="btn-next"><span>Next event</span><small id="next-sub"></small><i aria-hidden="true">›</i></button>
+</footer>
+
+<!-- Everything the presenter needs and the audience does not: put away until asked for -->
+<div class="presenter" id="presenter" popover role="group" aria-label="Presenter controls">
+  <div class="pm-row">
+    <button type="button" class="ctl" id="btn-reset">Reset</button>
+    <button type="button" class="ctl" id="btn-undo" title="Put the story back as it was before the last step">↶ Undo</button>
+    <div class="views" role="group" aria-label="View" hidden>
+      <button type="button" id="view-family" aria-pressed="true">Family</button>
+      <button type="button" id="view-rx" aria-pressed="false">Pharmacy</button>
+    </div>
+  </div>
+  <!-- kept for the code that fills them; the presenter only needs Reset and Undo (the story moves with Next event) -->
+  <div class="week7" id="week7" hidden aria-label="The week's HeatRisk levels (simulated)"></div>
+  <div class="jump" role="group" aria-label="Move the clock" hidden>
+    <button type="button" class="ctl dbg" data-min="1">+1 min</button>
+    <button type="button" class="ctl dbg" data-min="10">+10 min</button>
+    <button type="button" class="ctl dbg" data-min="30">+30 min</button>
+    <div class="today" id="today" aria-label="Today's events, from 06:00 to midnight"></div>
+    <button type="button" class="ctl" id="btn-day">Next day</button>
+  </div>
+  <div class="due" id="due" hidden></div>
+</div>
+<!-- how Rosa's Thursday ended, and the last card of the story (modal: the story waits for the answer) -->
+<dialog class="ending" id="outcome" aria-labelledby="outcome-head">
+  <header class="e-top"><div class="e-stamp" id="ending-stamp" aria-hidden="true"></div><h1 id="outcome-head"></h1><p class="e-count" id="ending-count"></p></header>
+  <div class="e-mid">
+    <section class="e-card"><h2 id="ending-h-happened"></h2><ol class="e-rows" id="outcome-rows"></ol><p class="e-other" id="outcome-other"></p></section>
+    <figure class="e-pic" id="ending-pic"></figure>
+    <section class="e-card hc"><h2 id="ending-h-did"></h2><ul class="e-did" id="ending-did"></ul><p class="e-without" id="ending-without"></p><p class="e-note" id="ending-note" hidden></p></section>
+  </div>
+  <section class="e-flow"><h2 id="ending-h-path"></h2><ol class="e-tags" id="ending-flow"></ol></section>
+  <form method="dialog" class="e-btns"><button value="retry" class="ctl" id="outcome-retry"></button><button value="go" class="ctl primary" id="outcome-go" autofocus></button></form>
+</dialog>
+<dialog class="endcard" id="closing" aria-labelledby="closing-title">
+  <h1 id="closing-title"></h1>
+  <figure class="e-pic closing-pic" id="closing-pic" hidden></figure>
+  <ul id="closing-lines"></ul>
+  <div class="end-notes" id="closing-notes" hidden></div>
+  <form method="dialog"><button value="go" class="ctl primary" id="closing-go" autofocus></button></form>
+</dialog>
+<dialog class="endcard slogan" id="slogan" aria-labelledby="slogan-text">
+  <h1 id="slogan-text"></h1>
+  <form method="dialog"><button value="restart" class="ctl" id="closing-restart"></button><button value="again" class="ctl primary" id="closing-again" autofocus></button></form>
+</dialog>
+<div class="guide" id="guide" hidden><div class="guide-lit" id="guide-lit" aria-hidden="true" hidden></div><div class="guide-ring" id="guide-ring" aria-hidden="true"></div><div class="guide-tip" id="guide-tip"></div></div>
+
+<!-- The opening, behind the curtain: two taped paintings on one teal thread, Rosa in Mesa and Dana in Chicago.
+     Dana's painting is the setup painting itself (#setup-pic): when the pair has been seen, Rosa's drifts off, Dana's
+     slides to its place beside her phone and grows, and the thread gathers into HeatCare's light, which lands on the phone.
+     When setup is done the painting is lifted by its lower edge, and the paper street is under it. -->
+<div class="opening" id="opening" aria-hidden="true">
+  <div class="pair-box">
+    <figure class="sp2 rosa"><span class="sp-tape t1"></span><span class="sp-tape t2"></span><img src="/stage/setup/rosa-mesa.jpg" alt=""><i class="pair-at" id="pair-at"></i><figcaption id="pair-rosa"></figcaption></figure>
+  </div>
+</div>
+<figure class="setup-pic" id="setup-pic" aria-hidden="true">
+  <!-- When setup is done the sheet is lifted off from its lower left corner (peelOff in stage.js). It is a stiff photo
+       print: it bends in one wide arc, never rolls. The lifted part is drawn as narrow strips of this same sheet
+       (.sp-strip, made by the script), each laid where a wide cylinder would put it; both tapes leave with the sheet. -->
+  <div class="sp-card" id="sp-card">
+    <div class="sp-peel" id="sp-peel">
+      <div class="sp-frontw"><div class="sp-front" id="sp-front">
+        <div class="sp-img"><img src="/stage/setup/dana-chicago.jpg" alt=""><i class="sp-glow"></i></div>
+        <span class="sp-tape t1"></span><span class="sp-tape t2"></span>
+        <span class="sp-name" id="pair-dana"></span>
+        <div class="sp-tag"><b id="sp-where"></b><span id="sp-line"></span></div>
+      </div></div>
+    </div>
+  </div>
+</figure>
+<!-- the thread runs over both paintings: its own layer, above Dana's -->
+<div class="opening-top" id="opening-top" aria-hidden="true">
+  <div class="pair-box">
+    <svg class="pair-thread" id="pair-thread" preserveAspectRatio="none"><path pathLength="1" d="" /></svg>
+    <span class="pair-knot k1"></span><span class="pair-knot k2"></span>
+    <span class="pair-tag" id="pair-tag"></span>
+  </div>
+  <i class="pair-orb" id="pair-orb"></i>
+</div>
+
+<section class="story" id="story" hidden aria-labelledby="story-pitch">
+  <div class="story-in">
+    <div class="word logo"><img class="lg-dark" src="/assets/brand/logo-dark.svg" alt="HeatCare"><img class="lg-light" src="/assets/brand/logo-light.svg" alt="HeatCare"></div>
+    <div class="story-lines" id="story-lines" aria-live="polite"></div>
+    <div class="story-end" id="story-end">
+      <p class="story-pitch" id="story-pitch"></p>
+      <p class="story-sub" id="story-sub"></p>
+      <div class="story-go">
+        <button type="button" class="ctl primary" id="story-start">Start</button>
+        <button type="button" class="ctl" id="story-skip">Use the quick setup</button>
+      </div>
+    </div>
+    <p class="story-note" id="story-note"></p>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/stage/stage.js"></script>
+</body>
+</html>

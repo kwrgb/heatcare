@@ -1,0 +1,217 @@
+[
+  {
+    "file": "label-01.png",
+    "path": "eval/images/label-01.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "furosemide",
+    "visible_name": "FUROSEMIDE"
+  },
+  {
+    "file": "label-02.png",
+    "path": "eval/images/label-02.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "quetiapine",
+    "visible_name": "QUETIAPINE"
+  },
+  {
+    "file": "label-03.png",
+    "path": "eval/images/label-03.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "sertraline",
+    "visible_name": "SERTRALINE"
+  },
+  {
+    "file": "label-04.png",
+    "path": "eval/images/label-04.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "losartan",
+    "visible_name": "LOSARTAN"
+  },
+  {
+    "file": "label-05.png",
+    "path": "eval/images/label-05.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "metoprolol",
+    "visible_name": "METOPROLOL"
+  },
+  {
+    "file": "label-06.png",
+    "path": "eval/images/label-06.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "diphenhydramine",
+    "visible_name": "DIPHENHYDRAMINE"
+  },
+  {
+    "file": "label-07.png",
+    "path": "eval/images/label-07.png",
+    "category": "brand",
+    "readable": true,
+    "standard_name": "lisinopril",
+    "visible_name": "ZESTRIL"
+  },
+  {
+    "file": "label-08.png",
+    "path": "eval/images/label-08.png",
+    "category": "brand",
+    "readable": true,
+    "standard_name": "quetiapine",
+    "visible_name": "SEROQUEL"
+  },
+  {
+    "file": "label-09.png",
+    "path": "eval/images/label-09.png",
+    "category": "brand",
+    "readable": true,
+    "standard_name": "metformin",
+    "visible_name": "GLUCOPHAGE"
+  },
+  {
+    "file": "label-10.png",
+    "path": "eval/images/label-10.png",
+    "category": "brand",
+    "readable": true,
+    "standard_name": "atorvastatin",
+    "visible_name": "LIPITOR"
+  },
+  {
+    "file": "label-11.png",
+    "path": "eval/images/label-11.png",
+    "category": "misspelled",
+    "readable": true,
+    "standard_name": "furosemide",
+    "visible_name": "Furosamide"
+  },
+  {
+    "file": "label-12.png",
+    "path": "eval/images/label-12.png",
+    "category": "misspelled",
+    "readable": true,
+    "standard_name": "lisinopril",
+    "visible_name": "Lisinopral"
+  },
+  {
+    "file": "label-13.png",
+    "path": "eval/images/label-13.png",
+    "category": "misspelled",
+    "readable": true,
+    "standard_name": "metformin",
+    "visible_name": "Metformine"
+  },
+  {
+    "file": "label-14.png",
+    "path": "eval/images/label-14.png",
+    "category": "misspelled",
+    "readable": true,
+    "standard_name": "sertraline",
+    "visible_name": "Sertralin"
+  },
+  {
+    "file": "label-15.png",
+    "path": "eval/images/label-15.png",
+    "category": "hidden",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "…EMIDE",
+    "hidden_name": "furosemide"
+  },
+  {
+    "file": "label-16.png",
+    "path": "eval/images/label-16.png",
+    "category": "hidden",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "LOS…TAN",
+    "hidden_name": "losartan"
+  },
+  {
+    "file": "label-17.png",
+    "path": "eval/images/label-17.png",
+    "category": "hidden",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "LISINOP…",
+    "hidden_name": "lisinopril"
+  },
+  {
+    "file": "label-18.png",
+    "path": "eval/images/label-18.png",
+    "category": "blurred",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "",
+    "hidden_name": "quetiapine"
+  },
+  {
+    "file": "label-19.png",
+    "path": "eval/images/label-19.png",
+    "category": "blurred",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "",
+    "hidden_name": "atorvastatin"
+  },
+  {
+    "file": "label-20.png",
+    "path": "eval/images/label-20.png",
+    "category": "hidden",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "METFOR…",
+    "hidden_name": "metformin"
+  },
+  {
+    "file": "bottle-1.png",
+    "path": "web/assets/bottle-1.png",
+    "category": "brand",
+    "readable": true,
+    "standard_name": "furosemide",
+    "visible_name": "LASIX"
+  },
+  {
+    "file": "bottle-2.png",
+    "path": "web/assets/bottle-2.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "lisinopril",
+    "visible_name": "LISINOPRIL"
+  },
+  {
+    "file": "bottle-3.png",
+    "path": "web/assets/bottle-3.png",
+    "category": "misspelled",
+    "readable": true,
+    "standard_name": "quetiapine",
+    "visible_name": "Quetiapin"
+  },
+  {
+    "file": "bottle-4.png",
+    "path": "web/assets/bottle-4.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "metformin",
+    "visible_name": "METFORMIN"
+  },
+  {
+    "file": "bottle-5.png",
+    "path": "web/assets/bottle-5.png",
+    "category": "clear",
+    "readable": true,
+    "standard_name": "atorvastatin",
+    "visible_name": "ATORVASTATIN"
+  },
+  {
+    "file": "bottle-6.png",
+    "path": "web/assets/bottle-6.png",
+    "category": "hidden",
+    "readable": false,
+    "standard_name": null,
+    "visible_name": "SER…LINE",
+    "hidden_name": "sertraline"
+  }
+]

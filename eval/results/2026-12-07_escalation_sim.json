@@ -1,0 +1,2621 @@
+{
+  "run_at": "2026-12-07T17:20:19+00:00",
+  "engine": "escalation.engine.step (unchanged)",
+  "seed": 7,
+  "runs_per_case": 2000,
+  "clock": "minutes after the 10:00 check-in",
+  "engine_constants": {
+    "checkin": "10:00",
+    "retry_call": "12:00",
+    "primary_timeout_min": 30.0,
+    "backup_retry_min": 10.0,
+    "backup_callback_min": 20.0,
+    "call_window": "08:00-20:00"
+  },
+  "assumptions": {
+    "reply_delay_text_min": "exponential, mean 15 min after the 10:00 text, capped at 110",
+    "landline_checkin": "a landline check-in is a call: 'replies_ok' people answer it (85%) or are treated as 'misses_text_answers_call'",
+    "family_sees_alert": "70%: exponential mean 5 min; 20%: uniform 15-60 min; 10%: uniform 120-360 min (busy, phone away)",
+    "family_after_seeing": "calls her (2 min). If she answers: taps 'I reached her'. If not, and a neighbor is on file and the ask button is still there: taps 'Ask the neighbor' (80%)",
+    "neighbor_pickup": "each request call or callback is picked up 75% of the time, 1 min after ringing",
+    "neighbor_can_go": "85% press 1 (can go now), else 2",
+    "neighbor_at_door": "callback key follows the ground truth: fine -> 1; cannot reach phone -> 3 (no answer at the door) or 2 if she sees her through a window or has a key (50%); needs help / unwell -> 2; AC broken -> 2 (50%) else 1",
+    "pharmacist": "opens the pharmacy view at 11:00, 14:00 and 17:00, each 70% of the time; calls every flagged, unconfirmed row; logs 'Reached - OK' if she answers, else 'Couldn't reach'",
+    "away_person_returns": "'never_replies_out': 50% come home between 14:00 and 18:00 and reply 1",
+    "unanswered_call_rings": "an unanswered call ends after 2 min"
+  },
+  "population_mix": {
+    "patterns": {
+      "replies_ok": 0.7,
+      "misses_text_answers_call": 0.07,
+      "ac_broken": 0.06,
+      "asks_help": 0.02,
+      "unclear_reply": 0.03,
+      "never_replies_out": 0.08,
+      "never_replies_down": 0.04
+    },
+    "setups": {
+      "family_and_neighbor": 0.45,
+      "family_only": 0.3,
+      "neighbor_only": 0.1,
+      "landline_pharmacy_only": 0.15
+    }
+  },
+  "heatcare_calls_to_emergency_services_total": 0,
+  "population": {
+    "people": 20000,
+    "at_risk_people": 3028,
+    "heatcare_at_risk_a_person_knows": {
+      "n": 3028,
+      "share_never_by_day_end": 0.0109,
+      "median_min_after_checkin": 45.7,
+      "p90_min_after_checkin": 160.9,
+      "share_within_1h": 0.6635,
+      "share_within_2h": 0.6806,
+      "share_within_3h": 0.9046,
+      "share_within_4h": 0.968,
+      "share_within_6h": 0.9713,
+      "share_within_10h": 0.9891
+    },
+    "baseline_one_family_alert_at_risk_a_person_knows": {
+      "n": 3028,
+      "share_never_by_day_end": 0.2398,
+      "median_min_after_checkin": 40.4,
+      "p90_min_after_checkin": 171.7,
+      "share_within_1h": 0.4541,
+      "share_within_2h": 0.4924,
+      "share_within_3h": 0.6942,
+      "share_within_4h": 0.7071,
+      "share_within_6h": 0.7457,
+      "share_within_10h": 0.7602
+    },
+    "heatcare_at_risk_spoke_or_door": {
+      "n": 3028,
+      "share_never_by_day_end": 0.1721,
+      "median_min_after_checkin": 41.3,
+      "p90_min_after_checkin": 172.0,
+      "share_within_1h": 0.497,
+      "share_within_2h": 0.6734,
+      "share_within_3h": 0.7678,
+      "share_within_4h": 0.7834,
+      "share_within_6h": 0.8167,
+      "share_within_10h": 0.8279
+    },
+    "baseline_one_family_alert_at_risk_spoke_or_door": {
+      "n": 3028,
+      "share_never_by_day_end": 0.4488,
+      "median_min_after_checkin": 25.6,
+      "p90_min_after_checkin": 143.6,
+      "share_within_1h": 0.4475,
+      "share_within_2h": 0.4924,
+      "share_within_3h": 0.5069,
+      "share_within_4h": 0.5198,
+      "share_within_6h": 0.5469,
+      "share_within_10h": 0.5512
+    },
+    "neighbor_door_visits_per_100_people": 5.8,
+    "neighbor_door_visits_to_people_who_were_fine_per_100_people": 3.24,
+    "heatcare_calls_to_emergency_services": 0
+  },
+  "cases": [
+    {
+      "pattern": "replies_ok",
+      "setup": "family_and_neighbor",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "who_knows_first": {
+          "nobody": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "misses_text_answers_call",
+      "setup": "family_and_neighbor",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 120.0,
+          "p90_min_after_checkin": 120,
+          "share_within_1h": 0.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.8545,
+          "median_min_after_checkin": 120.5,
+          "p90_min_after_checkin": 120.9,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.1455,
+          "share_within_4h": 0.1455,
+          "share_within_6h": 0.1455,
+          "share_within_10h": 0.1455
+        },
+        "who_knows_first": {
+          "family": 0.1455,
+          "nobody": 0.8545
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.8545,
+          "median_min_after_checkin": 122.5,
+          "p90_min_after_checkin": 122.9,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.1455,
+          "share_within_4h": 0.1455,
+          "share_within_6h": 0.1455,
+          "share_within_10h": 0.1455
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "ac_broken",
+      "setup": "family_and_neighbor",
+      "truth": "ac_broken",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.6,
+          "p90_min_after_checkin": 33.0,
+          "share_within_1h": 0.985,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 22.9,
+          "p90_min_after_checkin": 54.7,
+          "share_within_1h": 0.965,
+          "share_within_2h": 0.9935,
+          "share_within_3h": 0.997,
+          "share_within_4h": 0.999,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.774,
+          "neighbor": 0.1895,
+          "pharmacist": 0.0365
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 24.9,
+          "p90_min_after_checkin": 63,
+          "share_within_1h": 0.826,
+          "share_within_2h": 0.9885,
+          "share_within_3h": 0.994,
+          "share_within_4h": 0.9955,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "closed_by": {
+          "family": 0.874,
+          "local_contact": 0.03,
+          "pharmacist": 0.096
+        },
+        "neighbor_calls_per_person": 0.357,
+        "neighbor_door_visits_per_person": 0.064,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 60
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 23.9,
+          "p90_min_after_checkin": 102.8,
+          "share_within_1h": 0.826,
+          "share_within_2h": 0.902,
+          "share_within_3h": 0.923,
+          "share_within_4h": 0.9475,
+          "share_within_6h": 0.9935,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 25.9,
+          "p90_min_after_checkin": 104.8,
+          "share_within_1h": 0.816,
+          "share_within_2h": 0.9015,
+          "share_within_3h": 0.922,
+          "share_within_4h": 0.9465,
+          "share_within_6h": 0.9925,
+          "share_within_10h": 1.0
+        }
+      }
+    },
+    {
+      "pattern": "asks_help",
+      "setup": "family_and_neighbor",
+      "truth": "needs_help",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 9.9,
+          "p90_min_after_checkin": 34.2,
+          "share_within_1h": 0.9845,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 24.2,
+          "p90_min_after_checkin": 54.2,
+          "share_within_1h": 0.9655,
+          "share_within_2h": 0.998,
+          "share_within_3h": 0.998,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.7595,
+          "neighbor": 0.201,
+          "pharmacist": 0.0395
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 26.2,
+          "p90_min_after_checkin": 63,
+          "share_within_1h": 0.8345,
+          "share_within_2h": 0.992,
+          "share_within_3h": 0.994,
+          "share_within_4h": 0.9945,
+          "share_within_6h": 0.9995,
+          "share_within_10h": 1.0
+        },
+        "closed_by": {
+          "family": 0.903,
+          "pharmacist": 0.097
+        },
+        "neighbor_calls_per_person": 0.391,
+        "neighbor_door_visits_per_person": 0.077,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 2147
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 23.0,
+          "p90_min_after_checkin": 89.6,
+          "share_within_1h": 0.831,
+          "share_within_2h": 0.908,
+          "share_within_3h": 0.9295,
+          "share_within_4h": 0.954,
+          "share_within_6h": 0.993,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 25.0,
+          "p90_min_after_checkin": 91.6,
+          "share_within_1h": 0.817,
+          "share_within_2h": 0.908,
+          "share_within_3h": 0.9285,
+          "share_within_4h": 0.9535,
+          "share_within_6h": 0.993,
+          "share_within_10h": 1.0
+        }
+      }
+    },
+    {
+      "pattern": "unclear_reply",
+      "setup": "family_and_neighbor",
+      "truth": "unwell",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.1,
+          "p90_min_after_checkin": 33.4,
+          "share_within_1h": 0.98,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 22.5,
+          "p90_min_after_checkin": 53.4,
+          "share_within_1h": 0.965,
+          "share_within_2h": 0.997,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.776,
+          "neighbor": 0.1955,
+          "pharmacist": 0.0285
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 24.5,
+          "p90_min_after_checkin": 63,
+          "share_within_1h": 0.845,
+          "share_within_2h": 0.99,
+          "share_within_3h": 0.995,
+          "share_within_4h": 0.997,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "closed_by": {
+          "family": 0.9145,
+          "pharmacist": 0.0855
+        },
+        "neighbor_calls_per_person": 0.354,
+        "neighbor_door_visits_per_person": 0.068,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 131
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 23.6,
+          "p90_min_after_checkin": 105.6,
+          "share_within_1h": 0.821,
+          "share_within_2h": 0.9035,
+          "share_within_3h": 0.9185,
+          "share_within_4h": 0.939,
+          "share_within_6h": 0.9945,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 25.6,
+          "p90_min_after_checkin": 107.6,
+          "share_within_1h": 0.8095,
+          "share_within_2h": 0.9035,
+          "share_within_3h": 0.918,
+          "share_within_4h": 0.9375,
+          "share_within_6h": 0.993,
+          "share_within_10h": 1.0
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_out",
+      "setup": "family_and_neighbor",
+      "truth": "fine_but_away",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 120.0,
+          "p90_min_after_checkin": 120,
+          "share_within_1h": 0.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.001,
+          "median_min_after_checkin": 126.1,
+          "p90_min_after_checkin": 151.0,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.9935,
+          "share_within_4h": 0.9985,
+          "share_within_6h": 0.999,
+          "share_within_10h": 0.999
+        },
+        "who_knows_first": {
+          "family": 0.7825,
+          "neighbor": 0.2115,
+          "nobody": 0.001,
+          "pharmacist": 0.005
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.2565,
+          "median_min_after_checkin": 163.8,
+          "p90_min_after_checkin": 184.0,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.629,
+          "share_within_4h": 0.7165,
+          "share_within_6h": 0.7175,
+          "share_within_10h": 0.7435
+        },
+        "closed_by": {
+          "family": 0.0335,
+          "nobody": 0.658,
+          "pharmacist": 0.2015,
+          "self": 0.107
+        },
+        "neighbor_calls_per_person": 2.189,
+        "neighbor_door_visits_per_person": 0.717,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 1433
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 126.5,
+          "p90_min_after_checkin": 179.6,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.902,
+          "share_within_4h": 0.902,
+          "share_within_6h": 0.9535,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.976,
+          "median_min_after_checkin": 415.2,
+          "p90_min_after_checkin": 465.0,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0055,
+          "share_within_10h": 0.024
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_down",
+      "setup": "family_and_neighbor",
+      "truth": "cannot_reach_phone",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 120.0,
+          "p90_min_after_checkin": 120,
+          "share_within_1h": 0.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 125.9,
+          "p90_min_after_checkin": 151.0,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.9935,
+          "share_within_4h": 0.9965,
+          "share_within_6h": 0.9985,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.7885,
+          "neighbor": 0.2085,
+          "pharmacist": 0.003
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.299,
+          "median_min_after_checkin": 162.8,
+          "p90_min_after_checkin": 184.0,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.608,
+          "share_within_4h": 0.701,
+          "share_within_6h": 0.701,
+          "share_within_10h": 0.701
+        },
+        "closed_by": {
+          "nobody": 1.0
+        },
+        "neighbor_calls_per_person": 2.19,
+        "neighbor_door_visits_per_person": 0.701,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 1402
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 126.4,
+          "p90_min_after_checkin": 179.7,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.9015,
+          "share_within_4h": 0.9015,
+          "share_within_6h": 0.948,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "replies_ok",
+      "setup": "family_only",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "who_knows_first": {
+          "nobody": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "misses_text_answers_call",
+      "setup": "family_only",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 120.0,
+          "p90_min_after_checkin": 120,
+          "share_within_1h": 0.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.8835,
+          "median_min_after_checkin": 120.4,
+          "p90_min_after_checkin": 120.9,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.1165,
+          "share_within_4h": 0.1165,
+          "share_within_6h": 0.1165,
+          "share_within_10h": 0.1165
+        },
+        "who_knows_first": {
+          "family": 0.1165,
+          "nobody": 0.8835
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.8835,
+          "median_min_after_checkin": 122.4,
+          "p90_min_after_checkin": 122.9,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.1165,
+          "share_within_4h": 0.1165,
+          "share_within_6h": 0.1165,
+          "share_within_10h": 0.1165
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "ac_broken",
+      "setup": "family_only",
+      "truth": "ac_broken",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.9,
+          "p90_min_after_checkin": 33.3,
+          "share_within_1h": 0.9875,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 24.7,
+          "p90_min_after_checkin": 60,
+          "share_within_1h": 0.9435,
+          "share_within_2h": 0.9735,
+          "share_within_3h": 0.9785,
+          "share_within_4h": 0.9955,
+          "share_within_6h": 0.9995,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.8695,
+          "pharmacist": 0.1305
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 26.7,
+          "p90_min_after_checkin": 63,
+          "share_within_1h": 0.8135,
+          "share_within_2h": 0.9735,
+          "share_within_3h": 0.9785,
+          "share_within_4h": 0.985,
+          "share_within_6h": 0.9995,
+          "share_within_10h": 1.0
+        },
+        "closed_by": {
+          "family": 0.881,
+          "pharmacist": 0.119
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 23.2,
+          "p90_min_after_checkin": 158.4,
+          "share_within_1h": 0.81,
+          "share_within_2h": 0.8915,
+          "share_within_3h": 0.9095,
+          "share_within_4h": 0.939,
+          "share_within_6h": 0.994,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 25.2,
+          "p90_min_after_checkin": 160.4,
+          "share_within_1h": 0.7965,
+          "share_within_2h": 0.8915,
+          "share_within_3h": 0.908,
+          "share_within_4h": 0.938,
+          "share_within_6h": 0.9915,
+          "share_within_10h": 1.0
+        }
+      }
+    },
+    {
+      "pattern": "asks_help",
+      "setup": "family_only",
+      "truth": "needs_help",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.3,
+          "p90_min_after_checkin": 33.7,
+          "share_within_1h": 0.9835,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 23.5,
+          "p90_min_after_checkin": 60,
+          "share_within_1h": 0.931,
+          "share_within_2h": 0.964,
+          "share_within_3h": 0.9705,
+          "share_within_4h": 0.994,
+          "share_within_6h": 0.998,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.874,
+          "pharmacist": 0.126
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 25.5,
+          "p90_min_after_checkin": 63,
+          "share_within_1h": 0.8035,
+          "share_within_2h": 0.964,
+          "share_within_3h": 0.9705,
+          "share_within_4h": 0.9815,
+          "share_within_6h": 0.998,
+          "share_within_10h": 1.0
+        },
+        "closed_by": {
+          "family": 0.882,
+          "pharmacist": 0.118
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 2000
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 23.6,
+          "p90_min_after_checkin": 96.8,
+          "share_within_1h": 0.828,
+          "share_within_2h": 0.904,
+          "share_within_3h": 0.92,
+          "share_within_4h": 0.944,
+          "share_within_6h": 0.994,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 25.6,
+          "p90_min_after_checkin": 98.8,
+          "share_within_1h": 0.8195,
+          "share_within_2h": 0.9035,
+          "share_within_3h": 0.9195,
+          "share_within_4h": 0.9425,
+          "share_within_6h": 0.994,
+          "share_within_10h": 1.0
+        }
+      }
+    },
+    {
+      "pattern": "unclear_reply",
+      "setup": "family_only",
+      "truth": "unwell",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.6,
+          "p90_min_after_checkin": 34.6,
+          "share_within_1h": 0.9775,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 24.0,
+          "p90_min_after_checkin": 60,
+          "share_within_1h": 0.931,
+          "share_within_2h": 0.969,
+          "share_within_3h": 0.977,
+          "share_within_4h": 0.9965,
+          "share_within_6h": 0.9995,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.869,
+          "pharmacist": 0.131
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 26.0,
+          "p90_min_after_checkin": 63,
+          "share_within_1h": 0.8015,
+          "share_within_2h": 0.969,
+          "share_within_3h": 0.977,
+          "share_within_4h": 0.9835,
+          "share_within_6h": 0.9995,
+          "share_within_10h": 1.0
+        },
+        "closed_by": {
+          "family": 0.8805,
+          "pharmacist": 0.1195
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 24.4,
+          "p90_min_after_checkin": 143.1,
+          "share_within_1h": 0.8155,
+          "share_within_2h": 0.8925,
+          "share_within_3h": 0.918,
+          "share_within_4h": 0.945,
+          "share_within_6h": 0.995,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 26.4,
+          "p90_min_after_checkin": 145.1,
+          "share_within_1h": 0.8065,
+          "share_within_2h": 0.8915,
+          "share_within_3h": 0.9165,
+          "share_within_4h": 0.943,
+          "share_within_6h": 0.994,
+          "share_within_10h": 1.0
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_out",
+      "setup": "family_only",
+      "truth": "fine_but_away",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 120.0,
+          "p90_min_after_checkin": 120,
+          "share_within_1h": 0.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.007,
+          "median_min_after_checkin": 127.0,
+          "p90_min_after_checkin": 179.4,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.895,
+          "share_within_4h": 0.9655,
+          "share_within_6h": 0.9805,
+          "share_within_10h": 0.993
+        },
+        "who_knows_first": {
+          "family": 0.9175,
+          "nobody": 0.007,
+          "pharmacist": 0.0755
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.9915,
+          "median_min_after_checkin": 243,
+          "p90_min_after_checkin": 423,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0055,
+          "share_within_10h": 0.0085
+        },
+        "closed_by": {
+          "nobody": 0.4945,
+          "self": 0.5055
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 125.9,
+          "p90_min_after_checkin": 179.5,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.9025,
+          "share_within_4h": 0.9025,
+          "share_within_6h": 0.9495,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.976,
+          "median_min_after_checkin": 396.3,
+          "p90_min_after_checkin": 465.5,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0065,
+          "share_within_10h": 0.024
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_down",
+      "setup": "family_only",
+      "truth": "cannot_reach_phone",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 120.0,
+          "p90_min_after_checkin": 120,
+          "share_within_1h": 0.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 126.2,
+          "p90_min_after_checkin": 240,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.8985,
+          "share_within_4h": 0.967,
+          "share_within_6h": 0.9825,
+          "share_within_10h": 1.0
+        },
+        "who_knows_first": {
+          "family": 0.924,
+          "pharmacist": 0.076
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "nobody": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 125.9,
+          "p90_min_after_checkin": 179.1,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.902,
+          "share_within_4h": 0.902,
+          "share_within_6h": 0.953,
+          "share_within_10h": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "replies_ok",
+      "setup": "neighbor_only",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "who_knows_first": {
+          "nobody": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "misses_text_answers_call",
+      "setup": "neighbor_only",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "who_knows_first": {
+          "nobody": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "ac_broken",
+      "setup": "neighbor_only",
+      "truth": "ac_broken",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.8,
+          "p90_min_after_checkin": 34.5,
+          "share_within_1h": 0.9815,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0005,
+          "median_min_after_checkin": 15.9,
+          "p90_min_after_checkin": 51.7,
+          "share_within_1h": 0.9605,
+          "share_within_2h": 0.978,
+          "share_within_3h": 0.978,
+          "share_within_4h": 0.997,
+          "share_within_6h": 0.997,
+          "share_within_10h": 0.9995
+        },
+        "who_knows_first": {
+          "neighbor": 0.9375,
+          "nobody": 0.0005,
+          "pharmacist": 0.062
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.007,
+          "median_min_after_checkin": 44.7,
+          "p90_min_after_checkin": 82.9,
+          "share_within_1h": 0.653,
+          "share_within_2h": 0.904,
+          "share_within_3h": 0.905,
+          "share_within_4h": 0.905,
+          "share_within_6h": 0.972,
+          "share_within_10h": 0.993
+        },
+        "closed_by": {
+          "local_contact": 0.351,
+          "nobody": 0.0195,
+          "pharmacist": 0.6295
+        },
+        "neighbor_calls_per_person": 2.176,
+        "neighbor_door_visits_per_person": 0.697,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 688
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "asks_help",
+      "setup": "neighbor_only",
+      "truth": "needs_help",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.5,
+          "p90_min_after_checkin": 35.9,
+          "share_within_1h": 0.984,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.001,
+          "median_min_after_checkin": 15.2,
+          "p90_min_after_checkin": 49.6,
+          "share_within_1h": 0.965,
+          "share_within_2h": 0.9825,
+          "share_within_3h": 0.9825,
+          "share_within_4h": 0.995,
+          "share_within_6h": 0.995,
+          "share_within_10h": 0.999
+        },
+        "who_knows_first": {
+          "neighbor": 0.944,
+          "nobody": 0.001,
+          "pharmacist": 0.055
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0075,
+          "median_min_after_checkin": 45.1,
+          "p90_min_after_checkin": 77.1,
+          "share_within_1h": 0.634,
+          "share_within_2h": 0.908,
+          "share_within_3h": 0.9095,
+          "share_within_4h": 0.9095,
+          "share_within_6h": 0.977,
+          "share_within_10h": 0.9925
+        },
+        "closed_by": {
+          "nobody": 0.026,
+          "pharmacist": 0.974
+        },
+        "neighbor_calls_per_person": 2.139,
+        "neighbor_door_visits_per_person": 0.69,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 3375
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "unclear_reply",
+      "setup": "neighbor_only",
+      "truth": "unwell",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 10.5,
+          "p90_min_after_checkin": 33.0,
+          "share_within_1h": 0.9875,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0025,
+          "median_min_after_checkin": 15.6,
+          "p90_min_after_checkin": 52.8,
+          "share_within_1h": 0.9615,
+          "share_within_2h": 0.9745,
+          "share_within_3h": 0.975,
+          "share_within_4h": 0.9925,
+          "share_within_6h": 0.9925,
+          "share_within_10h": 0.9975
+        },
+        "who_knows_first": {
+          "neighbor": 0.931,
+          "nobody": 0.0025,
+          "pharmacist": 0.0665
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0075,
+          "median_min_after_checkin": 44.4,
+          "p90_min_after_checkin": 69.5,
+          "share_within_1h": 0.6485,
+          "share_within_2h": 0.9095,
+          "share_within_3h": 0.911,
+          "share_within_4h": 0.911,
+          "share_within_6h": 0.9745,
+          "share_within_10h": 0.9925
+        },
+        "closed_by": {
+          "nobody": 0.023,
+          "pharmacist": 0.977
+        },
+        "neighbor_calls_per_person": 2.182,
+        "neighbor_door_visits_per_person": 0.695,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 1382
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_out",
+      "setup": "neighbor_only",
+      "truth": "fine_but_away",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 122.0,
+          "p90_min_after_checkin": 122,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0085,
+          "median_min_after_checkin": 123,
+          "p90_min_after_checkin": 135,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.9395,
+          "share_within_4h": 0.9815,
+          "share_within_6h": 0.9815,
+          "share_within_10h": 0.9915
+        },
+        "who_knows_first": {
+          "neighbor": 0.9395,
+          "nobody": 0.0085,
+          "pharmacist": 0.052
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.262,
+          "median_min_after_checkin": 144.0,
+          "p90_min_after_checkin": 156,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.7115,
+          "share_within_4h": 0.7115,
+          "share_within_6h": 0.712,
+          "share_within_10h": 0.738
+        },
+        "closed_by": {
+          "nobody": 0.678,
+          "pharmacist": 0.2265,
+          "self": 0.0955
+        },
+        "neighbor_calls_per_person": 2.22,
+        "neighbor_door_visits_per_person": 0.712,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 1423
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_down",
+      "setup": "neighbor_only",
+      "truth": "cannot_reach_phone",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 122.0,
+          "p90_min_after_checkin": 122,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0085,
+          "median_min_after_checkin": 123,
+          "p90_min_after_checkin": 135,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.9345,
+          "share_within_4h": 0.9765,
+          "share_within_6h": 0.9765,
+          "share_within_10h": 0.9915
+        },
+        "who_knows_first": {
+          "neighbor": 0.9345,
+          "nobody": 0.0085,
+          "pharmacist": 0.057
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.284,
+          "median_min_after_checkin": 144.0,
+          "p90_min_after_checkin": 156,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.716,
+          "share_within_4h": 0.716,
+          "share_within_6h": 0.716,
+          "share_within_10h": 0.716
+        },
+        "closed_by": {
+          "nobody": 1.0
+        },
+        "neighbor_calls_per_person": 2.217,
+        "neighbor_door_visits_per_person": 0.716,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 1432
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "replies_ok",
+      "setup": "landline_pharmacy_only",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "who_knows_first": {
+          "nobody": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "misses_text_answers_call",
+      "setup": "landline_pharmacy_only",
+      "truth": "fine",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "who_knows_first": {
+          "nobody": 1.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "self": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "ac_broken",
+      "setup": "landline_pharmacy_only",
+      "truth": "ac_broken",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 1.0,
+          "p90_min_after_checkin": 1.0,
+          "share_within_1h": 1.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.022,
+          "median_min_after_checkin": 60.0,
+          "p90_min_after_checkin": 240,
+          "share_within_1h": 0.7155,
+          "share_within_2h": 0.7155,
+          "share_within_3h": 0.7155,
+          "share_within_4h": 0.9145,
+          "share_within_6h": 0.9145,
+          "share_within_10h": 0.978
+        },
+        "who_knows_first": {
+          "nobody": 0.022,
+          "pharmacist": 0.978
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.022,
+          "median_min_after_checkin": 63.0,
+          "p90_min_after_checkin": 243,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.7155,
+          "share_within_3h": 0.7155,
+          "share_within_4h": 0.7155,
+          "share_within_6h": 0.9145,
+          "share_within_10h": 0.978
+        },
+        "closed_by": {
+          "nobody": 0.022,
+          "pharmacist": 0.978
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "asks_help",
+      "setup": "landline_pharmacy_only",
+      "truth": "needs_help",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 1.0,
+          "p90_min_after_checkin": 1.0,
+          "share_within_1h": 1.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.028,
+          "median_min_after_checkin": 60.0,
+          "p90_min_after_checkin": 240,
+          "share_within_1h": 0.696,
+          "share_within_2h": 0.696,
+          "share_within_3h": 0.696,
+          "share_within_4h": 0.904,
+          "share_within_6h": 0.904,
+          "share_within_10h": 0.972
+        },
+        "who_knows_first": {
+          "nobody": 0.028,
+          "pharmacist": 0.972
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.028,
+          "median_min_after_checkin": 63.0,
+          "p90_min_after_checkin": 243,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.696,
+          "share_within_3h": 0.696,
+          "share_within_4h": 0.696,
+          "share_within_6h": 0.904,
+          "share_within_10h": 0.972
+        },
+        "closed_by": {
+          "nobody": 0.028,
+          "pharmacist": 0.972
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 2000
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "unclear_reply",
+      "setup": "landline_pharmacy_only",
+      "truth": "unwell",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 1.0,
+          "p90_min_after_checkin": 1.0,
+          "share_within_1h": 1.0,
+          "share_within_2h": 1.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0225,
+          "median_min_after_checkin": 60,
+          "p90_min_after_checkin": 240,
+          "share_within_1h": 0.69,
+          "share_within_2h": 0.69,
+          "share_within_3h": 0.69,
+          "share_within_4h": 0.9085,
+          "share_within_6h": 0.9085,
+          "share_within_10h": 0.9775
+        },
+        "who_knows_first": {
+          "nobody": 0.0225,
+          "pharmacist": 0.9775
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0225,
+          "median_min_after_checkin": 63,
+          "p90_min_after_checkin": 243,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.69,
+          "share_within_3h": 0.69,
+          "share_within_4h": 0.69,
+          "share_within_6h": 0.9085,
+          "share_within_10h": 0.9775
+        },
+        "closed_by": {
+          "nobody": 0.0225,
+          "pharmacist": 0.9775
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_out",
+      "setup": "landline_pharmacy_only",
+      "truth": "fine_but_away",
+      "at_risk": false,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 122.0,
+          "p90_min_after_checkin": 122,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.167,
+          "median_min_after_checkin": 240.0,
+          "p90_min_after_checkin": 420,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.699,
+          "share_within_6h": 0.699,
+          "share_within_10h": 0.833
+        },
+        "who_knows_first": {
+          "nobody": 0.167,
+          "pharmacist": 0.833
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 0.993,
+          "median_min_after_checkin": 423.0,
+          "p90_min_after_checkin": 423,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.003,
+          "share_within_10h": 0.007
+        },
+        "closed_by": {
+          "nobody": 0.5105,
+          "self": 0.4895
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    },
+    {
+      "pattern": "never_replies_down",
+      "setup": "landline_pharmacy_only",
+      "truth": "cannot_reach_phone",
+      "at_risk": true,
+      "runs": 2000,
+      "heatcare": {
+        "first_alert_sent_to_a_person": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0,
+          "median_min_after_checkin": 122.0,
+          "p90_min_after_checkin": 122,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 1.0,
+          "share_within_4h": 1.0,
+          "share_within_6h": 1.0,
+          "share_within_10h": 1.0
+        },
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 0.0875,
+          "median_min_after_checkin": 240,
+          "p90_min_after_checkin": 420,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.701,
+          "share_within_6h": 0.701,
+          "share_within_10h": 0.9125
+        },
+        "who_knows_first": {
+          "nobody": 0.0875,
+          "pharmacist": 0.9125
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "closed_by": {
+          "nobody": 1.0
+        },
+        "neighbor_calls_per_person": 0,
+        "neighbor_door_visits_per_person": 0,
+        "heatcare_calls_to_emergency_services": 0,
+        "times_a_person_was_told_when_to_call_911": 0
+      },
+      "baseline_alert_only": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "note": "By construction: an alert-only system tells no person that she did not answer."
+        }
+      },
+      "baseline_one_family_alert": {
+        "a_person_knows": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        },
+        "a_person_spoke_with_her_or_was_at_her_door": {
+          "n": 2000,
+          "share_never_by_day_end": 1.0,
+          "median_min_after_checkin": null,
+          "p90_min_after_checkin": null,
+          "share_within_1h": 0.0,
+          "share_within_2h": 0.0,
+          "share_within_3h": 0.0,
+          "share_within_4h": 0.0,
+          "share_within_6h": 0.0,
+          "share_within_10h": 0.0
+        }
+      }
+    }
+  ]
+}

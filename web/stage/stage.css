@@ -1,0 +1,1382 @@
+/* The interactive stage (PLAN-Interactive, slice D, scene version). Dana's phone is on the left; the rest is one
+   picture of Rosa's street. The sun, the sky, the rings under people and the relay line say what is going on;
+   words are kept to one line above the picture. Phones and cards come from style.css. */
+.appframe{flex:1;min-height:0;width:100%;border:0;background:#f2f2f7;display:block}
+.now-line{align-items:baseline;gap:6px 16px}
+.now-line strong{font-size:26px;letter-spacing:-.01em}
+.scene-layout{grid-template-columns:var(--pw,340px) minmax(0,1fr);gap:26px}
+.scenewrap{position:relative;min-width:0;border-radius:26px;background:#0a1020;overflow:hidden;align-self:start}
+#scene{display:block;width:100%;height:100%}
+#scene text{font-family:var(--stage)}
+
+/* sky: one layer per level, cross-faded; night lies over them */
+.sky{opacity:0;transition:opacity 1.1s ease}
+#scene[data-level="0"] .sky[data-l="0"],#scene[data-level="1"] .sky[data-l="1"],#scene[data-level="2"] .sky[data-l="2"],
+#scene[data-level="3"] .sky[data-l="3"],#scene[data-level="4"] .sky[data-l="4"]{opacity:1}
+#night,#stars{opacity:0;transition:opacity .8s ease}
+#scene.night #night{opacity:.9}#scene.night #stars{opacity:.9}
+
+/* the sun */
+#sun{transform:translate(200px,300px);transition:transform .9s cubic-bezier(.4,0,.2,1)}
+#sun.jump{transition:none}
+#sun-rays{animation:turn 90s linear infinite;transform-origin:0 0}
+#scene[data-level="3"] #sun-rays{animation-duration:50s}#scene[data-level="4"] #sun-rays{animation-duration:26s}
+@keyframes turn{to{rotate:1turn}}
+#sun-face .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@keyframes blink{0%,94%,100%{scale:1 1}97%{scale:1 .1}}
+
+#temp{font:300 132px/1 var(--ui);fill:#fff;letter-spacing:-.03em;paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:2px}
+#lvl-text{font:700 22px/1 var(--stage);fill:#fff}
+#lvl-box{stroke:rgba(255,255,255,.7);stroke-width:1.5}
+#when{font:600 21px/1 var(--stage);fill:#fff}
+.simnote{font:400 14px/1 var(--stage);fill:#fff;opacity:.75}
+#scene[data-level="0"] :is(#temp,#when,.simnote),#scene[data-level="1"] :is(#temp,#when,.simnote){fill:#0b1222;stroke:none}
+#scene.night :is(#temp,#when,.simnote){fill:#fff}
+.name{font:700 22px/1 var(--stage);fill:#1a2338}
+.sub{font:500 14.5px/1 var(--stage)}
+.sign{font:800 19px/1 var(--stage);fill:#fff;letter-spacing:.02em}
+
+/* Rosa's room: cool while the AC works, hot when it does not */
+.room{fill:#cfe6fb;transition:fill 1.4s ease}
+.ac-bad,.heatwaves{opacity:0;transition:opacity .8s ease}
+#hit-rosa.hot .room{fill:#f6a08c}
+#hit-rosa.hot .ac-bad,#hit-rosa.hot .heatwaves{opacity:1}
+#hit-rosa.hot .ac-ok{opacity:0}
+#hit-rosa.hot .heatwaves path{animation:rise-heat 2.2s ease-in-out infinite}
+@keyframes rise-heat{50%{translate:0 -8px;opacity:.5}}
+
+/* people can be opened */
+.hit[role=button]{cursor:pointer;outline:none}
+.hit[role=button]:focus-visible .ring{stroke:#fff;stroke-width:5}
+#scene.focusing .hit:not(.on){opacity:.55;transition:opacity .4s}
+.hit{transition:opacity .4s}
+
+/* one status language, by colour and by sign: idle, their turn, handed on, needs help, confirmed, not taking part */
+.ring{fill:rgba(20,30,50,.18);stroke:none;transition:fill .5s}
+.ring.st-turn{fill:#ffb020;animation:pulse 1.4s ease-in-out infinite}
+.ring.st-help{fill:#e5382b;animation:pulse 1.1s ease-in-out infinite}
+.ring.st-ok{fill:#22a14a}
+.ring.st-passed{fill:rgba(255,255,255,.75)}
+@keyframes pulse{50%{opacity:.45}}
+.relay-h{font:700 17px/1 var(--stage);fill:#c9d2e3}
+.relay-n{font:600 15px/1 var(--stage);fill:#c9d2e3}
+.seg{stroke:#33405c;stroke-width:8;stroke-linecap:round;fill:none;transition:stroke .5s}
+.seg.lit{stroke:#ffb020}.seg.help{stroke:#e5382b}.seg.ok{stroke:#22a14a}
+/* HeatCare calls Elena on Dana's behalf: the stretch from Dana to Elena runs toward her while it rings */
+.seg.flow{stroke-dasharray:14 12}
+@media (prefers-reduced-motion:no-preference){.seg.flow{animation:flow .8s linear infinite}}
+@keyframes flow{to{stroke-dashoffset:-26}}
+
+
+
+.node.st-turn{animation:pulse 1.4s ease-in-out infinite}
+
+
+
+
+
+/* the day card: shown when a new day rises */
+/* a passage card: the whole stage dims like a film title card, darkest behind the words (no box) */
+.daycard{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:8px;padding-bottom:12%;pointer-events:none;opacity:0;transition:opacity .35s ease;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6);
+  background:radial-gradient(ellipse 70% 55% at 50% 44%,rgba(8,6,10,.74) 0%,rgba(8,6,10,.5) 55%,rgba(8,6,10,.3) 100%)}
+.daycard.on{opacity:1}
+.daycard b{font:800 clamp(40px,7vw,96px)/1 var(--stage);letter-spacing:-.02em}
+.daycard span{font:600 clamp(16px,2vw,26px)/1.2 var(--stage)}
+
+/* what opens when a person is tapped */
+.pops{position:absolute;z-index:3;right:14px;top:14px;display:grid;justify-items:end;gap:10px;max-height:calc(100% - 28px)}
+.pops .pop:not(.device){width:min(430px,40vw);max-height:100%;overflow-y:auto;scrollbar-width:thin}
+.pop{display:grid;gap:8px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
+.pop[hidden]{display:none}
+.pop-h{display:flex;align-items:center;gap:10px;background:#0b1222;color:#fff;border-radius:12px;padding:6px 8px 6px 14px;font-size:15px}
+.pop-h .sim{margin-left:auto}
+.pop-h .x{border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;font:600 20px/1 var(--stage);cursor:pointer}
+.pops .callcard{background:#0f1830;border-color:#33405c}
+.rosacard{background:#fff;color:#1c1c1e;color-scheme:light;border-radius:18px;overflow:hidden;font-family:var(--ui);display:grid}
+.rosacard .thread{display:flex;flex-direction:column;gap:6px;padding:10px 12px;max-height:210px;overflow-y:auto;background:#fff}
+.rosacard .bub{font-size:15px}
+.rosacard :focus-visible{outline-color:var(--blue)}
+.callcard .call-h{align-items:center}
+.callcard .call-h .dot{flex:none}
+.callcard .call-h>div{min-width:0}
+.callcard .keys{margin-top:4px}
+.callcard button.key{cursor:pointer;color:inherit;padding:8px 14px;min-height:56px;font-size:20px;text-align:center}
+.callcard button.key:hover{background:rgba(255,255,255,.14)}
+.callcard button.key small{font-size:13.5px;margin-top:3px}
+.callcard .alt{display:flex;gap:10px;flex-wrap:wrap}
+.callcard .alt button{background:transparent;border:1px dashed var(--hair);color:var(--dim);border-radius:12px;min-height:44px;padding:8px 14px;font:500 14.5px/1 var(--stage);cursor:pointer}
+.callcard .alt button:hover{color:#fff;border-color:#fff}
+.callcard .hist{display:grid;gap:7px}
+.callcard .heard{color:var(--dim);font-size:15px;border-left:2px solid var(--hair);padding-left:10px}
+
+/* Rosa's reply: each choice says what it means */
+.composer{flex:none;display:grid;gap:7px;padding:8px 10px 6px;background:#f7f7fa;border-top:1px solid #dcdce2}
+.composer .quick{display:grid;gap:6px}
+.composer .quick button{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:14px;border:1px solid #c9c9d0;background:#fff;color:#1c1c1e;font:500 15px/1.2 var(--ui);padding:6px 12px;cursor:pointer;text-align:left}
+.composer .quick button b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#22a14a;color:#fff;font:700 16px/1 var(--ui)}
+.composer .send{display:flex;gap:7px;align-items:center}
+.composer input{flex:1;min-width:0;min-height:40px;border-radius:20px;border:1px solid #c9c9d0;padding:6px 14px;font:400 16px/1.2 var(--ui);background:#fff;color:#1c1c1e}
+.composer .send button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#22a14a;color:#fff;font:700 20px/1 var(--ui);cursor:pointer}
+
+#view-rx.nudge{box-shadow:0 0 0 2px var(--heat,#ff7a3d);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 5px rgba(255,122,61,.25)}}
+
+/* the clock bar, with the week as seven small suns */
+.clockbar{gap:14px;flex-wrap:wrap}
+.clockbar .now{display:grid;gap:2px}
+.clockbar .now b{font:600 26px/1 var(--data);letter-spacing:.01em}
+.clockbar .now .simtag{color:var(--dim)}
+.clockbar .jump{display:flex;gap:8px;flex-wrap:wrap}
+.clockbar .due{flex:1;min-width:200px;display:grid;gap:3px;font-size:15px;color:var(--dim)}
+.clockbar .due b{color:#fff;font-weight:600}
+.clockbar .due .next{color:#fff}
+.week7{display:flex;gap:6px;align-items:flex-end}
+.week7 div{display:grid;justify-items:center;gap:2px;font:600 12px/1 var(--stage);color:var(--dim);padding:4px 5px;border-radius:10px;border:1px solid transparent}
+.week7 div.after{opacity:.38;filter:grayscale(1)}
+.week7 div[aria-current]{border-color:var(--hair);background:var(--pane);color:#fff}
+.week7 svg{width:30px;height:30px;display:block}
+.ctl:disabled{opacity:.45;cursor:default}
+
+/* the opening: the story before the product */
+.story{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:6vmin;overflow:auto;
+  background:radial-gradient(120% 90% at 50% 110%,#b3261e 0%,#5c1420 38%,#0b1222 75%)}
+.story[hidden]{display:none}
+.story-in{max-width:1100px;display:grid;gap:clamp(18px,3.2vmin,36px)}
+.story .word{font-size:clamp(20px,2.6vmin,30px)}
+.story-lines{display:grid;gap:clamp(10px,1.6vmin,18px)}
+.story-lines p{font:600 clamp(26px,4.6vmin,58px)/1.12 var(--stage);letter-spacing:-.015em;text-wrap:balance;opacity:0;animation:rise .7s ease forwards}
+.story-lines p:nth-child(2){animation-delay:.9s}.story-lines p:nth-child(3){animation-delay:1.8s}
+.story-pitch{font:500 clamp(18px,2.6vmin,30px)/1.3 var(--stage);color:#ffd9c7;text-wrap:balance;opacity:0;animation:rise .7s ease 2.9s forwards}
+.story-go{display:flex;gap:12px;flex-wrap:wrap;opacity:0;animation:rise .6s ease 3.5s forwards}
+.story-go .ctl{font-size:18px;padding:14px 24px}
+.story-note{font-size:14px;color:var(--dim)}
+@keyframes rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+
+@media (prefers-reduced-motion:reduce){
+  .story-lines p,.story-pitch,.story-go{animation:none;opacity:1}
+  #sun,.sky,#night,#stars,.room{transition:none}
+  #sun-rays,#sun-face .eye,.ring,.node,#view-rx.nudge,#hit-rosa.hot .heatwaves path{animation:none}
+}
+@media (min-width:1700px) and (min-height:900px){
+  .clockbar .now b{font-size:32px}.clockbar .due{font-size:17px}.now-line strong{font-size:32px}
+}
+@media (max-width:1180px){
+  .scene-layout{grid-template-columns:minmax(0,1fr)}
+  .scenewrap{aspect-ratio:1420/884}
+  .pops{position:fixed;right:10px;top:70px;z-index:12;width:min(430px,94vw);max-height:70dvh}
+  .week7{display:none}
+}
+@media (max-width:760px){
+  .clockbar .due{order:5;flex-basis:100%}
+}
+.ctl.wait{opacity:.45;pointer-events:none}
+
+/* The paper theatre (WebGL). The drawn scene stays on top for what it says in words and lines: the temperature,
+   the level, the time and the relay line. Its pictures are hidden; its tap targets stay for the keyboard. */
+#book{position:absolute;display:none;z-index:0}
+.scenewrap.gl #book{display:block}
+.scenewrap.gl #scene{position:relative;z-index:1;pointer-events:none}
+.scenewrap.gl #scene g[clip-path] > :not(.keep){display:none}
+.scenewrap.gl #scene g[clip-path] > .hit{display:inline;opacity:0}
+.scenewrap.gl #scene g[clip-path] > .hit:focus-visible{opacity:.35}
+.scenewrap.gl #scene :is(#temp,#when,.simnote){fill:#fff;stroke:rgba(40,16,4,.35);stroke-width:1px;paint-order:stroke}
+.turn{position:absolute;z-index:2;font:700 15px/1 var(--stage);padding:11px 16px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,12,8,.72);color:#fff;cursor:pointer}
+.turn:hover{background:rgba(20,12,8,.9)}
+
+/* The device slot: one real-looking device at a time. Rosa's is a phone in her text messages. */
+.devswitch{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.devswitch button{font:600 14px/1 var(--stage);min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(11,18,34,.85);color:#fff;cursor:pointer}
+.devswitch button.wait{border-color:#ffb020;box-shadow:0 0 0 3px rgba(255,176,32,.25)}
+.devswitch small{font:inherit;color:#ffcf5a}
+.pop.device{gap:10px;justify-items:center;filter:drop-shadow(0 18px 34px rgba(0,0,0,.55));animation:devin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes devin{from{transform:translateX(40px);opacity:0}}
+.devphone{margin:0;box-shadow:0 0 0 1.5px #3a465e,0 28px 70px -24px #000}
+.devcap{order:-1;display:flex;align-items:center;gap:10px;color:#fff;font-size:15px;background:rgba(11,18,34,.85);border-radius:999px;padding:5px 6px 5px 16px}
+.devcap .x{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;font:600 20px/1 var(--stage);cursor:pointer}
+.devphone .msg-h{flex:none;display:grid;grid-template-columns:28px 1fr 28px;justify-items:center;align-items:center;row-gap:3px;padding:6px 12px 10px;background:#f7f7fa;border-bottom:1px solid #dcdce2}
+.devphone .msg-h .back{grid-row:1/3;justify-self:start;color:#0a7aff;font:400 34px/1 var(--ui)}
+.devphone .msg-h .av{grid-column:2;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a6abb6,#868b96);color:#fff;font:600 24px/1 var(--ui)}
+.devphone .msg-h strong{grid-column:2;font:600 15px/1.1 var(--ui)}
+.devphone .msg-h small{grid-column:2;font-size:12px;color:#6b6b72}
+.devphone .thread{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px;overflow-y:auto;background:#fff}
+.devphone .bub{font-size:17px}
+.devphone .composer{padding:8px 10px 4px}
+.devphone .suggest{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:#d3d5dc;margin:-8px -10px 2px;padding:7px 8px}
+.devphone .suggest[hidden]{display:none}
+.devphone .suggest button{display:grid;justify-items:center;gap:2px;min-height:54px;padding:6px 4px;border:0;border-radius:9px;background:#fff;color:#111;box-shadow:0 1px 0 #8a8d96;cursor:pointer}
+.devphone .suggest button:hover{background:#eef0f4}
+.devphone .suggest b{font:700 20px/1.05 var(--ui)}
+.devphone .suggest small{font:500 12px/1.2 var(--ui);color:#55565e;text-align:center}
+
+/* The relay line: each person's face, ringed in the colour of their state, with the state's sign as a small badge. */
+.node .halo{fill:#1a2540;stroke:#4a5876;stroke-width:4;transition:stroke .5s}
+.node .face{transition:opacity .5s,filter .5s}
+.node .badge circle{fill:#4a5876;stroke:#101a30;stroke-width:3;transition:fill .5s}
+.node .badge text{font:800 14px/1 var(--stage);fill:#fff}
+.node.st-turn .halo{stroke:#ffb020}.node.st-turn .badge circle{fill:#ffb020}.node.st-turn .badge text{fill:#2b1d00}
+.node.st-help .halo{stroke:#e5382b}.node.st-help .badge circle{fill:#e5382b}
+.node.st-ok .halo{stroke:#22a14a}.node.st-ok .badge circle{fill:#22a14a}
+.node.st-passed .halo{stroke:#7d8aa6}.node.st-passed .face{opacity:.6}
+.node.st-off .halo{stroke-dasharray:5 6}.node.st-off .face,.node.st-idle .face{opacity:.7;filter:grayscale(.7)}
+
+/* Whose device is this: the person's face floats over its top-left corner, as on the stage. */
+.devwrap{position:relative;width:fit-content;margin-inline:auto}
+.who{position:absolute;left:-24px;top:-20px;z-index:4;display:grid;justify-items:center;gap:3px;pointer-events:none}
+.who img{width:76px;height:76px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.5);animation:whoin .55s cubic-bezier(.2,.9,.3,1.3)}
+.who span{font:800 14px/1 var(--stage);color:#fff;background:#0b1222;padding:5px 10px;border-radius:999px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.pop.device .who img{box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 4px #ffb020,0 0 26px 6px rgba(255,176,32,.55)}
+@keyframes whoin{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop:not(.device) .devwrap{width:auto}
+.devswitch .mini{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin:-6px 8px -6px -6px}
+
+/* Elena's phone: her messages, or a call */
+.devscreen{flex:1;min-height:0;display:flex;flex-direction:column}
+.devscreen.msgs{background:#fff}
+.devphone .stamp.said{max-width:86%;text-align:center;font-style:italic}
+.devscreen.call{background:linear-gradient(#2b3445,#10151f 70%);color:#fff;padding:26px 20px 18px;gap:16px;align-items:center}
+.devscreen.call .caller{display:grid;justify-items:center;gap:6px;text-align:center}
+.devscreen.call .caller .av{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a6abb6,#868b96);font:600 40px/1 var(--ui)}
+.devscreen.call .caller strong{font:500 30px/1.1 var(--ui)}
+.devscreen.call .caller small{font-size:15px;color:#c3c8d2}
+.devscreen.call .answer{margin-top:auto;width:100%;display:flex;justify-content:space-around;padding-bottom:18px}
+.devscreen.call .answer button{display:grid;justify-items:center;gap:8px;border:0;background:none;color:#fff;cursor:pointer;font:500 14px/1.2 var(--ui)}
+.devscreen.call .answer i{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:600 30px/1 var(--ui);font-style:normal}
+.devscreen.call .decline i{background:#eb4034}.devscreen.call .accept i{background:#30c454;animation:ringpulse 1.2s ease-in-out infinite}
+@keyframes ringpulse{50%{box-shadow:0 0 0 12px rgba(48,196,84,.25)}}
+/* The call itself (she has picked up). Sizes are large on purpose: the phone on the stage is drawn at about half size.
+   Top: who is calling, in one row, with the voice at the right. Middle: what she hears, sentence by sentence.
+   Bottom: one whole row a key: the digit she presses and what it means. */
+.devscreen.call.live{padding:22px 20px 18px;gap:14px;align-items:stretch}
+.devscreen.call.live .caller{grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:2px;align-items:center;justify-items:start;text-align:left}
+.devscreen.call.live .caller .av{grid-row:1 / span 2;width:52px;height:52px;font:600 24px/1 var(--ui)}
+.devscreen.call.live .caller strong{font:600 24px/1.1 var(--ui);align-self:end}
+.devscreen.call.live .caller small{grid-column:2;font-size:16px;white-space:nowrap;align-self:start}
+.devscreen.call.live .caller .timer{grid-column:3;grid-row:1 / span 2;font:500 20px/1 var(--ui);font-variant-numeric:tabular-nums;color:#c3c8d2}
+.devscreen.call .caller .for{font:600 17px/1.3 var(--ui);color:#ffcf5a;margin-top:4px}   /* who the call is for */
+/* the middle: the voice, then what she hears; together they sit in the space between the caller and the keys */
+.devscreen.call .heard{margin-block:auto;display:grid;gap:10px}
+.devscreen.call .voice{height:52px;display:flex;align-items:center;justify-content:center;gap:6px}
+.devscreen.call .voice i{width:7px;border-radius:4px;background:#f0c85a;height:6px;transition:height .5s ease}
+/* HeatCare speaking: tall bars moving at different speeds */
+.devscreen.call.speaking .voice i{height:70%}
+@media (prefers-reduced-motion:no-preference){
+  .devscreen.call.speaking .voice i{animation:talk .9s ease-in-out infinite alternate}
+  .devscreen.call.speaking .voice i:nth-child(2n){animation-duration:.7s}
+  .devscreen.call.speaking .voice i:nth-child(3n){animation-duration:1.1s;animation-delay:-.4s}
+  .devscreen.call.speaking .voice i:nth-child(5n){animation-duration:.6s;animation-delay:-.2s}
+  /* her turn: the line is still open, so it breathes slowly instead of standing still */
+  .devscreen.call.live:not(.speaking) .voice i{animation:breathe 2.6s ease-in-out infinite;animation-delay:calc(var(--k,0) * 90ms)}
+}
+@keyframes talk{from{height:12%}to{height:100%}}
+@keyframes breathe{50%{height:14px}}
+.devscreen.call .hears{font:700 15px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#f0c85a;margin:4px 0 -4px}
+.devscreen.call .caption{margin:0;border-left:4px solid #f0c85a;padding:2px 0 2px 14px;display:grid;gap:6px}
+.devscreen.call .caption span{display:block;transition:opacity .3s ease,color .3s ease}
+.devscreen.call .caption .ctx{font:400 23px/1.32 var(--ui);color:#d3d8e1}
+.devscreen.call .caption .ask{font:700 29px/1.24 var(--ui);color:#fff;margin:3px 0}
+.devscreen.call .caption .how{font:500 20px/1.3 var(--ui);color:#a9b0bd}
+/* while the voice speaks: what is coming keeps its place but is not shown yet, the sentence being said is bright,
+   what has been said turns grey; when it has finished, everything reads normally again */
+.devscreen.call .caption span.wait{opacity:0}
+.devscreen.call .caption span.now{color:#fff}
+.devscreen.call .caption span.past{color:#7f8796}
+.devscreen.call .pad{margin-top:auto;display:grid;gap:12px}
+.devscreen.call .pkey{height:82px;border:0;border-radius:22px;background:rgba(255,255,255,.15);color:#fff;display:grid;grid-template-columns:58px 1fr;align-items:center;gap:16px;padding:0 16px;text-align:left;cursor:pointer}
+.devscreen.call .pkey:hover{background:rgba(255,255,255,.26)}
+.devscreen.call .pkey:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
+.devscreen.call .pkey b{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font:500 34px/1 var(--ui)}
+.devscreen.call .pkey small{font:700 26px/1.15 var(--ui)}
+.devscreen.call.three .pkey{height:72px}
+.devscreen.call.three .pkey b{width:52px;height:52px;font-size:30px}
+@media (prefers-reduced-motion:reduce){.who img,.devscreen.call .accept i{animation:none}}
+/* Dana's column: her face carries her name, so the column heading keeps only who she is */
+/* Who each device belongs to: one identity strip above it, the same for every person */
+.idstrip{display:flex;align-items:center;gap:11px;background:rgba(11,18,34,.88);color:#fff;border-radius:999px;padding:5px 7px 5px 5px;box-shadow:0 6px 18px rgba(0,0,0,.35);width:fit-content;max-width:100%}
+.idstrip img{flex:none;width:52px;height:52px;border-radius:50%;transition:box-shadow .4s}
+.idstrip .idt{display:grid;gap:3px;min-width:0;padding-right:6px}
+.idstrip strong{font:800 18px/1 var(--stage)}
+.idstrip small{font:500 13.5px/1.2 var(--stage);color:#c9d2e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idstrip .sim{font-size:13px;color:#9aa6bd;margin-left:4px}
+.idstrip .x{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;font:600 20px/1 var(--stage);cursor:pointer}
+.pop.device .idstrip img,.pop .idstrip img{box-shadow:0 0 0 3px #ffb020,0 0 18px 4px rgba(255,176,32,.5);animation:whoin .5s cubic-bezier(.2,.9,.3,1.3)}
+.pop.device .idstrip{order:-1}
+.idstrip.dana{margin:0 auto 12px}
+.idstrip.dana.on img{box-shadow:0 0 0 3px #ffb020,0 0 18px 4px rgba(255,176,32,.5)}
+
+/* Walter's side: the person watching over him is his pharmacy, at its counter tablet */
+.tablet{width:411px;height:800px;border:14px solid #1b2130;border-radius:34px;background:#f4f6f9;color:#1c1c1e;color-scheme:light;font-family:var(--ui);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1.5px #3a465e,0 28px 70px -24px #000}
+.tab-stand{width:150px;height:56px;margin:-2px auto 0;background:linear-gradient(#2a3142,#161b26);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)}
+.tab-screen{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.pt-h{background:#2f7a54;color:#fff;padding:16px 18px 13px}
+.pt-h b{display:block;font:700 19px/1.2 var(--ui)}.pt-h small{font-size:13.5px;opacity:.88}
+.kp{display:flex;gap:7px;padding:12px 14px}
+.kp span{flex:1;background:#fff;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.2;color:#55565e;box-shadow:0 1px 0 #d6dae2}
+.kp b{display:block;font:700 22px/1.1 var(--ui);color:#1c1c1e}
+.sec{padding:6px 18px 0;font:700 12.5px/1.2 var(--ui);color:#6b6b72;text-transform:uppercase;letter-spacing:.04em}
+.pcard{margin:8px 14px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 0 #d6dae2;display:grid;gap:10px}
+.pcard.alert{border:2px solid #e5382b}
+.pcard.ok{border:2px solid #22a14a}
+.pcard .rtop{display:flex;align-items:center;gap:12px}
+.pcard img,.pcard .ini{flex:none;width:50px;height:50px;border-radius:50%}
+.pcard .ini{display:grid;place-items:center;background:#e4e8ef;color:#55565e;font:700 17px/1 var(--ui)}
+.pcard strong{font:700 18px/1.1 var(--ui)}
+.pcard .who2{display:grid;gap:3px}.pcard .who2 small{font-size:13px;color:#55565e}
+.pcard .pst{margin-left:auto;font:700 12.5px/1 var(--ui);padding:6px 9px;border-radius:999px;background:#fde3e0;color:#b3261e;white-space:nowrap}
+.pcard.ok .pst{background:#dff3e5;color:#1e7a3c}.pcard .pst.wait{background:#fff1d6;color:#8a5a00}
+.pcard .tl{font-size:13px;color:#55565e;line-height:1.45}
+.pcard .ask{font:600 13px/1.2 var(--ui);color:#1c1c1e}
+.pcard .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pcard .acts button{border:0;border-radius:11px;padding:11px 6px;font:600 14px/1.15 var(--ui);background:#eef0f4;color:#1c1c1e;cursor:pointer}
+.pcard .acts button.p{background:#2f7a54;color:#fff}
+.pcard .acts button:hover{filter:brightness(.95)}
+.mini-rows{margin:4px 14px 14px;display:grid;gap:6px}
+.mini-rows div{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:8px 11px;font-size:13px;box-shadow:0 1px 0 #d6dae2}
+.mini-rows span{color:#55565e}
+
+/* Walter's landline: a desk phone with a small display and real keys */
+.landline{width:380px;display:grid;justify-items:center;gap:12px;font-family:var(--ui);padding-top:40px}
+.ll-body{position:relative;width:360px;padding:64px 22px 20px;border-radius:30px 30px 22px 22px;background:linear-gradient(#e9e4da,#cfc8bb);box-shadow:inset 0 2px 0 #fff,0 18px 40px -16px #000;display:grid;gap:14px;justify-items:center}
+.ll-hand{position:absolute;left:24px;right:24px;top:-26px;height:58px;border-radius:30px;background:linear-gradient(#8b2a22,#5e1a15);box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.landline.ring .ll-hand{animation:ringshake .5s ease-in-out infinite}
+.landline.up .ll-hand{transform:translate(-34px,-14px) rotate(-11deg);box-shadow:0 14px 22px rgba(0,0,0,.45)}   /* lifted off the cradle */
+@keyframes ringshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateY(-3px)}75%{transform:rotate(3deg) translateY(-3px)}}
+.ll-lcd{width:100%;min-height:78px;border-radius:10px;background:#b7c9a8;color:#1d2a17;padding:10px 12px;font:600 15px/1.35 var(--data);box-shadow:inset 0 2px 6px rgba(0,0,0,.25);display:grid;gap:2px}
+.ll-lcd small{font:500 13px/1.3 var(--data);opacity:.85}
+.ll-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%}
+.ll-keys button{height:54px;border-radius:12px;border:0;background:#f6f3ec;color:#3a3a3a;box-shadow:0 3px 0 #a79f90;font:700 22px/1 var(--ui);display:grid;place-content:center;justify-items:center;gap:2px;cursor:default}
+.ll-keys button small{font:600 10.5px/1.1 var(--ui);color:#2f7a54}
+.ll-keys button.lit{background:#fffbe9;box-shadow:0 3px 0 #a79f90,0 0 0 3px #ffb020;cursor:pointer}
+.ll-keys button.lit:hover{background:#fff3c2}
+.ll-keys button:disabled{opacity:.55}
+.ll-cap{width:100%;background:#0f1830;color:#f2f4f8;border-radius:14px;padding:12px 14px;font:400 15.5px/1.4 var(--ui);border-left:4px solid #ffcf5a}
+.ll-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ll-acts button{min-height:48px;border-radius:999px;border:0;padding:10px 20px;font:700 16px/1 var(--ui);cursor:pointer}
+.ll-acts .pick{background:#30c454;color:#fff}.ll-acts .let{background:#3a465e;color:#fff}
+.ll-acts .say{background:#fff;color:#1c1c1e;border-radius:18px 18px 18px 4px}
+.ll-state{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* The clock bar: today's events as a line from 06:00 to midnight */
+.dbg{display:none}
+body.debug .dbg{display:inline-flex}
+.today{position:relative;width:280px;height:44px;align-self:center}
+.today::before{content:"";position:absolute;left:0;right:0;top:20px;height:3px;border-radius:2px;background:#33405c}
+.today .tk{position:absolute;top:14px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#55627f;border:2px solid #101a30}
+.today .tk.done{background:#7d8aa6}
+.today .tk.next{background:#ffb020;box-shadow:0 0 0 4px rgba(255,176,32,.3)}
+.today .now{position:absolute;top:8px;width:3px;height:27px;margin-left:-1.5px;border-radius:2px;background:#fff}
+.today .lab{position:absolute;top:31px;font:600 11px/1 var(--data);color:#9aa6bd;transform:translateX(-50%);white-space:nowrap}
+#btn-undo:disabled{opacity:.4}
+
+/* The opening, played on the stage: the book fills the screen, one caption at a time, then the pitch. */
+body.intro{overflow:hidden}
+body.intro #scenewrap{position:fixed;inset:0;z-index:18;width:100vw;height:100vh!important;margin:0;border-radius:0}
+body.intro #book{left:0!important;top:0!important;width:100vw!important;height:100vh!important;border-radius:0!important}
+body.intro #scene,body.intro .pops,body.intro #btn-turn,body.intro .daycard{display:none}
+.story.cine{background:linear-gradient(180deg,rgba(5,8,16,0) 45%,rgba(5,8,16,.82) 100%);place-items:end start;padding:5vmin 6vmin 7vmin;cursor:pointer}
+.story.cine .story-in{max-width:1200px}
+.story.cine .story-lines p{opacity:1;animation:capin .6s cubic-bezier(.2,.8,.2,1)}
+.story.cine .story-lines .cap{display:grid;gap:10px}
+.story.cine .story-lines .capline{font:700 clamp(32px,5.4vmin,70px)/1.08 var(--stage);letter-spacing:-.02em;text-shadow:0 3px 24px rgba(0,0,0,.55)}
+.story.cine .story-lines .capsub{font:600 clamp(20px,2.8vmin,34px)/1.2 var(--stage);color:#ffcf9e;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.story.cine .story-end{display:none}
+.story.cine.pitch{background:rgba(5,8,16,.78);place-items:center;cursor:default}
+.story.cine.pitch .story-lines{display:none}
+.story.cine.pitch .story-end{display:grid;gap:clamp(20px,3.4vmin,40px);animation:capin .7s ease}
+.story.cine.pitch .story-pitch{font:700 clamp(30px,4.8vmin,62px)/1.12 var(--stage);color:#fff;opacity:1;animation:none;max-width:22ch}
+.story.cine.pitch .story-pitch b{color:#ffcf5a}
+.story.cine .story-go{opacity:1;animation:none}
+.story-skipintro{position:fixed;top:18px;right:20px;z-index:21;font:600 15px/1 var(--stage);padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(11,18,34,.6);color:#fff;cursor:pointer}
+.story:not(.cine) .story-skipintro{display:none}
+.story.cine .story-note{opacity:.75}
+@keyframes capin{from{opacity:0;transform:translateY(18px)}}
+.story:not(.cine) .story-lines .sub{font-size:.6em;color:#ffd9c7;display:block;margin-top:.25em}
+@media (prefers-reduced-motion:reduce){.story.cine .story-lines p,.story.cine.pitch .story-end{animation:none}}
+.story.cine .story-lines .cap{display:grid;gap:10px}
+.story.cine .capline,.story.cine .capsub{display:block}
+
+/* The curtain: four cut-paper layers each side (darker toward the back) and a layered valance, drawn once as SVG.
+   It covers the page from the first paint; it parts front layer first (only transforms move: no repaint), then the
+   stepped frame that stays fades before the first line. With reduced motion it only fades. */
+#curtain{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;transition:opacity .5s ease}
+#curtain .cl,#curtain .cv,#curtain .clight{position:absolute;inset:0;will-change:transform}
+#curtain svg{width:100%;height:100%;display:block;overflow:visible}
+#curtain .clight{background:radial-gradient(85% 70% at 50% -5%,rgba(255,196,138,.2),rgba(255,154,106,.04) 50%,rgba(0,0,0,.45));transition:opacity .9s ease}
+#curtain .cl{transition:transform 1s cubic-bezier(.34,1.18,.5,1)}
+#curtain .cv{transition:transform .9s .25s cubic-bezier(.5,0,.3,1)}
+#curtain.open .clight{opacity:0}
+#curtain .k0{transition-delay:0.30s}
+#curtain.open .cl-l.k0{transform:translateX(-56vw)}#curtain.open .cl-r.k0{transform:translateX(56vw)}
+#curtain .k1{transition-delay:0.20s}
+#curtain.open .cl-l.k1{transform:translateX(-50vw)}#curtain.open .cl-r.k1{transform:translateX(50vw)}
+#curtain .k2{transition-delay:0.10s}
+#curtain.open .cl-l.k2{transform:translateX(-42vw)}#curtain.open .cl-r.k2{transform:translateX(42vw)}
+#curtain .k3{transition-delay:0.00s}
+#curtain.open .cl-l.k3{transform:translateX(-33vw)}#curtain.open .cl-r.k3{transform:translateX(33vw)}
+#curtain.open .cv{transform:translateY(-22vh)}
+#curtain.fade{opacity:0}
+#curtain.gone{display:none}
+@media (prefers-reduced-motion:reduce){#curtain .cl,#curtain .cv{transition:none}#curtain.open .cl,#curtain.open .cv{transform:none}#curtain.open{opacity:0}}
+
+/* Quick replies: YES is the go-ahead (green), STOP opts out of texts (red outline: not a danger button) */
+.devphone .suggest button.yes{background:#2f8a5b;color:#fff;box-shadow:0 1px 0 #1d5c3b}
+.devphone .suggest button.yes:hover{background:#287a50}
+.devphone .suggest button.yes small{color:#e3f4ea}
+.devphone .suggest button.stop{background:#fff;color:#b3261e;box-shadow:inset 0 0 0 2px #c9372c}
+.devphone .suggest button.stop:hover{background:#fdf1ef}
+.devphone .suggest button.stop small{color:#9a3a32}
+/* the pharmacy view always has a way back */
+.rx-close{position:fixed;top:14px;right:18px;z-index:30;border:0;border-radius:999px;padding:9px 16px;background:#fff;color:#18202e;font:700 14px var(--ui);box-shadow:0 6px 18px -6px #000;cursor:pointer}
+.rx-close:hover{background:#eef1f5}
+.rx-close[hidden]{display:none}
+
+/* Setup first: only Dana's phone is lit. The stage waits folded flat in the dark, the clock bar is put away
+   (Reset stays: it is the presenter's), and nothing on the stage can be clicked yet. */
+#scenewrap,#col-dana,.clockbar > *{transition:opacity .6s ease,filter .6s ease}
+body.dana-first #scenewrap{filter:brightness(.45) saturate(.7);pointer-events:none}
+@media (prefers-reduced-motion:reduce){#scenewrap,#col-dana,.clockbar > *{transition:none}}
+/* while Dana sets up, her phone comes forward: bigger and toward the middle (the stage behind it is dark anyway) */
+#col-dana{transition:opacity .6s ease,filter .6s ease,transform .7s cubic-bezier(.3,.9,.3,1)}
+body.dana-first #col-dana{position:relative;z-index:20;transform-origin:50% 0;
+  transform:translateX(calc(50vw - var(--pw,340px) / 2 - 28px)) scale(var(--danaBig,1.2))}
+@media (prefers-reduced-motion:reduce){#col-dana{transition:none}}
+
+/* The phone put away: Dana (or, on Walter's side, the pharmacist) stays where the phone was, as a slim rail with one
+   status line and a small phone; the stage takes the rest. Opening it grows the phone back in the same place. The
+   app stays loaded (display:none keeps the iframe's page). */
+.family.scene-layout{position:relative;transition:grid-template-columns .5s cubic-bezier(.3,.9,.3,1)}
+.family.scene-layout.docked{grid-template-columns:112px minmax(0,1fr);gap:14px}
+.family.scene-layout #scenewrap{grid-column:2}
+.family.docked #col-dana{align-self:start}
+.family.docked #dana-side .devwrap,.family.docked #rx-side .devwrap{display:none}
+.family.docked #dana-side,.family.docked #rx-side{height:100%}
+#dana-chip,#rx-chip{font:inherit;border:0;cursor:pointer;text-align:left;color:#fff}
+#dana-chip .dstat,#dana-chip .dphone,#dana-chip .dopen,#rx-chip .dstat,#rx-chip .dphone,#rx-chip .dopen{display:none}
+.family.docked #dana-chip,.family.docked #rx-chip{flex-direction:column;justify-content:flex-start;gap:10px;width:112px;height:100%;border-radius:20px;padding:18px 8px;text-align:center}
+.family.docked #dana-chip img,.family.docked #rx-chip img{width:64px;height:64px}
+.family.docked #dana-chip .idt,.family.docked #rx-chip .idt{display:grid;gap:6px;justify-items:center}
+.family.docked #dana-chip .idt small:not(.dstat),.family.docked #rx-chip .idt small:not(.dstat){display:none}
+.family.docked #dana-chip .dstat,.family.docked #rx-chip .dstat{display:block;font:500 12.5px/1.3 var(--ui);color:#ffd38a;white-space:normal}
+.family.docked .dphone{display:block!important;width:26px;height:44px;border-radius:7px;border:2.5px solid #e9edf5;position:relative;margin-top:4px}
+.family.docked .dphone.tab{width:40px;height:30px;border-radius:6px}
+.family.docked .dphone::after{content:"";position:absolute;left:50%;bottom:3px;width:9px;height:2px;margin-left:-4.5px;border-radius:1px;background:#e9edf5}
+.family.docked .dopen{display:block!important;font:600 12px var(--ui);font-style:normal;color:#9aa6bd}
+.family.docked #dana-chip:hover,.family.docked #rx-chip:hover{background:rgba(24,34,58,.95)}
+.family.docked .alert{box-shadow:0 0 0 3px #f2b93b,0 0 40px rgba(242,185,59,.45)}
+@media (prefers-reduced-motion:reduce){.family.scene-layout{transition:none}}
+
+/* news on Dana's phone while it is put away: an iPhone-style red badge on the small phone, and a short nudge */
+.dbadge{position:absolute;top:-9px;right:-11px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0442c;color:#fff;font:800 12px/20px var(--ui);text-align:center;box-shadow:0 0 0 2px #0b1222}
+.dbadge[hidden]{display:none}
+.family.docked #dana-chip.news{box-shadow:0 0 0 2px rgba(224,68,44,.75),0 0 30px rgba(224,68,44,.3);animation:nudge 1.6s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:none}20%{transform:translateY(-4px)}40%{transform:none}55%{transform:translateY(-2px)}70%{transform:none}}
+@media (prefers-reduced-motion:reduce){.family.docked #dana-chip.news{animation:none}}
+/* the other street has someone waiting: a dot and a word on the turn button, not a card on this side */
+#btn-turn[data-ping]:not([data-ping=""])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0442c;margin-right:7px;vertical-align:1px}
+#btn-turn[data-ping]:not([data-ping=""])::after{content:" · " attr(data-ping);color:#ffd38a}
+
+/* Rosa's ending: a person's choice, shown as a paper card on the stage (not a HeatCare message) */
+.scenecard{position:absolute;left:50%;top:30%;translate:-50% 0;width:min(34rem,80%);padding:22px 26px 18px;background:#fbf6ec;color:#2c2118;
+  border-radius:6px;box-shadow:0 1px 0 #d8c8ad,0 14px 34px rgba(0,0,0,.35);pointer-events:none;opacity:0;scale:.96;rotate:-1deg;transition:opacity .4s ease,scale .4s ease;text-align:center}
+.scenecard.on{opacity:1;scale:1}
+.scenecard p{margin:0;font:700 clamp(18px,1.9vw,26px)/1.3 var(--stage)}
+.scenecard small{display:block;margin-top:10px;font:600 13px/1.3 var(--ui);color:#7a6656;letter-spacing:.02em}
+body.intro .scenecard{display:none}
+@media (prefers-reduced-motion:reduce){.scenecard{transition:none}}
+/* Rosa has answered: her choices wait for the next question */
+#rosa-quick .replied{display:block;padding:10px;text-align:center;font:700 14px var(--ui);color:#1f6a44}
+/* Opening (version A): who it is for, a start with its own line, and a darker side for the words */
+.story-sub{margin:0;font:600 clamp(16px,2.2vmin,24px)/1.35 var(--ui);color:#fff4ec;opacity:0;animation:rise .7s ease 3.2s forwards}
+.story-go{align-items:flex-start}
+.story-startwrap{display:grid;gap:8px}
+.story-startnote{font:600 16px/1.35 var(--ui);color:#ffd9c7;max-width:30ch}
+.story.cine.pitch .story-sub{opacity:1;animation:none;margin-top:calc(-1 * clamp(8px,1.4vmin,18px))}
+.story.cine.pitch::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,6,10,.7) 0%,rgba(8,6,10,.6) 45%,rgba(8,6,10,0) 80%);
+  backdrop-filter:blur(2px);-webkit-mask:linear-gradient(90deg,#000 55%,transparent 85%);mask:linear-gradient(90deg,#000 55%,transparent 85%)}
+.story.cine.pitch .story-in{position:relative}
+.story.cine.pitch #story-skip{background:rgba(20,16,22,.85);border:1.5px solid rgba(255,255,255,.7);color:#fff}
+.story.cine.pitch .story-note{font-size:16px;color:#e9dccf;opacity:1}
+@media (prefers-reduced-motion:reduce){.story-sub{animation:none;opacity:1}}
+/* Dana's setup is a focus mode: only her phone is lit; the views and the clock are put away (not just dimmed),
+   and one small Restart stays as a way out */
+body.dana-first #scenewrap{filter:brightness(.08) saturate(.4)}
+body.dana-first .clockbar{visibility:hidden}
+
+/* ---- one thing at a time: the bar keeps the clock and Next event; the rest is the presenter's ---------------- */
+.clockbar{justify-content:space-between;align-items:center}
+.nextbig{display:flex;align-items:center;gap:12px;font-size:18px;padding:14px 22px;border-radius:14px;max-width:min(720px,70vw)}
+.nextbig small{font:500 14px/1.3 var(--ui);opacity:.75;text-align:left}
+.nextbig i{font-style:normal;font-size:22px;line-height:1}
+.nextbig.quiet{opacity:.45}
+.pm-btn{margin-left:auto;background:rgba(255,255,255,.06);color:#cfd6e4;border:1px solid var(--hair);border-radius:999px;padding:7px 14px;font:600 13px var(--ui);cursor:pointer}
+.pm-btn:hover{background:rgba(255,255,255,.14)}
+.presenter{position:fixed;inset:56px 16px auto auto;margin:0;color:#fff;width:auto;display:grid;gap:14px;padding:14px;
+  border:1px solid var(--hair);border-radius:18px;background:#0a101e;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.presenter [hidden]{display:none!important}
+.presenter:not(:popover-open){display:none}
+.presenter .pm-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.presenter .pm-row a.ctl{text-decoration:none}
+.presenter .jump{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.presenter .due{display:grid;gap:3px;font-size:15px;color:var(--dim)}
+.presenter .due b{color:#fff;font-weight:600}.presenter .due .next{color:#fff}
+/* the heat readout, small in the corner */
+.hud-bg{fill:rgba(8,6,12,.38)}
+/* the ring: on the one thing to tap now (the rest dims a little), with a short line saying what it does */
+.guide{position:fixed;inset:0;z-index:55;pointer-events:none}
+.guide[hidden]{display:none}
+.guide-ring{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(4,6,14,.2),0 0 0 3px #ffcf5a,0 0 26px 6px rgba(255,207,90,.55);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.guide-ring::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:3px solid rgba(255,207,90,.7);animation:guidepulse 1.6s ease-out infinite}
+@keyframes guidepulse{from{inset:-4px;opacity:1}to{inset:-18px;opacity:0}}
+.guide-tip{position:fixed;max-width:280px;background:#ffcf5a;color:#1c1405;font:700 15px/1.3 var(--ui);padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.guide-tip::before{content:"";position:absolute;width:14px;height:14px;background:#ffcf5a;rotate:45deg}
+.guide-tip.l::before{right:-6px;top:calc(50% - 7px)}.guide-tip.r::before{left:-6px;top:calc(50% - 7px)}.guide-tip.u::before{bottom:-6px;left:22px}
+@media (prefers-reduced-motion:reduce){.guide-ring,.guide-tip{transition:none}.guide-ring::after{animation:none}}
+body.intro .guide,body.dana-first .guide{display:none}
+
+/* without WebGL there is no stage: a short note instead of an old drawn scene */
+.scenewrap.no3d #scene{visibility:hidden}
+.no3d-note{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:32px;text-align:center;color:#fff;font:500 17px/1.4 var(--ui)}
+.no3d-note strong{font:700 24px/1.3 var(--stage)}
+
+/* Dana's choice: a paper card on the stage with two answers */
+.choice{position:absolute;z-index:6;left:50%;bottom:16%;translate:-50% 0;width:min(40rem,88%);display:grid;gap:6px;padding:20px 22px;
+  background:#fbf6ec;color:#2c2118;border-radius:8px;box-shadow:0 1px 0 #d8c8ad,0 16px 40px rgba(0,0,0,.45);text-align:center}
+.choice[hidden]{display:none}
+.choice strong{font:800 clamp(20px,2vw,28px)/1.2 var(--stage)}
+.choice > span{font:500 15px/1.35 var(--ui);color:#6b5a4a}
+.choice-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.choice-opts button{display:grid;gap:4px;align-content:start;min-height:92px;padding:14px;border:2px solid #2c2118;border-radius:12px;background:#fff;color:#2c2118;cursor:pointer;text-align:left}
+.choice-opts button b{font:800 18px/1.2 var(--ui)}
+.choice-opts button small{font:500 14px/1.35 var(--ui);color:#5a4a3c}
+.choice-opts button:hover,.choice-opts button:focus-visible{background:#ffcf5a;outline:none}
+#choice-busy{border-style:dashed}
+@media (max-width:700px){.choice-opts{grid-template-columns:1fr}}
+/* result card and closing card: modal, the story waits */
+dialog.endcard{border:0;border-radius:12px;padding:30px 32px 26px;width:min(34rem,calc(100vw - 32px));background:#fbf6ec;color:#2c2118;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);font-family:var(--ui)}
+dialog.endcard[open]{display:grid;gap:10px}
+dialog.endcard:modal{overscroll-behavior:contain}
+dialog.endcard::backdrop{background:rgba(4,6,14,.62);overflow:hidden;overscroll-behavior:contain}
+dialog.endcard h1{margin:0;font:800 clamp(24px,2.6vw,34px)/1.15 var(--stage)}
+dialog.endcard p{margin:0;font:500 16px/1.45 var(--ui)}
+dialog.endcard .end-big{font:700 19px/1.3 var(--ui);color:#1f6a44}
+dialog.endcard .end-other{padding:10px 12px;border-radius:10px;background:#fff3c9;font-weight:600}
+dialog.endcard .end-pitch{font:800 18px/1.3 var(--stage);margin-top:6px}
+dialog.endcard ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+dialog.endcard li{padding:10px 12px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px #e0d6c8;font:600 15px/1.4 var(--ui)}
+dialog.endcard form{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+dialog.endcard .ctl{background:#fff;color:#2c2118;border:2px solid #2c2118}
+dialog.endcard .ctl.primary{background:#2c2118;color:#fff}
+
+/* review pass: the pitch needs no "Skip intro"; Rosa's "No answer" is a choice of the stage, not a text she sends */
+.story.cine.pitch .story-skipintro{display:none}
+.devphone .suggest button.silent{background:transparent;box-shadow:inset 0 0 0 2px rgba(60,60,70,.55);border-style:dashed;color:#33363f}
+.devphone .suggest button.silent b{font-size:13px}
+.daycard span{max-width:min(46ch,84%);text-align:center;text-wrap:balance}
+.daycard{padding:0 4%}
+
+/* the last net: the second answer is a real action here, not a "nothing happens" */
+.choice.last #choice-busy{border-style:solid}
+
+/* something to read (what Dana just received): the ring without the dimming, and a tip with its own button */
+.guide-ring.nodim{box-shadow:0 0 0 9999px rgba(4,6,14,0),0 0 0 3px #ffcf5a,0 0 26px 6px rgba(255,207,90,.55)}   /* the same three shadows as the ring, so the change fades the dimming and never floods the window with yellow */
+/* the device being answered stays lit as a whole (the stage around it is dimmed); the ring frames only its keys */
+.guide-lit{position:fixed;inset:0;background:rgba(4,6,14,.46)}
+.guide-lit[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.guide-lit{transition:none}}
+.guide-tip.act{pointer-events:auto;display:grid;gap:8px;max-width:250px}
+.guide-tip.act button{justify-self:start;border:0;border-radius:999px;background:#1c1405;color:#ffcf5a;font:700 14px var(--ui);padding:7px 14px;cursor:pointer}
+.guide-tip.act button:focus-visible{outline:2px solid #1c1405;outline-offset:2px}
+
+/* the page and the server are different versions: say so, with what to do */
+.stale{position:fixed;left:50%;top:10px;translate:-50% 0;z-index:90;max-width:min(760px,92vw);background:#ffcf5a;color:#1c1405;font:500 15px/1.35 var(--ui);padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+
+/* the choice card has the stage to itself: the turn button steps aside while it is up */
+.turn.away{visibility:hidden}
+
+/* a passage card has the stage to itself: an open device and the guide wait behind it */
+body.carding #rosa-pop,body.carding #blk-elena,body.carding #blk-walter,body.carding #guide{visibility:hidden}
+/* the pharmacist's log keys while HeatCare is still trying the person: there, and not asking to be pressed */
+.pcard .ask.quiet{color:#8a8f98}
+.pcard .acts.quiet button{background:#f3f4f6;color:#8a8f98}
+
+/* a scene card sits in the sky, top right: the people (and the ambulance) under it stay in view, and the temperature card stays clear */
+.scenecard{left:auto;right:3%;top:4%;translate:none;width:min(30rem,62%);padding:16px 20px 14px}
+.scenecard p{font-size:clamp(17px,1.6vw,23px)}
+
+/* after the independent visual review */
+.guide.jump .guide-tip{transition:none}                      /* new words appear in their own place */
+.nextbig.later:not(:disabled){opacity:.6}                    /* Next event waits its turn while the guide points elsewhere */
+.pcard .logbox{display:grid;gap:10px}
+.idstrip.dana{max-width:none}                                /* "Rosa's daughter · Chicago" is never cut, even beside a small phone */
+.story-startnote{text-wrap:balance}
+
+/* ---- the storyline of Dec 5 ---- */
+/* the first card can hold a third answer; one that has been used stays, greyed, with when */
+.choice.three .choice-opts{grid-template-columns:1fr 1fr 1fr}
+.choice.three{width:min(52rem,92%)}
+.choice-opts button:disabled{opacity:.55;cursor:not-allowed;background:#f1ebe0;border-style:dotted}
+.choice-opts button:disabled:hover{background:#f1ebe0}
+#choice-third{border-style:solid}
+@media (max-width:900px){.choice.three .choice-opts{grid-template-columns:1fr}}
+/* while a card or a "Got it" line is up, Dana's phone only shows */
+/* #dana-phone.ro: her app itself blocks taps (html.ro in app.css) and still scrolls (Dec 7) */
+/* Elena has a key: "no one answered" is not one of her answers */
+.devscreen.call .pkey.off{opacity:.42;cursor:not-allowed}
+.devscreen.call .pkey.off:hover{background:rgba(255,255,255,.15)}
+.devscreen.call .pkey small em{display:block;font:600 17px/1.2 var(--ui);font-style:normal;opacity:.95;margin-top:2px}
+/* the pharmacist's tablet: who takes over, what was arranged, the card for Mesa police */
+.pcard .told{padding:10px 12px;border-radius:11px;background:#e9f6ee;color:#1f6a44;font:700 14px/1.35 var(--ui)}
+.pcard .logbox .silent{display:grid;gap:2px;border:1.5px dashed #9aa0aa;border-radius:11px;padding:9px 10px;background:#fff;color:#3a3f47;text-align:left;cursor:pointer}
+.pcard .logbox .silent b{font:700 14px/1.2 var(--ui)}
+.pcard .logbox .silent small{font:500 12.5px/1.3 var(--ui);color:#6b7280}
+.pcard .rxstep{display:grid;gap:9px}
+.pcard .rxstep .ask{font:700 15px/1.3 var(--ui);color:#1c1c1e}
+.pcard .rxstep p{margin:0;font:500 13.5px/1.4 var(--ui);color:#3a3f47}
+.pcard .rxstep .picks{display:grid;gap:6px}
+.pcard .rxstep .picks button{border:1.5px solid #d5d9e0;border-radius:11px;padding:10px;background:#fff;font:600 14px/1.2 var(--ui);color:#1c1c1e;text-align:left;cursor:pointer}
+.pcard .rxstep .picks button.on{border-color:#2f7a54;background:#e9f6ee;box-shadow:inset 0 0 0 1px #2f7a54}
+.pcard .rxstep button.p{border:0;border-radius:11px;padding:11px 8px;background:#2f7a54;color:#fff;font:700 14px/1.2 var(--ui);cursor:pointer}
+.pcard .rxstep button.p:disabled{background:#c9cdd4;cursor:not-allowed}
+.pcard .rxstep .pnum{padding:9px 11px;border-radius:11px;background:#f3f4f6;font:800 15px/1.2 var(--ui);color:#1c1c1e}
+.pcard .rxstep .say{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.pcard .rxstep .say li{padding:8px 10px;border-radius:10px;background:#fff8ea;box-shadow:inset 0 0 0 1px #ecd9ae;font:500 13.5px/1.4 var(--ui);color:#2a1f17}
+.pcard .rxstep .share{font:600 12.5px/1.3 var(--ui);color:#8c2a1d}
+.pcard .rxstep .acts2{display:grid;gap:7px}
+.pcard .rxstep .acts2 button{border:0;border-radius:11px;padding:11px 8px;font:700 14px/1.2 var(--ui);background:#eef0f4;color:#1c1c1e;cursor:pointer}
+.pcard .rxstep .acts2 button.p{background:#2f7a54;color:#fff}
+.pcard .rxstep .acts2 button:disabled{opacity:.5;cursor:not-allowed}
+/* the end: the facts, then the slogan alone */
+dialog.endcard .end-notes{display:grid;gap:6px;padding:10px 12px;border-radius:10px;background:#fff3c9}
+dialog.endcard .end-notes p{font:700 15px/1.4 var(--ui)}
+dialog.endcard.slogan{width:min(40rem,calc(100vw - 32px));padding:44px 40px 30px;text-align:center}
+dialog.endcard.slogan h1{display:grid;gap:10px;font:800 clamp(26px,3.2vw,42px)/1.15 var(--stage)}
+dialog.endcard.slogan h1 span:nth-child(2){color:#c2410c}
+dialog.endcard.slogan form{justify-content:center;margin-top:26px}
+
+/* sample of Dec 5: the caption under the stage, and the result card as a recap of who did what */
+.scenecard.low{left:50%;right:auto;top:20%;bottom:auto;translate:-50% 0;width:auto;max-width:min(40rem,86%);padding:12px 22px 11px;text-align:center;
+  background:rgba(14,10,8,.78);color:#fbf6ec;box-shadow:0 10px 30px rgba(0,0,0,.35);rotate:none}
+.scenecard.low p{font:700 clamp(17px,1.5vw,22px)/1.3 var(--stage)}
+.scenecard.low small{margin-top:4px;color:#e9dccb}
+dialog.endcard.recap h1{font-size:clamp(22px,2.2vw,30px);line-height:1.2}
+dialog.endcard .end-rows{margin:10px 0 4px;padding:0;list-style:none;display:grid;gap:0}
+dialog.endcard .end-rows[hidden]{display:none}
+/* not boxes: a log. Nothing here is a control, so no frames, no hover, the normal cursor */
+dialog.endcard .end-rows li{background:none;box-shadow:none;border-radius:0;position:relative;display:grid;grid-template-columns:3.4em 36px 1fr;align-items:center;gap:14px;padding:7px 0;font:500 17px/1.35 var(--ui);cursor:default}
+dialog.endcard .end-rows li:not(:last-child)::after{content:"";position:absolute;left:calc(3.4em + 14px + 17px);top:calc(50% + 18px);height:calc(100% - 36px);width:2px;background:#d9ccb8}
+dialog.endcard .end-rows .who-ic{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px #fbf6ec}
+dialog.endcard .end-rows time{font:600 14px/1 var(--ui);color:#8a7766;font-variant-numeric:tabular-nums;text-align:right}
+dialog.endcard .end-rows p{margin:0;color:#4a3d31}
+dialog.endcard .end-rows b{font-weight:700;color:#2a1f17}
+dialog.endcard .end-rows li.main p,dialog.endcard .end-rows li.main .what{color:#2a1f17;font-weight:700}
+dialog.endcard .end-rows li.main time{color:#2a1f17;font-weight:700}
+dialog.endcard.recap .end-other{background:none;padding:0;margin-top:6px;font:italic 500 15px/1.4 var(--ui);color:#7a6656}
+
+/* a dark screen takes the whole phone: the status bar and the home bar follow the screen's colour (no white strips) */
+.phone:has(.devscreen.call){background:linear-gradient(#2b3445,#10151f 70%);color:#fff}
+#dana-phone.dark{background:linear-gradient(#2b2620,#14110e);color:#fff}
+.phone:has(.devscreen.call) .homebar::before,#dana-phone.dark .homebar::before{background:#fff}
+
+/* HeatCare as an actor in a recap: the product's own mark (the yellow dot of the header) */
+dialog.endcard .end-rows .who-ic.heatcare{display:grid;place-items:center;background:#1b2338}
+dialog.endcard .end-rows .who-ic.heatcare::before{content:"";width:14px;height:14px;border-radius:50%;background:#ffd84a;box-shadow:0 0 8px rgba(255,216,74,.7)}
+/* the first closing card: one row per street, in the same style (a record: no boxes, nothing to press but Continue) */
+dialog#closing #closing-lines{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:14px}
+dialog#closing #closing-lines li{background:none;box-shadow:none;border-radius:0;padding:0;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;font:500 16px/1.45 var(--ui);cursor:default}
+dialog#closing #closing-lines .who-ic{width:40px;height:40px;border-radius:50%}
+dialog#closing #closing-lines p{margin:0;color:#2a1f17}
+dialog#closing .end-notes{background:none;padding:0;font-style:italic}
+dialog#closing .end-notes p{font:italic 500 15px/1.4 var(--ui);color:#7a6656}
+
+/* ---- Paper cards (Dec 6, direction A "handmade paper model" + D's paper motion) ----------------------------------
+   Every card on the stage is a piece of the same cream card stock as the stage: a fibre texture, a soft lift shadow,
+   a strip of tape where it is stuck to the sky, and it opens from a crease like a folded paper tag. Buttons on a card
+   keep their own look (only what can be pressed looks pressable). */
+:root{--paper-fibre:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .23  0 0 0 0 .16  0 0 0 .09 0'/></filter><rect width='240' height='240' filter='url(%23f)'/></svg>"),
+  radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(#fbf6ec,#f4ead6);
+  --paper-lift:0 1px 0 #d8c8ad,0 2px 0 #cdb998,0 14px 26px -8px rgba(40,22,10,.5),0 4px 10px rgba(40,22,10,.18)}
+.scenecard,.scenecard.low{background:var(--paper-fibre);color:#2c2118;border-radius:3px;box-shadow:var(--paper-lift);transform-origin:50% 0;transform:perspective(700px) rotateX(-88deg)}
+.scenecard.low{rotate:-.6deg}
+.scenecard.low small{color:#7a6656}
+.scenecard::before{content:"";position:absolute;left:50%;top:-10px;width:84px;height:20px;translate:-50% 0;rotate:-2deg;
+  background:linear-gradient(90deg,rgba(0,0,0,.05),transparent 12%,transparent 88%,rgba(0,0,0,.05)),rgba(238,226,196,.86);box-shadow:0 1px 2px rgba(40,22,10,.2)}
+.scenecard.on{transform:none;transition:opacity .25s ease,transform .7s cubic-bezier(.3,1.5,.5,1)}
+/* the day card: the stage still dims; the day is a paper banner hung in the sky, and it folds down from its crease */
+.daycard{align-content:start;padding:4.5% 2% 0 26%;background:linear-gradient(rgba(8,6,10,.55),rgba(8,6,10,.38) 70%,rgba(8,6,10,.3))}
+.daycard b,.daycard span{box-sizing:border-box;max-width:none;width:clamp(300px,36vw,540px);text-align:center;color:#2c2118;text-shadow:none}
+.daycard b{white-space:nowrap}
+.daycard b{display:block;padding:18px 40px 4px;background:var(--paper-fibre);box-shadow:var(--paper-lift);border-radius:3px 3px 0 0;
+  transform-origin:50% 0;transform:perspective(800px) rotateX(-90deg);font-size:clamp(30px,3.8vw,58px)}
+.daycard span{display:block;margin-top:-8px;padding:6px 32px 16px;font-size:clamp(15px,1.5vw,21px);background:var(--paper-fibre);box-shadow:var(--paper-lift);border-radius:0 0 3px 3px;
+  clip-path:inset(0 -40px -40px -40px);transform-origin:50% 0;transform:perspective(800px) rotateX(-90deg)}
+.daycard.on b{transform:none;transition:transform .6s cubic-bezier(.3,1.45,.5,1)}
+.daycard.on span{transform:none;transition:transform .55s cubic-bezier(.3,1.45,.5,1) .28s}
+/* the choice card and the end cards are the same card stock */
+.choice,dialog.endcard{background:var(--paper-fibre)}
+@media (prefers-reduced-motion:reduce){.scenecard,.scenecard.low,.daycard b,.daycard span{transform:none;transition:opacity .2s}}
+/* the opening is printed on the same card stock: each caption of the intro is a paper tag taped to the page, and the
+   pitch is a paper title sheet over the dimmed stage (the curtain before it is unchanged) */
+.story.cine .story-in{position:relative;padding:20px 28px 16px;background:var(--paper-fibre);box-shadow:var(--paper-lift);border-radius:3px;rotate:-.5deg;color:#2c2118;max-width:min(1000px,88vw)}
+.story.cine .story-in::before{content:"";position:absolute;left:46px;top:-10px;width:84px;height:20px;rotate:-3deg;
+  background:linear-gradient(90deg,rgba(0,0,0,.05),transparent 12%,transparent 88%,rgba(0,0,0,.05)),rgba(238,226,196,.86);box-shadow:0 1px 2px rgba(40,22,10,.2)}
+.story.cine .story-lines .capline{text-shadow:none;color:#2c2118;font-size:clamp(28px,4.4vmin,58px)}
+.story.cine .story-lines .capsub{text-shadow:none;color:#a5401b}
+.story.cine .story-note{color:#7a6656;opacity:1}
+.story.cine .word{color:#2c2118}
+.story.cine .story-lines p{transform-origin:50% 0;animation:paperin .7s cubic-bezier(.3,1.4,.5,1)}
+.story.cine{background:linear-gradient(180deg,rgba(5,8,16,0) 55%,rgba(5,8,16,.55) 100%)}
+.story.cine.pitch .story-in{rotate:-.4deg;padding:34px 40px 26px;max-width:min(760px,90vw);animation:paperin .8s cubic-bezier(.3,1.35,.5,1);transform-origin:50% 0}
+.story.cine.pitch .story-pitch{color:#2c2118}
+.story.cine.pitch .story-pitch b{color:#c2410c}
+.story.cine.pitch .story-sub{color:#4a3d31}
+.story.cine.pitch .story-startnote{color:#7a6656}
+.story.cine.pitch .ctl{background:#fff;color:#2c2118;border:2px solid #2c2118}
+.story.cine.pitch .ctl.primary{background:#2c2118;color:#fff}
+.story.cine.pitch #story-skip{background:#fff;border:2px solid #2c2118;color:#2c2118}
+@keyframes paperin{from{transform:perspective(800px) rotateX(-80deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.story.cine .story-lines p,.story.cine.pitch .story-in{animation:none}}
+/* the intro's caption tags hang in the sky, top left: the sun, Rosa's room and the map each beat lights stay clear */
+.story.cine:not(.pitch){place-items:start start;padding:4.5vmin 5vmin;background:linear-gradient(180deg,rgba(5,8,16,.35) 0%,rgba(5,8,16,0) 40%)}
+.story.cine:not(.pitch) .story-in{width:fit-content;max-width:min(40vw,560px);padding:16px 22px 12px;gap:10px}
+.story.cine:not(.pitch) .story-lines .capline{font-size:clamp(22px,3.1vmin,40px)}
+.story.cine:not(.pitch) .story-lines .capsub{font-size:clamp(15px,2vmin,24px)}
+.story.cine:not(.pitch) .story-note{font-size:11px;line-height:1.35}
+.story.cine.pitch .story-note{color:#6b5a4a!important;opacity:1!important;animation:none!important}
+/* the end cards and the choice card match the other paper cards: same corner, lift, tape; buttons as on the pitch */
+.choice,dialog.endcard{border-radius:3px;box-shadow:var(--paper-lift)}
+dialog.endcard{overflow:visible;rotate:-.4deg}
+dialog.endcard::before{content:"";position:absolute;left:50%;top:-10px;width:96px;height:22px;translate:-50% 0;rotate:-2deg;
+  background:linear-gradient(90deg,rgba(0,0,0,.05),transparent 12%,transparent 88%,rgba(0,0,0,.05)),rgba(238,226,196,.9);box-shadow:0 1px 2px rgba(40,22,10,.2)}
+dialog.endcard[open]{animation:paperin .7s cubic-bezier(.3,1.35,.5,1);transform-origin:50% 0}
+dialog.endcard .ctl,.story.cine.pitch .ctl,.story.cine.pitch #story-skip{background:transparent;color:#2c2118;border:2px solid #2c2118;border-radius:10px}
+dialog.endcard .ctl.primary,.story.cine.pitch .ctl.primary{background:#2c2118;color:#fbf6ec}
+dialog.endcard .ctl:hover,.story.cine.pitch .ctl:hover{background:rgba(44,33,24,.08)}
+dialog.endcard .ctl.primary:hover,.story.cine.pitch .ctl.primary:hover{background:#45362a}
+dialog.endcard.recap .end-other{margin-top:8px;padding-top:12px;border-top:1px dashed #cdbb9f;font:600 15px/1.45 var(--ui);font-style:normal;color:#5a4636}
+@media (prefers-reduced-motion:reduce){dialog.endcard[open]{animation:none}}
+dialog#closing .end-notes,dialog.endcard.recap .end-other{margin-top:8px;padding:12px 0 0;border-top:1px dashed #cdbb9f;font-style:normal}
+dialog#closing .end-notes p{font:600 15px/1.45 var(--ui);font-style:normal;color:#5a4636}
+dialog.endcard.slogan{width:min(50rem,calc(100vw - 32px))}
+dialog.endcard.slogan h1{font-size:clamp(24px,2.7vw,40px)}
+dialog.endcard.slogan h1 span{text-wrap:balance}
+/* HeatCare's flag on the pharmacy list: the system put this person on top (same navy and yellow dot as HeatCare's rows) */
+.hcflag{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;margin:10px 14px 2px;padding:10px 12px;border-radius:10px;background:#1b2338;color:#fff;animation:hcflag .5s cubic-bezier(.3,1.4,.5,1)}
+.hcflag i{width:12px;height:12px;margin-top:4px;border-radius:50%;background:#ffd84a;box-shadow:0 0 8px rgba(255,216,74,.75)}
+.hcflag b{display:block;font:700 14.5px/1.3 var(--ui)}
+.hcflag small{display:block;margin-top:2px;font:500 13px/1.35 var(--ui);color:#c9d0e0}
+@keyframes hcflag{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hcflag{animation:none}}
+/* HeatCare on the relay line (see handoff() in stage.js): a paper disc with HeatCare's yellow dot */
+.hc .hc-paper{fill:#1b2338;stroke:#fbf6ec;stroke-width:2.5;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.hc .hc-dot{fill:#ffd84a;filter:drop-shadow(0 0 4px rgba(255,216,74,.8))}
+.hc .hc-string{fill:none;stroke:#ffd84a;stroke-width:3.5;stroke-linecap:round;opacity:.7}
+.hc .hc-lane:not(.on) .hc-string{opacity:0}
+.hc .hc-hub .hc-paper{stroke-width:3}
+@media (prefers-reduced-motion:no-preference){.hc .hc-disc.rest .hc-dot{animation:hcbeat 1.6s ease-in-out infinite}}
+@keyframes hcbeat{50%{opacity:.45}}
+/* HeatCare, the light (see orbFrame in stage.js): a soft teal orb with no hard edge, and a comet's tail in flight.
+   The one HeatCare color is teal: the orb, the relay node and string, the dot by the wordmark, HeatCare's marks. */
+:root{--hc:#8fd3cf;--hc-deep:#1e6e6b}
+.hc-orb{position:fixed;left:0;top:0;z-index:56;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#ffffff 0,#f2fffd 9%,rgba(190,238,234,.95) 17%,rgba(143,211,207,.62) 30%,rgba(143,211,207,.26) 46%,rgba(30,110,107,.12) 60%,rgba(30,110,107,0) 72%);
+  filter:drop-shadow(0 0 6px rgba(143,211,207,.55))}
+.hc-orb[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.hc-orb:not(.flying){animation:hcbreath 2.8s ease-in-out infinite}}
+@keyframes hcbreath{50%{scale:1.14;opacity:.86}}
+.hc-orb.home{scale:.8}
+.hc-comet{position:fixed;inset:0;width:100vw;height:100vh;z-index:55;pointer-events:none}
+body.intro .hc-orb,body.dana-first .hc-orb{display:none}
+/* the old guide ring gives way to the light: no yellow frame, no pulse; the stage still dims a little around the target */
+.guide-ring,.guide-ring.nodim{box-shadow:0 0 0 9999px rgba(4,6,14,.2)}
+.guide-ring.nodim{box-shadow:0 0 0 9999px rgba(4,6,14,0)}
+.guide-ring::after{display:none}
+/* what the light says sits beside it, in its color */
+.guide-tip,.guide-tip::before{background:#bfe9e6}
+.guide-tip{color:#0f2a2a;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 18px rgba(143,211,207,.35)}
+.guide-tip.act button{background:#0f2a2a;color:#bfe9e6}
+.guide-tip.act button:focus-visible{outline-color:#0f2a2a}
+/* HeatCare's marks elsewhere turn teal too */
+.top .word::before{background:var(--hc);box-shadow:0 0 18px 2px var(--hc)}
+.hc .hc-dot{fill:var(--hc);filter:drop-shadow(0 0 4px rgba(143,211,207,.8))}
+.hc .hc-string{stroke:var(--hc)}
+dialog.endcard .end-rows .who-ic.heatcare::before{background:var(--hc);box-shadow:0 0 8px rgba(143,211,207,.7)}
+.hcflag i{background:var(--hc);box-shadow:0 0 8px rgba(143,211,207,.75)}
+/* the frame the orb opens into (frameTo in stage.js): light teal with a deep-teal edge on both sides, so it reads on
+   the dark stage and on a white phone screen alike, and a glow that breathes with the orb */
+.hc-frame{position:fixed;left:0;top:0;z-index:56;pointer-events:none;box-sizing:border-box;border-radius:16px;border:3px solid var(--hc);
+  box-shadow:inset 0 0 0 1.5px var(--hc-deep),0 0 0 1.5px var(--hc-deep),0 0 14px 6px rgba(143,211,207,.85),0 0 40px 14px rgba(143,211,207,.45);
+  clip-path:circle(0 at 100% 0);opacity:0;transition:clip-path .2s ease-in,opacity .2s ease-in}
+.hc-frame.on{clip-path:circle(220% at 100% 0);opacity:1;transition:clip-path .4s cubic-bezier(.2,.8,.2,1),opacity .08s}
+@media (prefers-reduced-motion:no-preference){.hc-frame.on{animation:hcglow 2.8s ease-in-out infinite}}
+@keyframes hcglow{50%{box-shadow:inset 0 0 0 1.5px var(--hc-deep),0 0 0 1.5px var(--hc-deep),0 0 10px 4px rgba(143,211,207,.6),0 0 30px 10px rgba(143,211,207,.3)}}
+@media (prefers-reduced-motion:reduce){.hc-frame,.hc-frame.on{transition:none}}
+body.intro .hc-frame,body.dana-first .hc-frame{display:none}
+/* a person's choice is not HeatCare's: it keeps its yellow, and the paper card lifts when pointed at */
+.choice-opts button{transition:translate .18s ease-out,box-shadow .18s ease-out}
+.choice-opts button:not(:disabled):hover,.choice-opts button:not(:disabled):focus-visible{translate:0 -4px;border-width:3px;padding:13px;box-shadow:0 6px 0 -1px #d9cdb8,0 10px 18px rgba(44,33,24,.28)}
+@media (prefers-reduced-motion:reduce){.choice-opts button{transition:none}}
+/* waiting, not counting down: the orb and the frame breathe together, slowly (--hcb, 0..1, set by orbFrame) */
+:root{--hcb:.5}
+.hc-orb,.hc-orb:not(.flying){animation:none;scale:calc(1 + .12 * var(--hcb));opacity:calc(.86 + .14 * var(--hcb))}
+.hc-orb.flying{scale:1;opacity:1}
+.hc-ripple{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(143,211,207,.7);box-shadow:0 0 12px rgba(143,211,207,.6);opacity:0;pointer-events:none}
+.hc-ripple.go{animation:hcripple 1.8s ease-out 1 forwards}
+@keyframes hcripple{0%{scale:.6;opacity:.7}100%{scale:2.6;opacity:0}}
+@media (prefers-reduced-motion:reduce){.hc-ripple.go{animation:none}}
+.hc-frame.on{animation:none;box-shadow:inset 0 0 0 1.5px var(--hc-deep),0 0 0 1.5px var(--hc-deep),
+  0 0 calc(10px + 4px * var(--hcb)) calc(4px + 2px * var(--hcb)) rgba(143,211,207,calc(.6 + .25 * var(--hcb))),
+  0 0 calc(30px + 10px * var(--hcb)) calc(10px + 4px * var(--hcb)) rgba(143,211,207,calc(.3 + .15 * var(--hcb)))}
+/* Next event, when it is the one thing to press: a nudge every 2.4 s (stage.js adds .nudge after 2 s) */
+@media (prefers-reduced-motion:no-preference){
+  #btn-next.nudge:not(:disabled){animation:nextnudge 2.4s ease-in-out infinite}
+  .guide-tip.nudge{animation:tipnudge 2.4s ease-in-out infinite}
+}
+@keyframes nextnudge{0%,60%,100%{scale:1}30%{scale:1.08}}
+/* a press on the greyed Next event: the clock waits, and the guide's own line answers with one small hop */
+.nextbig.quiet{cursor:default}
+.must .idstrip .x{visibility:hidden}                         /* the phone of whoever has the next move stays open */
+.guide-tip.bump{outline:2px solid #0f2a2a;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){ .guide-tip.bump{animation:tipbump .7s ease-out} .guide-ring.bump{animation:ringbump .7s ease-out} }
+@keyframes tipbump{0%,100%{scale:1}35%{scale:1.1}65%{scale:.98}}
+@keyframes ringbump{0%,100%{scale:1}35%{scale:1.04}}
+@keyframes tipnudge{0%,60%,100%{translate:0 0}30%{translate:8px 0}}
+/* HeatCare's automatic reply to Rosa: HeatCare's teal, with who sent it */
+.bub.hc{background:#e3f4f2;box-shadow:inset 0 0 0 1.5px var(--hc-deep)}
+.bub.hc .hc-lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--hc-deep);margin-bottom:3px}
+
+/* -- the pharmacy's own web page (the tablet's "Open full list"): clean office software, not paper, so the switch of
+   view is felt at once. Pharmacy green is the pharmacy; teal is HeatCare only; warm red is urgent. ------------------ */
+.rxtab .rxpin{margin:2px 14px 10px;background:#eef8f7;border:1px solid #bfe6e3;border-left:5px solid #1e6e6b;border-radius:12px;padding:10px 12px}
+.rxtab .rxpin b{display:block;font:700 15px/1.25 var(--ui);color:#1e6e6b}.rxtab .rxpin small{font-size:13.5px;color:#4a5566}
+.rxtab .rxdone{margin:2px 14px 10px;background:#e9f3ee;border:1px solid #cfe6da;border-radius:12px;padding:10px 12px;color:#1f6a44;font:700 14px/1.35 var(--ui)}
+.rxtab .rxsec{font:700 11.5px/1 var(--ui);color:#7b8696;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px 6px}
+.rxtab .rxrows{margin:0 14px;background:#fff;border-radius:12px;box-shadow:0 1px 0 #d6dae2;overflow:hidden}
+.rxtab .rxr{display:flex;align-items:center;gap:9px;padding:8px 11px;border-top:1px solid #eef0f3;font-size:14px}
+.rxtab .rxr:first-child{border-top:0}
+.rxtab .rxr .n{flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#eef8f7;border:1.5px solid #8fd3cf;color:#1e6e6b;font:800 11.5px/1 var(--ui)}
+.rxtab .rxr img,.rxtab .rxr .ini{flex:none;width:32px;height:32px;border-radius:50%}
+.rxtab .rxr .ini{display:grid;place-items:center;background:#e6e9ee;color:#6b7584;font:700 11.5px/1 var(--ui)}
+.rxtab .rxr b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxpill{flex:none;font:700 12px/1 var(--ui);border-radius:999px;padding:5px 9px;white-space:nowrap;background:#fbe9e6;color:#c8402f}
+.rxpill.no_response{background:#fbf1df;color:#a86a12}.rxpill.confirmed{background:#e9f3ee;color:#2f7a54}
+.rxtab .rxopen{display:block;margin:14px 14px 4px;width:calc(100% - 28px);border:0;border-radius:12px;background:#2f7a54;color:#fff;font:700 17px/1 var(--ui);padding:15px;cursor:pointer;box-shadow:0 2px 0 #1f5b3d}
+.rxtab .rxopen:hover{background:#2a6e4b}
+.rxtab .rxhint{text-align:center;font-size:13px;color:#7b8696;padding:12px 14px 4px}
+.rxtab .rxnote{font-size:12px;color:#8a8f98;padding:12px 16px 14px}
+
+.rxportal{position:fixed;inset:0;z-index:40;font-family:var(--ui);color:#1d2430}
+.rxportal[hidden]{display:none}
+.rxportal .pdim{position:absolute;inset:0;background:rgba(6,10,20,.6);backdrop-filter:blur(3px)}
+.rxportal .ptag{position:absolute;left:50%;top:calc(var(--wt) - 30px);translate:-50% 0;rotate:-1.2deg;z-index:2;background:#fbf6ea;color:#3d2a1e;font:700 15px/1 var(--ui);padding:9px 18px 9px 12px;border-radius:3px;box-shadow:0 2px 0 #d9cdb8,0 6px 14px rgba(0,0,0,.35);display:flex;gap:9px;align-items:center}
+.rxportal .ptag::before{content:"";position:absolute;left:50%;top:-8px;width:54px;height:16px;translate:-50% 0;rotate:2deg;background:rgba(240,226,190,.75)}
+.rxportal .ptag img{width:24px;height:24px;border-radius:50%}
+.rxportal{--wl:40px;--wt:58px;--wb:26px}
+.rxportal .pwin{position:absolute;left:var(--wl);right:var(--wl);top:var(--wt);bottom:var(--wb);background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;transform-origin:0 0}
+.rxportal .chrome{background:#e8ebef;border-bottom:1px solid #d5dae1;flex:none}
+.rxportal .tabs{display:flex;align-items:flex-end;height:34px;padding:0 10px;gap:8px}
+.rxportal .dots{display:flex;gap:7px;align-self:center;margin-right:8px}.rxportal .dots i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.rxportal .dots i:nth-child(2){background:#febc2e}.rxportal .dots i:nth-child(3){background:#28c840}
+.rxportal .tab{background:#fff;border-radius:8px 8px 0 0;padding:8px 14px;font-size:12.5px;display:flex;gap:8px;align-items:center;min-width:300px;color:#4a5566}
+.rxportal .fav{width:14px;height:14px;border-radius:3px;background:#2f7a54;position:relative}.rxportal .fav::before,.rxportal .fav::after{content:"";position:absolute;background:#fff;left:5px;top:2px;width:4px;height:10px}.rxportal .fav::after{left:2px;top:5px;width:10px;height:4px}
+.rxportal .pback{margin-left:auto;align-self:center;font:600 12.5px var(--ui);color:#1d2430;background:#fff;border:1px solid #cfd5dd;border-radius:7px;padding:6px 12px;cursor:pointer}
+.rxportal .pback:hover{background:#f3f5f8}
+.rxportal .purl{display:flex;align-items:center;gap:10px;background:#fff;height:38px;padding:0 12px;border-top:1px solid #eef0f3}
+.rxportal .purl .nav{color:#9aa3af;font-size:15px;letter-spacing:6px}
+.rxportal .purl .ubar{flex:1;background:#f1f3f6;border-radius:16px;height:26px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;color:#4a5566}
+.rxportal .purl .ubar b{color:#1d2430;font-weight:500}
+.rxportal .lock{width:10px;height:8px;border:1.6px solid #6b7584;border-radius:2px;position:relative;margin-top:3px}.rxportal .lock::before{content:"";position:absolute;left:1px;top:-6px;width:5px;height:5px;border:1.6px solid #6b7584;border-bottom:0;border-radius:4px 4px 0 0}
+.rxportal .phead{background:#2f7a54;color:#fff;display:flex;align-items:center;gap:14px;padding:0 22px;height:58px;flex:none}
+.rxportal .logo{width:30px;height:30px;border-radius:7px;background:#fff;position:relative;flex:none}.rxportal .logo::before,.rxportal .logo::after{content:"";position:absolute;background:#2f7a54;left:12px;top:6px;width:6px;height:18px}.rxportal .logo::after{left:6px;top:12px;width:18px;height:6px}
+.rxportal .brand{font-weight:700;font-size:17px}.rxportal .brand small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:1px}
+.rxportal .pview{background:#174631;color:#fff;font:800 13px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:6px;margin-left:8px;display:flex;align-items:center;gap:7px}
+.rxportal .pview::before{content:"";width:8px;height:8px;border-radius:50%;background:#9fe0b9}
+.rxportal .me{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px}
+.rxportal .me img{width:34px;height:34px;border-radius:50%;background:#fff}
+.rxportal .me b{display:block;font-size:13.5px}.rxportal .me small{opacity:.8}
+.rxportal .psim{font-size:11.5px;margin-left:14px;opacity:.85}
+.rxportal .pday{display:flex;align-items:center;gap:22px;padding:12px 22px;border-bottom:1px solid #e4e8ee;flex:none}
+.rxportal .pday .d b{font-size:16px}.rxportal .pday .d small{display:block;color:#7b8696;font-size:12px;margin-top:2px}
+.rxportal .plv{color:#fff;font:700 12.5px/1 var(--ui);border-radius:6px;padding:7px 10px;background:#a8327e}
+.rxportal .plv.l3{background:#c8402f}.rxportal .plv.l2{background:#d98a1a}.rxportal .plv.l1{background:#6b7584}
+.rxportal .pkpis{margin-left:auto;display:flex;gap:10px}
+.rxportal .pkpi{border:1px solid #e4e8ee;border-radius:9px;padding:7px 14px;min-width:104px}
+.rxportal .pkpi b{font-size:20px;display:block;line-height:1.1}.rxportal .pkpi span{font-size:12px;color:#7b8696}
+.rxportal .pkpi.h b{color:#c8402f}.rxportal .pkpi.n b{color:#a86a12}.rxportal .pkpi.c b{color:#2f7a54}
+.rxportal .pbody{flex:1;display:flex;min-height:0;background:#f6f7f9}
+.rxportal .plist{flex:1;overflow:auto;padding:16px 22px;min-width:0}
+.rxportal.sel .plist{flex:0 0 57%}
+.rxportal .pdet{display:none;flex:1;background:#fff;border-left:1px solid #e4e8ee;min-height:0;flex-direction:column}
+.rxportal.sel .pdet{display:flex}
+.rxportal .psec{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.rxportal .psec h2{font:700 13px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#4a5566;margin:0}
+.rxportal .ranked{display:flex;align-items:center;gap:7px;font:600 12.5px/1 var(--ui);color:#1e6e6b;background:#eef8f7;border:1px solid #bfe6e3;border-radius:20px;padding:5px 10px 5px 8px}
+.rxportal .spark{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff 0 20%,#8fd3cf 45%,rgba(143,211,207,0) 72%);box-shadow:0 0 0 1.5px #1e6e6b inset}
+.rxportal .decides{margin-left:auto;font-size:12.5px;color:#7b8696}
+.rxportal table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #e4e8ee;border-radius:10px;overflow:hidden;font-size:13px;table-layout:fixed;margin-bottom:16px}
+.rxportal th{font:600 11.5px/1 var(--ui);color:#7b8696;text-align:left;padding:9px 10px;background:#fafbfc;border-bottom:1px solid #e4e8ee;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.rxportal td{padding:10px;border-bottom:1px solid #e4e8ee;vertical-align:middle}
+.rxportal tr:last-child td{border-bottom:0}
+.rxportal tbody tr{cursor:pointer}
+.rxportal tbody tr:hover td{background:#fafbfc}
+.rxportal tr.on td{background:#f3f8f5}
+.rxportal tr.on td:first-child{box-shadow:inset 3px 0 0 #2f7a54}
+.rxportal .rk{text-align:center}
+.rxportal .rk span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#eef8f7;border:1.5px solid #8fd3cf;color:#1e6e6b;font:800 13px/1 var(--ui)}
+.rxportal .pwho{display:flex;align-items:center;gap:10px;min-width:0}
+.rxportal .pwho>div{min-width:0;overflow:hidden}
+.rxportal .pwho img,.rxportal .ini{width:36px;height:36px;border-radius:50%;flex:none}
+.rxportal .ini{display:grid;place-items:center;background:#e6e9ee;color:#6b7584;font:700 12.5px/1 var(--ui)}
+.rxportal .pwho b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxportal .why1{font-size:12px;color:#1e6e6b;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxportal .why1::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#8fd3cf;margin-right:6px;vertical-align:1px}
+.rxportal .rxpill.urgent{animation:rxbreathe 3.2s ease-in-out infinite}
+@keyframes rxbreathe{0%,100%{box-shadow:0 0 0 0 rgba(200,64,47,0)}50%{box-shadow:0 0 0 5px rgba(200,64,47,.18)}}
+@media (prefers-reduced-motion:reduce){.rxportal .rxpill.urgent{animation:none}}
+.rxportal .last b{font-weight:600}.rxportal .last small{display:block;color:#7b8696;font-size:12px}
+.rxportal .tried{display:flex;gap:4px;flex-wrap:wrap}
+.rxportal .tr{font:600 11.5px/1 var(--ui);border-radius:5px;padding:4px 6px;background:#eef0f3;color:#4a5566;white-space:nowrap}
+.rxportal .tr.x{text-decoration:line-through;text-decoration-color:rgba(200,64,47,.7);color:#7b8696}
+.rxportal .muted{color:#7b8696;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxportal .conf{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e4e8ee;border-radius:10px;padding:11px 14px;font-size:13px;color:#4a5566}
+.rxportal .conf b{color:#2f7a54}
+.rxportal .foot{font-size:11.5px;color:#7b8696;margin-top:12px}
+.rxportal.sel .c-wide{display:none}
+.rxportal .dhead{display:flex;gap:14px;align-items:center;padding:14px 20px 12px;border-bottom:1px solid #e4e8ee;flex:none}
+.rxportal .dhead img,.rxportal .dhead .ini{width:56px;height:56px;border-radius:50%;font-size:17px}
+.rxportal .dhead h3{font-size:19px;margin:0}
+.rxportal .dhead p{font-size:12.5px;color:#4a5566;margin:3px 0 0}
+.rxportal .dhead .rxpill{margin-left:auto;align-self:flex-start}
+.rxportal .dscroll{flex:1;overflow:auto;padding:12px 20px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.rxportal .pwhy{background:#eef8f7;border:1px solid #bfe6e3;border-left:4px solid #1e6e6b;border-radius:9px;padding:11px 13px}
+.rxportal .pwhy h4{font:600 12.5px/1.2 var(--ui);color:#1e6e6b;display:flex;align-items:center;gap:7px;margin:0}
+.rxportal .pwhy p{font-size:13px;margin:6px 0 8px;line-height:1.4}
+.rxportal .pchips{display:flex;flex-wrap:wrap;gap:6px}
+.rxportal .pchip{font:600 12px/1 var(--ui);border-radius:4px;padding:4px 7px;background:#d8efed;color:#1e6e6b}
+.rxportal .pchip.r{color:#c8402f;background:#f8dcd7}
+.rxportal .pwhy .dec{font-size:11.5px;color:#7b8696;margin-top:8px}
+.rxportal .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.rxportal .blk h4{font:600 11.5px/1 var(--ui);color:#7b8696;text-transform:uppercase;letter-spacing:.05em;margin:0 0 7px}
+.rxportal .tl{list-style:none;font-size:12.5px;margin:0;padding:0}
+.rxportal .tl li{display:grid;grid-template-columns:40px 12px 1fr;gap:6px;align-items:start;padding:2.5px 0;line-height:1.35}
+.rxportal .tl time{color:#7b8696;font-variant-numeric:tabular-nums}
+.rxportal .tl i{width:8px;height:8px;border-radius:50%;margin-top:4px;background:#b8c0cc}
+.rxportal .tl i.hc{background:#8fd3cf;box-shadow:0 0 0 1.5px #1e6e6b}
+.rxportal .tl i.bad{background:#c8402f}
+.rxportal .hcw{color:#1e6e6b;font-weight:600}
+.rxportal .meds{display:flex;flex-wrap:wrap;gap:5px}
+.rxportal .pmed{font-size:12px;border-radius:5px;padding:3px 7px;background:#f1f3f6;color:#4a5566}
+.rxportal .pmed.hr{background:#fff4e5;color:#8a4b00;box-shadow:inset 0 0 0 1px #f3d3a3}
+.rxportal .pmed.hr::after{content:" · heat";font-weight:600}
+.rxportal .allergy{margin-top:8px;font-size:12.5px;color:#7b8696}
+.rxportal .allergy span{display:inline-block;margin-left:4px;font:600 12px/1 var(--ui);color:#c8402f;background:#fdf1ef;border-radius:5px;padding:4px 7px}
+.rxportal .allergy span.none{color:#4a5566;background:#f1f3f6}
+.rxportal .src{font-size:11px;color:#7b8696;margin-top:6px}
+.rxportal .pact{border-top:1px solid #e4e8ee;padding:13px 20px 15px;background:#fcfcfd;flex:none}
+.rxportal .pact .ask{font:600 13px/1.2 var(--ui);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.rxportal .pact .ask.quiet{color:#8a8f98}
+.rxportal .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rxportal .acts.three{grid-template-columns:repeat(3,1fr)}
+.rxportal .acts button,.rxportal .acts2 button,.rxportal .picks button,.rxportal .go{font:600 13px/1.2 var(--ui);border:1.5px solid #c7ced8;background:#fff;color:#1d2430;border-radius:8px;padding:10px 8px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.rxportal .acts button:hover,.rxportal .acts2 button:hover,.rxportal .picks button:hover{background:#f3f8f5;border-color:#2f7a54}
+.rxportal .acts button.p,.rxportal .acts2 button.p,.rxportal .go{background:#2f7a54;border-color:#2f7a54;color:#fff}
+.rxportal .acts button.p:hover,.rxportal .acts2 button.p:hover,.rxportal .go:hover{background:#2a6e4b}
+.rxportal .acts.quiet button{color:#8a8f98}
+.rxportal button:disabled{opacity:.45;cursor:default}
+.rxportal .silent{margin-left:auto;font:400 12px/1 var(--ui);color:#7b8696;display:flex;gap:6px;align-items:center}
+.rxportal .silent button{font:600 12px/1 var(--ui);color:#4a5566;background:none;border:1px dashed #b6bfcb;border-radius:6px;padding:5px 8px;cursor:pointer}
+.rxportal .rxstep{display:grid;gap:9px}
+.rxportal .rxstep .ask{margin:0}
+.rxportal .rxstep p{margin:0;font-size:13px;color:#4a5566}
+.rxportal .picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rxportal .picks button.on{background:#e9f3ee;border-color:#2f7a54;box-shadow:inset 0 0 0 1px #2f7a54}
+.rxportal .pnum{font:700 14px/1.2 var(--ui)}
+.rxportal .say{margin:0;padding-left:18px;font-size:12.5px;line-height:1.4;color:#1d2430}
+.rxportal .share{font-size:11.5px;color:#7b8696}
+.rxportal .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rxportal .ro{border-top:1px solid #e4e8ee;padding:16px 20px;background:#f7f8fa;flex:none;font-size:13px;color:#4a5566;display:flex;gap:10px;align-items:center}
+.rxportal .ro .ic{width:22px;height:22px;border-radius:50%;border:1.5px solid #9aa3af;display:grid;place-items:center;font:700 12px/1 var(--ui);color:#6b7584;flex:none}
+.rxportal .done{border-top:1px solid #cfe6da;padding:15px 20px;background:#e9f3ee;flex:none;display:flex;gap:12px;align-items:center}
+.rxportal .done .ck{width:30px;height:30px;border-radius:50%;background:#2f7a54;color:#fff;display:grid;place-items:center;font:800 16px/1 var(--ui);flex:none}
+.rxportal .done b{display:block;font-size:14px}.rxportal .done small{font-size:12.5px;color:#4a5566}
+.rxportal .done .back{margin-left:auto;font-size:12px;color:#7b8696}
+@media (max-width:1300px){
+  .rxportal{--wl:24px;--wt:44px;--wb:10px}
+  .rxportal .purl{height:32px}.rxportal .phead{height:46px}.rxportal .pday{padding:6px 18px}.rxportal .pday .d small{display:none}
+  .rxportal .pkpi{padding:3px 10px;min-width:88px}.rxportal .pkpi b{font-size:15px}.rxportal .pkpi span{font-size:11px}
+  .rxportal .plist{padding:12px 16px}.rxportal td{padding:8px}.rxportal .pwho img,.rxportal .ini{width:32px;height:32px}
+  .rxportal .c-mid{display:none}
+  .rxportal.sel .plist{flex:0 0 47%}.rxportal.sel .c-sel{display:none}.rxportal.sel .decides{display:none}
+  .rxportal .dhead{padding:10px 16px 8px}.rxportal .dhead img,.rxportal .dhead .ini{width:40px;height:40px}.rxportal .dhead h3{font-size:17px}.rxportal .dhead p{font-size:12px}
+  .rxportal .dscroll{padding:10px 16px;gap:9px}.rxportal .pact{padding:10px 16px 12px}.rxportal .pact .ask{margin-bottom:7px}
+  .rxportal .tl{font-size:12px}.rxportal .tl li{padding:1.5px 0;line-height:1.3}.rxportal .cols{grid-template-columns:1.5fr 1fr}
+  .rxportal .pwhy p{font-size:12.5px;margin:4px 0 6px}.rxportal .pchip{padding:3px 7px;font-size:11.5px}.rxportal .pwhy .dec{margin-top:5px}
+  .rxportal .acts button{padding:8px 6px;font-size:12.5px}.rxportal .tab{min-width:240px}
+}
+/* one tap to call 211, under HeatCare's reply on Rosa's phone */
+/* "Press Next event": up and to the left of the button, on a slant, its point at the button's corner */
+.guide-tip.ul{rotate:-5deg;transform-origin:100% 100%}
+.guide-tip.ul::before{right:-6px;bottom:7px;top:auto;left:auto}
+@media (prefers-reduced-motion:no-preference){ .guide-tip.ul.nudge{animation:tipnudgeul 2.4s ease-in-out infinite} }
+@keyframes tipnudgeul{0%,60%,100%{translate:0 0}30%{translate:6px 6px}}
+/* ---- the sky keeps the scene; the day lives in a quiet chip in the top bar ------------------------------- */
+/* the weather card is back on the stage (Dec 7), with a paper clock; the top-bar chip stays too */
+#next-sub{display:none}
+.daychip{display:flex;align-items:center;gap:10px;margin-left:auto;color:#aab4c6;font:500 13px/1 var(--ui);padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);white-space:nowrap;transition:box-shadow .6s ease,border-color .6s ease}
+.daychip b{color:#e9edf5;font-weight:600}
+.daychip .lv{font-weight:700}
+.daychip .dots{display:flex;gap:5px;align-items:center}
+.daychip .dots i{width:7px;height:7px;border-radius:50%;opacity:.55}
+.daychip .dots i.now{width:11px;height:11px;opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.daychip .dc-next{display:inline-block;max-width:0;overflow:hidden;opacity:0;color:#9fe3de;transition:max-width .5s cubic-bezier(.2,.8,.2,1),opacity .35s ease,padding .5s ease}
+.daychip .dc-next b{color:#d9f6f4}
+.daychip.open .dc-next{max-width:520px;opacity:1;padding-left:10px;border-left:1px solid rgba(255,255,255,.15)}
+.daychip.open{border-color:rgba(143,211,207,.55);box-shadow:0 0 14px rgba(143,211,207,.35)}
+.daychip.arrive{animation:chiparrive 1.1s ease-out}
+@keyframes chiparrive{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5);border-color:rgba(255,255,255,.6)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+/* the day title shrinks up into the chip */
+.daycard.settle b,.daycard.settle span{transition:transform .55s cubic-bezier(.5,0,.2,1),opacity .55s ease;transform:translate(var(--to-x),var(--to-y)) scale(.18);opacity:0}
+.daycard.settle{background:transparent;transition:background .4s ease}
+@media (prefers-reduced-motion:reduce){.daychip .dc-next{transition:none}.daycard.settle b,.daycard.settle span{transform:none;transition:opacity .2s}}
+/* setup: while Dana's phone has the screen, the stage is put away entirely (no half-seen box off to one side);
+   it fades back in when her phone docks */
+#scenewrap{transition:opacity .7s ease}
+body.dana-first #scenewrap{opacity:0}
+/* the top bar never wraps: the chip gives way first (Dec 7 audit at 1280) */
+header.top{flex-wrap:nowrap}
+header.top .daychip{min-width:0;flex-shrink:1;overflow:hidden}
+.daychip .dc-next{text-overflow:ellipsis;white-space:nowrap}
+.daychip.open .dc-next{max-width:min(520px,calc(100vw - 960px))}
+@media (max-width:1420px){header.top #sim-note,header.top .scen .sep{display:none}}
+/* a new day: the page dims, the night passes under the dim, the new day lights up (Dec 7 fix 6) */
+#book{transition:filter .6s ease}
+#book.dusk{filter:brightness(.28) saturate(.7)}
+/* the ending screen: a sheet of card stock over the dimmed stage. Picture in the middle on a cut mat with two
+   strips of tape, what happened on the left, what HeatCare did on the right, the path played as paper tags below */
+dialog.ending{position:fixed;inset:clamp(12px,2vw,26px);width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;border-radius:3px;
+  box-sizing:border-box;padding:clamp(14px,1.6vw,24px) clamp(18px,2vw,30px);background:var(--paper-fibre);box-shadow:var(--paper-lift);color:#2c2118;font-family:var(--ui);overflow:hidden}
+dialog.ending[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(10px,1.2vw,16px);animation:e-in .45s cubic-bezier(.3,1.3,.5,1)}
+@keyframes e-in{from{opacity:0;transform:translateY(18px) scale(.985)}}
+dialog.ending::backdrop{background:rgba(4,6,14,.62)}
+dialog.ending h1{margin:0;font:800 clamp(22px,2.3vw,34px)/1.15 var(--stage)}
+dialog.ending h2{margin:0 0 8px;font:800 12px/1 var(--ui);text-transform:uppercase;letter-spacing:.08em;color:#8a7766}
+.e-top{display:flex;align-items:center;gap:16px}
+.e-stamp{flex:none;display:grid;place-items:center;width:clamp(58px,5vw,76px);height:clamp(58px,5vw,76px);border-radius:50%;background:#f3c548;rotate:-10deg;padding:6px;box-sizing:border-box;
+  box-shadow:0 0 0 3px #fbf6ec,0 0 0 4.5px #c9a443,0 6px 12px -4px rgba(40,22,10,.5);font:800 clamp(10px,.8vw,12px)/1.05 var(--stage);text-align:center;text-transform:uppercase;letter-spacing:.04em}
+dialog.ending[open] .e-stamp{animation:e-stamp .5s cubic-bezier(.3,1.6,.5,1) .35s both}
+@keyframes e-stamp{from{transform:scale(1.8);opacity:0}}
+.e-count{margin:0 0 0 auto;font:600 13px/1.2 var(--ui);color:#7a6656;white-space:nowrap}
+.e-mid{display:grid;grid-template-columns:minmax(220px,21%) minmax(0,1fr) minmax(220px,21%);gap:clamp(14px,1.6vw,26px);min-height:0;align-items:center}
+.e-card{background:#fffdf8;border-radius:3px;padding:14px 16px;box-shadow:0 1px 0 #d8c8ad,0 8px 16px -8px rgba(40,22,10,.45);max-height:100%;overflow:auto;box-sizing:border-box}
+.e-card.hc{box-shadow:inset 4px 0 0 #8fd3cf,0 1px 0 #d8c8ad,0 8px 16px -8px rgba(40,22,10,.45)}
+.e-card.hc h2{color:#1e6e6b}
+.e-rows,.e-did,.e-tags{margin:0;padding:0;list-style:none}
+.e-rows{display:grid;gap:9px}
+.e-rows li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font:500 15px/1.35 var(--ui);color:#4a3d31}
+.e-rows .who-ic{width:30px;height:30px;border-radius:50%}
+.e-rows p{margin:0}.e-rows b{color:#2a1f17}.e-rows li.main p{color:#2a1f17;font-weight:700}
+.e-rows time{display:block;font:600 12px/1.2 var(--ui);color:#8a7766}
+.e-other{margin:12px 0 0;font:italic 500 14px/1.4 var(--ui);color:#7a6656}
+.e-did{display:grid;gap:9px}
+.e-did li{position:relative;padding-left:18px;font:500 15px/1.35 var(--ui);color:#2a1f17}
+.e-did li::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:8px;border-radius:50%;background:#8fd3cf;box-shadow:0 0 0 1.5px #1e6e6b}
+.e-without{margin:12px 0 0;padding-top:10px;border-top:1px dashed #d9ccb8;font:italic 500 14px/1.4 var(--ui);color:#7a6656}
+.who-ic.heatcare,.who-ic.police{display:grid;place-items:center;border-radius:50%}
+.who-ic.heatcare{background:#1b2338}.who-ic.heatcare::before{content:"";width:40%;height:40%;border-radius:50%;background:#8fd3cf;box-shadow:0 0 8px #8fd3cf}
+.who-ic.police{background:#2f5fa8}.who-ic.police::before{content:"";width:46%;height:46%;background:#fbf6ec;clip-path:polygon(50% 0,100% 20%,85% 85%,50% 100%,15% 85%,0 20%)}
+/* the picture */
+.e-pic{margin:0;display:grid;justify-items:center;align-content:center;gap:10px;min-height:0;height:100%}
+.e-mat{position:relative;background:#fffdf8;padding:clamp(8px,.8vw,12px);box-shadow:0 1px 0 #d8c8ad,0 12px 22px -10px rgba(40,22,10,.55),0 3px 8px rgba(40,22,10,.15);rotate:-.4deg;
+  width:min(100%,calc((100dvh - 2 * clamp(12px,2vw,26px) - 300px) * 16 / 9));box-sizing:border-box}
+.e-mat::before,.e-mat::after{content:"";position:absolute;z-index:2;width:90px;height:22px;background:linear-gradient(90deg,rgba(0,0,0,.05),transparent 12%,transparent 88%,rgba(0,0,0,.05)),rgba(238,226,196,.88);box-shadow:0 1px 2px rgba(40,22,10,.2)}
+.e-mat::before{left:-24px;top:10px;rotate:-38deg}.e-mat::after{right:-24px;top:10px;rotate:38deg}
+.e-frame{display:none;aspect-ratio:16/9}.e-frame.on{display:block;animation:e-fade .8s ease}
+@keyframes e-fade{from{opacity:0}}
+.e-frame img{display:block;width:100%;height:100%;object-fit:cover}
+.e-ph{height:100%;display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(135deg,#efe5d2 0 14px,#f6eedf 14px 28px);outline:2px dashed #c7b598;outline-offset:-10px;color:#8a7766;font:600 14px/1.4 var(--ui)}
+.e-ph b{display:block;font:800 18px/1.3 var(--stage);color:#5a4636}
+.e-tabs{display:flex;gap:8px;justify-content:center}
+.e-tab{font:600 13px/1.2 var(--ui);padding:7px 12px;border-radius:999px;border:1.5px solid #b9a689;background:#fffdf8;color:#5a4636;cursor:pointer}
+.e-tab.on{background:#2c2118;border-color:#2c2118;color:#fff}
+/* the path played */
+.e-tags{position:relative;display:flex;width:fit-content;max-width:100%;box-sizing:border-box;gap:clamp(8px,1vw,14px);align-items:stretch;padding-top:4px}
+.e-tags::before{content:"";position:absolute;left:10px;right:10px;top:20px;border-top:2px dashed #b9a689}
+.e-tags li{position:relative;flex:1 1 0;min-width:0;max-width:230px;background:#fffdf8;border-radius:3px;padding:7px 9px 8px;box-shadow:0 1px 0 #d8c8ad,0 5px 10px -6px rgba(40,22,10,.45);font:500 13px/1.3 var(--ui);color:#4a3d31}
+.e-tags li:nth-child(odd){rotate:-.7deg}.e-tags li:nth-child(even){rotate:.6deg}
+.e-tags .h{display:flex;align-items:center;gap:6px;font:700 12px/1 var(--ui);color:#8a7766;margin-bottom:4px}
+.e-tags .who-ic{width:20px;height:20px;border-radius:50%}
+.e-tags li.hcs{box-shadow:inset 0 3px 0 #8fd3cf,0 1px 0 #d8c8ad,0 5px 10px -6px rgba(40,22,10,.45)}
+.e-tags li.last{background:#fff3c9;font-weight:700;color:#2a1f17}
+.e-btns{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin:0}
+dialog.ending .ctl{background:#fff;color:#2c2118;border:2px solid #2c2118}
+dialog.ending .ctl.primary{background:#2c2118;color:#fff}
+@media (prefers-reduced-motion:reduce){dialog.ending[open],dialog.ending[open] .e-stamp,.e-frame.on{animation:none}}
+/* the closing card: the two of them in one hospital room, when both were found by police */
+dialog#closing{width:min(44rem,calc(100vw - 32px))}
+.closing-pic{height:auto}.closing-pic .e-mat{width:min(100%,calc((100dvh - 470px) * 16 / 9))}
+
+/* a tip under its target (the tablet's button; a card whose side has Dana's phone): the arrow points up */
+.guide-tip.d::before{top:-6px;left:calc(50% - 7px)}
+.guide-tip.d.dr::before{left:auto;right:28px}
+/* the ending screen on a short window: the two side cards keep every line in view */
+@media (max-height:780px){
+  .e-rows,.e-did{gap:6px}
+  .e-rows li,.e-did li{font-size:13.5px;line-height:1.3}
+  .e-rows li{grid-template-columns:24px 1fr;gap:8px}.e-rows .who-ic{width:24px;height:24px}
+  .e-card{padding:10px 13px}
+  .e-other,.e-without{margin-top:8px;font-size:13px}
+}
+body.beatup #btn-turn{pointer-events:none;opacity:.35}
+.e-note{margin:10px 0 0;padding:8px 10px;border-radius:4px;background:rgba(143,211,207,.18);font:600 13.5px/1.4 var(--ui);color:#24413f}
+
+#hclock .hc-face{fill:#f6efe0;stroke:#d8c9ae;stroke-width:3;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+#hclock .hc-rim{fill:none;stroke:rgba(90,58,40,.18);stroke-width:1.5;stroke-dasharray:3 4}
+#hclock .hc-ticks line{stroke:#5a3a28;stroke-width:4;stroke-linecap:round}
+#hclock .hc-hand{stroke:#2c2118;stroke-linecap:round}
+#hclock .hc-hand.h{stroke-width:9}
+#hclock .hc-hand.m{stroke-width:6}
+#hclock .hc-pin{fill:#c4452f}
+/* Dana's choice is back on the ground (user, Dec 7: easier to find); the sky version is kept in the Dec 7 notes */
+
+/* Before the heat (Dec 7): HeatCare's draft heat notes, reviewed and approved by the pharmacist */
+.rxpill.review{background:#eef8f7;color:#1e6e6b;box-shadow:inset 0 0 0 1px #bfe6e3}
+.rxportal .pbody.review{flex-direction:column;background:#f6f7f9;overflow:hidden}
+.rxportal .prev{flex:1;overflow:auto;padding:14px 22px;display:flex;flex-direction:column;gap:12px;min-height:0;max-width:980px;width:100%;margin:0 auto;box-sizing:border-box}
+.rxportal .prev .dhead{background:#fff;border:1px solid #e4e8ee;border-radius:10px;padding:12px 16px}
+.rxportal .prev .dhead .meds{margin-top:7px}
+.rxportal .pwhy.notes h4{font-size:14px}
+.rxportal .rvbadge{margin-left:auto;font:600 11.5px/1 var(--ui);color:#1e6e6b;background:#fff;border:1px solid #8fd3cf;border-radius:999px;padding:4px 9px}
+.rxportal .nrows{display:grid;gap:7px;margin:4px 0 8px}
+.rxportal .nrow{display:grid;grid-template-columns:110px 1fr;gap:10px;background:#fff;border:1px solid #d7eeec;border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.4}
+.rxportal .nrow b{font-weight:700;color:#8a4b00;text-transform:capitalize}
+.rxportal .pwhy .always{font-size:12.5px;color:#4a5566;margin:0}
+.rxportal .acts-sug{background:#fff;border:1px solid #e4e8ee;border-radius:10px;padding:11px 14px}
+.rxportal .sug{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}
+.rxportal .sug li{display:grid;grid-template-columns:130px 1fr;gap:10px}
+.rxportal .sug time{color:#1e6e6b;font-weight:600}
+.rxportal .pact.approve{display:flex;justify-content:center}
+.rxportal .pact.approve .go{min-width:320px;padding:12px 18px;font-size:14px}
+@media (max-width:1300px){
+  .rxportal .prev{padding:10px 16px;gap:9px}.rxportal .nrow{padding:6px 10px;font-size:12.5px}.rxportal .pwhy.notes p{margin:4px 0 6px}
+}
+
+/* camera shots (Dec 7): close shots have less sky, so the scene's caption goes up to the top edge, clear of the people */
+body.cam-close .scenecard.low{top:3%;transition:top .9s cubic-bezier(.4,0,.2,1),opacity .4s,scale .4s}
+
+#btn-turn.gone{display:none}                               /* until both stories have ended (Dec 7) */
+
+/* Every guide tip has a dark edge (it reads on white pages too: the pharmacy's page, Dana's app) and breathes with the
+   orb and the frame (--hcb): a slow glow and the slightest swell, never a blink (Dec 7). The arrow keeps the edge on
+   its two outer sides. Only left/top move smoothly: the breath is set every frame and must not lag behind. */
+.guide-tip{border:2px solid #0f3b39;transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 calc(8px + 10px * var(--hcb)) calc(1px + 3px * var(--hcb)) rgba(143,211,207,calc(.3 + .45 * var(--hcb)))}
+@media (prefers-reduced-motion:no-preference){.guide-tip{scale:calc(1 + .02 * var(--hcb))}}
+.guide-tip::before{box-sizing:border-box;width:15px;height:15px;border:0 solid #0f3b39}
+.guide-tip.l::before{right:-9px;top:calc(50% - 7.5px);border-width:2px 2px 0 0}
+.guide-tip.r::before{left:-9px;top:calc(50% - 7.5px);border-width:0 0 2px 2px}
+.guide-tip.u::before{bottom:-9px;border-width:0 2px 2px 0}
+.guide-tip.d::before{top:-9px;left:calc(50% - 7.5px);border-width:2px 0 0 2px}
+.guide-tip.d.dr::before{left:auto;right:28px}
+.guide-tip.ul::before{right:-9px;bottom:7px;border-width:2px 2px 0 0}
+@media (prefers-reduced-motion:reduce){.guide-tip{transition:none}}
+
+/* ---- HeatCare's logo (Human-Bridge H) ------------------------------------------------------------------------ */
+/* the word in the top bar and on the opening card is the logo itself; the bar does not grow */
+.word.logo{gap:0}
+.word.logo::before{content:none}
+.word.logo img{display:block;height:30px;width:auto}
+.story .word.logo img{height:clamp(34px,4.6vmin,52px)}
+.story:not(.cine) .word.logo .lg-light,.story.cine .word.logo .lg-dark{display:none}
+/* HeatCare's avatar on the phones: the logo's round icon. The slot keeps its size; the rings are drawn around it */
+.av.hcav{position:relative;background:none!important;display:inline-grid;place-items:center;flex:none;isolation:isolate;overflow:visible}
+.hcav-disc{position:relative;z-index:3;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#141b21;
+  box-shadow:0 0 0 1.5px rgba(143,211,207,.55),0 4px 14px rgba(0,0,0,.35)}
+.hcav-disc img{width:64%;height:auto;display:block;translate:-.4% 0} /* centred on the two bars, not on the whole mark */
+.hcav-ring{position:absolute;inset:-7%;border-radius:50%;border:2px solid var(--hc);box-shadow:0 0 12px rgba(143,211,207,.42);z-index:1;pointer-events:none;opacity:0}
+.hcav-frame{position:absolute;inset:-6%;border-radius:50%;border:1.5px solid rgba(143,211,207,.72);box-shadow:0 0 14px rgba(143,211,207,.32),inset 0 0 7px rgba(143,211,207,.22);z-index:2;pointer-events:none}
+/* ringing: calm ripples going out, the ring breathing */
+.hcav[data-call-state="ringing"] .hcav-ring.r1{animation:hcavOut 2.5s cubic-bezier(.22,.61,.36,1) infinite}
+.hcav[data-call-state="ringing"] .hcav-ring.r2{animation:hcavOut 2.5s cubic-bezier(.22,.61,.36,1) 1.25s infinite}
+.hcav[data-call-state="ringing"] .hcav-frame{animation:hcavBreathe 2.5s ease-in-out infinite}
+@keyframes hcavOut{0%{transform:scale(1);opacity:.82}65%{opacity:.32}100%{transform:scale(1.36);opacity:0}}
+@keyframes hcavBreathe{0%,100%{transform:scale(1);opacity:.78}50%{transform:scale(1.045);opacity:1}}
+/* speaking: a gentle pulse with the voice */
+.hcav[data-call-state="speaking"] .hcav-ring.r1{inset:-12%;animation:hcavVoiceA 1.7s ease-in-out infinite}
+.hcav[data-call-state="speaking"] .hcav-ring.r2{inset:-20%;border-width:1.3px;animation:hcavVoiceB 1.7s ease-in-out .35s infinite}
+.hcav[data-call-state="speaking"] .hcav-frame{border-color:rgba(143,211,207,.92);animation:hcavSpeak 1.7s ease-in-out infinite}
+@keyframes hcavVoiceA{0%,100%{transform:scale(.96);opacity:.58}45%{transform:scale(1.07);opacity:.88}72%{transform:scale(1.01);opacity:.66}}
+@keyframes hcavVoiceB{0%,100%{transform:scale(.95);opacity:.24}50%{transform:scale(1.09);opacity:.46}}
+@keyframes hcavSpeak{0%,100%{transform:scale(1)}45%{transform:scale(1.03)}}
+/* idle (texts): one still ring */
+.hcav[data-call-state="idle"] .hcav-ring{display:none}
+.hcav[data-call-state="idle"] .hcav-frame{inset:-4%;border-color:rgba(30,110,107,.4);box-shadow:none}
+.hcav[data-call-state="idle"] .hcav-disc img{width:76%}
+@media (prefers-reduced-motion:reduce){
+  .hcav-ring,.hcav-frame{animation:none!important}
+  .hcav[data-call-state="ringing"] .hcav-ring.r1,.hcav[data-call-state="speaking"] .hcav-ring.r1{inset:-14%;transform:none;opacity:.46}
+  .hcav[data-call-state="ringing"] .hcav-ring.r2,.hcav[data-call-state="speaking"] .hcav-ring.r2{inset:-23%;transform:none;opacity:.22}
+}
+
+/* ---- Setup: a painting of Dana in Chicago beside her phone (Dec 7) -------------------------------------------- */
+/* Her phone stays where it is for the whole story (no move to the middle); the painting takes the stage's place. */
+.setup-pic{margin:0;display:grid;place-items:center;pointer-events:none;z-index:6;position:fixed;left:var(--sp-l,360px);right:24px;top:var(--sp-t,128px);bottom:18px;
+  visibility:hidden;transition:visibility 0s 1.1s}
+body.dana-first .setup-pic,body.pairing .setup-pic{visibility:visible;transition:none}
+body.dana-first #col-dana{transform:none}
+/* Put down: flat beside the phone. When setup is done it is peeled off (below); before setup it is not there. */
+.sp-card{position:relative;height:84%;aspect-ratio:1200/896;max-width:100%;transform-origin:50% 0;translate:0 -4%;rotate:-1.4deg;
+  opacity:0;box-shadow:0 2px 0 #cfc5b2,0 26px 50px rgba(0,0,0,.55);transition:none}
+body.dana-first .sp-card{opacity:1;transition:opacity .3s ease .1s}
+/* while it is peeled, HeatCare's light and its hints wait: the street is seen first */
+body.lifting .guide,body.lifting .hc-orb,body.lifting .hc-frame,body.lifting .hc-comet{display:none}
+.sp-peel,.sp-frontw,.sp-front{position:absolute;inset:0}
+/* Lifting it off: the card's own shadow becomes the sheet's (it follows the cut edge). The lifted part is strips of the
+   same sheet (.sp-strip) and, where it has turned over, of its plain back (.sp-bk); their shadow is .sp-shs. */
+.setup-pic.peeling{visibility:visible;transition:none}
+.setup-pic.peeling .sp-card{opacity:1;transition:none;box-shadow:none}
+.setup-pic.peeling .sp-frontw{filter:drop-shadow(var(--pl-x,0) var(--pl-y,22px) var(--pl-b,26px) rgba(0,0,0,.5))}
+.sp-peel{transform-origin:62% 38%;will-change:transform}
+.sp-strips,.sp-strip,.sp-bk,.sp-sheen,.bk-sheet{position:absolute;inset:0;pointer-events:none}
+.sp-strip,.sp-bk{transform-origin:0 0}
+.sp-shs{position:absolute;pointer-events:none}
+.sp-strip .sp-glow{animation:none}
+.bk-sheet,.bk-tag{background-color:#f6f1e6;background-image:var(--paper-fibre)}
+.bk-tag{position:absolute}
+.bk-lit{position:absolute;inset:0;pointer-events:none}
+/* until the corner is up the dark wall stays behind the print; then the street fades in under it */
+body.wallhold #scenewrap{opacity:0}
+.sp-img{position:absolute;inset:0;overflow:hidden}
+.sp-img img{display:block;width:100%;height:100%;object-fit:cover}
+/* the painted phone answers the real one: a warm light that breathes, and brightens once at each tap */
+.sp-glow{position:absolute;left:55.6%;top:58.4%;width:26%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,206,128,.75) 0,rgba(255,190,100,.32) 34%,rgba(255,180,90,0) 68%);mix-blend-mode:screen;
+  opacity:.55;animation:spbreath 4.8s ease-in-out infinite}
+.setup-pic.tap .sp-glow{animation:sptap .7s ease-out}
+@keyframes spbreath{0%,100%{opacity:.4;scale:.94}50%{opacity:.7;scale:1.04}}
+@keyframes sptap{0%{opacity:1;scale:1.25}100%{opacity:.55;scale:1}}
+.sp-tag{position:absolute;left:-26px;bottom:-22px;rotate:-2.2deg;display:grid;gap:3px;padding:10px 16px 11px;background:#fbf6ea;background-image:var(--paper-fibre);color:#2a2118;
+  box-shadow:0 2px 0 #d9cdb8,0 10px 22px rgba(0,0,0,.35);font:500 15px/1.35 var(--ui);max-width:330px}
+.sp-tag b{font:700 17px/1.2 var(--ui);letter-spacing:.01em}
+.sp-tag span{text-wrap:balance}
+.sp-tape{position:absolute;width:112px;height:34px;background:rgba(236,222,180,.82);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:2}
+.sp-tape.t1{left:-34px;top:8px;rotate:-38deg}
+.sp-tape.t2{right:-34px;top:8px;rotate:36deg}
+@media (max-width:1400px){.sp-tag{font-size:13.5px;max-width:290px;padding:8px 13px 9px}.sp-tag b{font-size:15px}.sp-tape{width:92px;height:28px}}
+
+/* ---- The opening (Dec 7): title card on the closed curtain, then two taped paintings on one teal thread ---------- */
+/* 1. The title card: the logo, the line, the two buttons, one small line of small print. It sits on the curtain. */
+.story.cine.pitch.title{z-index:61;background:none;padding:4vmin;place-items:center;cursor:default}
+.story.cine.pitch.title::before{content:none}
+.story.cine.pitch.title .story-in{max-width:min(118vmin,92vw);padding:clamp(22px,3.4vmin,40px) clamp(26px,4.4vmin,52px) clamp(14px,2vmin,22px);gap:clamp(14px,2.2vmin,24px);
+  box-shadow:0 2px 0 #cfc5b2,0 30px 60px rgba(0,0,0,.6)}
+.story.cine.pitch.title .story-lines{display:none}
+.story.cine.pitch.title .story-end{gap:clamp(12px,2vmin,22px)}
+.story.cine.pitch.title .story-pitch{font-size:clamp(28px,4.4vmin,56px);max-width:none}
+.story.cine.pitch.title .word.logo img{height:clamp(28px,3.8vmin,42px)}
+.story.cine.pitch.title .story-note{font-size:clamp(11.5px,1.33vmin,15px)!important;line-height:1.35;margin-top:clamp(2px,.8vmin,10px);padding-top:10px;border-top:1px solid rgba(60,45,30,.16)}
+.story.cine.pitch.title.late .story-in{animation:capin .5s ease .85s both}       /* after a reset the curtain closes first */
+
+/* 2. Behind the curtain: Rosa in Mesa and Dana in Chicago. Dana's painting is the setup painting (.sp-card), held at
+      the right-hand place; Rosa's, the thread and the distance are this layer. Sizes hang on --u (set in stage.js). */
+.opening{position:fixed;inset:0;z-index:31;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.opening::before{content:"";position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 0,#1a2238 0,#0c1120 55%,#070a13 100%)}
+body.pairing .opening,body.pair-out .opening{opacity:1;visibility:visible;transition:none}
+body.pairing .opening{pointer-events:auto}
+:root{--u:10px;--pw:40vw;--tp-w:86px;--tp-h:26px}
+.pair-box{position:absolute;left:var(--pb-l,10vw);top:var(--pb-t,20vh);width:var(--pb-w,80vw);height:var(--pb-h,50vh)}
+.opening-top{position:fixed;inset:0;z-index:34;pointer-events:none;visibility:hidden}
+body.pairing .opening-top,body.pair-out .opening-top{visibility:visible}
+.sp2{position:absolute;left:0;top:0;margin:0;width:var(--pw);aspect-ratio:1200/896;box-shadow:0 2px 0 #cfc5b2,0 22px 44px rgba(0,0,0,.55)}
+.sp2.rosa{rotate:-1.6deg}
+.sp2 img{display:block;width:100%;height:100%;object-fit:cover}
+.sp2 .sp-tape{width:var(--tp-w);height:var(--tp-h)}
+.sp2 .sp-tape.t1{left:calc(var(--tp-w) * -.3);top:calc(var(--tp-h) * .24)}.sp2 .sp-tape.t2{right:calc(var(--tp-w) * -.3);top:calc(var(--tp-h) * .24)}
+.sp2 figcaption,.sp-name{position:absolute;background:#fbf6ea;background-image:var(--paper-fibre);color:#2a2118;box-shadow:0 2px 0 #d9cdb8,0 8px 16px rgba(0,0,0,.35);white-space:nowrap;z-index:3}
+.sp2 figcaption{top:calc(var(--u) * -1.6);left:calc(var(--u) * 7);rotate:-1.2deg;padding:calc(var(--u) * .7) calc(var(--u) * 1.5) calc(var(--u) * .8);font:700 calc(var(--u) * 1.9)/1.2 var(--ui)}
+/* Dana's name tag is on her painting, which is drawn smaller here: --ku is --u seen through that scale */
+.sp-name{top:calc(var(--ku,11px) * -1.6);right:calc(var(--ku,11px) * 7);rotate:1.4deg;padding:calc(var(--ku,11px) * .7) calc(var(--ku,11px) * 1.5) calc(var(--ku,11px) * .8);
+  font:700 calc(var(--ku,11px) * 1.9)/1.2 var(--ui);opacity:0;transition:opacity .3s ease}
+body.pairing .sp-name{opacity:1;transition:none}
+body.pairing .sp-tag{opacity:0}
+body.pairing .setup-pic,body.pair-out .setup-pic{z-index:33}
+body.pairing .sp-card{translate:var(--pp-x,0) var(--pp-y,0);scale:var(--pp-s,1);rotate:1.3deg;opacity:1;transition:none}
+/* the thread: HeatCare's teal. It starts at the lit phone in Dana's painting and ends beside Rosa as a small soft light
+   (the same light that later rests beside people on the street); the distance hangs on it. stage.js lays it (placePair). */
+.pair-at{position:absolute;left:45.6%;top:47.5%;width:0;height:0}
+.pair-thread{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:1;pointer-events:none}
+.pair-thread path{fill:none;stroke:var(--hc);stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px rgba(143,211,207,.8));stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.pair-knot{position:absolute;translate:-50% -50%;border-radius:50%;z-index:2;pointer-events:none}
+.pair-knot.k1{left:var(--kb-x,25%);top:var(--kb-y,45%);width:calc(var(--u) * 4.6);height:calc(var(--u) * 4.6);
+  background:radial-gradient(circle,#ffffff 0,#f2fffd 10%,rgba(190,238,234,.95) 19%,rgba(143,211,207,.6) 33%,rgba(143,211,207,.24) 50%,rgba(30,110,107,.1) 62%,rgba(30,110,107,0) 72%);
+  filter:drop-shadow(0 0 6px rgba(143,211,207,.55))}
+.pair-knot.k2{left:var(--ka-x,75%);top:var(--ka-y,58%);width:calc(var(--u) * 2.4);height:calc(var(--u) * 2.4);
+  background:radial-gradient(circle,rgba(242,255,253,.95) 0,rgba(143,211,207,.7) 34%,rgba(143,211,207,0) 70%)}
+.pair-tag{position:absolute;left:var(--tg-x,50%);top:calc(var(--tg-y,40%) + var(--u) * 1.1);translate:-50% 0;rotate:-2deg;padding:calc(var(--u) * .8) calc(var(--u) * 1.6) calc(var(--u) * .9);background:#fbf6ea;background-image:var(--paper-fibre);color:#2a2118;
+  font:800 calc(var(--u) * 2.2)/1.2 var(--ui);box-shadow:0 2px 0 #d9cdb8,0 8px 18px rgba(0,0,0,.4);white-space:nowrap;z-index:3}
+.pair-tag::before{content:"";position:absolute;left:50%;top:calc(var(--u) * -1.1);width:2px;height:calc(var(--u) * 1.1);background:var(--hc);translate:-50% 0}
+.pair-orb{position:fixed;left:0;top:0;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;opacity:0;offset-rotate:0deg;offset-anchor:50% 50%;
+  background:radial-gradient(circle,#ffffff 0,#f2fffd 9%,rgba(190,238,234,.95) 17%,rgba(143,211,207,.62) 30%,rgba(143,211,207,.26) 46%,rgba(30,110,107,.12) 60%,rgba(30,110,107,0) 72%);
+  filter:drop-shadow(0 0 6px rgba(143,211,207,.55))}
+/* her phone is HeatCare's during setup: the light's own teal frame (it was the old yellow follow spot's) */
+#dana-phone{transition:box-shadow .5s ease}
+body.dana-first #dana-phone{box-shadow:0 0 0 3px var(--hc),0 0 0 4.5px var(--hc-deep),0 0 46px 8px rgba(143,211,207,.42)}
+body.pairing #dana-phone,body.pair-out:not(.landed) #dana-phone{box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+  /* the curtain parts (1.45 s); the thread is drawn across, then the distance is hung on it */
+  body.pairing .pair-knot.k2{animation:pairPop .3s ease 1.05s both}
+  body.pairing .pair-thread path{animation:threadDraw .9s cubic-bezier(.5,0,.3,1) 1.2s both}
+  body.pairing .pair-knot.k1{animation:pairPop .35s ease 2s both,pairBreath 4.8s ease-in-out 2.35s infinite}
+  body.pairing .pair-tag{animation:tagDrop .45s cubic-bezier(.3,1.4,.5,1) 2.2s both}
+  /* 3. Rosa's painting drifts off; the thread gathers at Dana's end into the light; Dana's painting slides to its
+        place beside the phone and grows; the phone rises; the light lands on it (stage.js flies it) */
+  body.pair-out .opening::before{animation:pairFade .7s ease .2s both}
+  body.pair-out .sp2.rosa{animation:rosaOff .8s cubic-bezier(.5,0,.9,.5) both}
+  body.pair-out .pair-tag,body.pair-out .pair-knot.k1{animation:pairFade .25s ease both}
+  body.pair-out .pair-thread path{animation:threadGather .5s cubic-bezier(.5,0,.7,.4) both}
+  body.pair-out .pair-knot.k2{animation:pairFade .12s ease .45s both}
+  body.pair-out .sp-card{transition:translate 1.2s cubic-bezier(.6,0,.2,1) .25s,scale 1.2s cubic-bezier(.6,0,.2,1) .25s,rotate 1.2s cubic-bezier(.6,0,.2,1) .25s}
+  body.pair-out .sp-tag{animation:pairShow .4s ease 1.45s both}
+  body.pair-out #dana-side{animation:phoneRise .9s cubic-bezier(.2,.8,.2,1) .45s both}
+}
+@keyframes pairPop{from{scale:0;opacity:0}}
+@keyframes threadDraw{from{stroke-dashoffset:1}}
+@keyframes tagDrop{from{opacity:0;translate:-50% -1.2vh;rotate:-7deg}}
+@keyframes pairFade{to{opacity:0}}
+@keyframes pairShow{from{opacity:0}}
+@keyframes rosaOff{to{translate:-52vw 3vh;rotate:-8deg;opacity:0}}
+@keyframes threadGather{to{stroke-dashoffset:1}}
+@keyframes pairBreath{50%{scale:1.14;opacity:.82}}
+@keyframes phoneRise{from{translate:0 10vh;opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .sp-glow{animation:none!important}
+  .sp-card,body.dana-first .sp-card{transition:opacity .2s}
+  .setup-pic{transition:none}
+  #dana-phone{transition:none}
+}
+
+/* ---------- below 1280 px: the stage does not fit. One paper note covers everything; the page behind is inert (stage.js) ---------- */
+.narrow{display:none}
+@media (max-width:1279.98px){
+  .narrow{display:grid;place-items:center;position:fixed;inset:0;z-index:2147483000;padding:24px;box-sizing:border-box;overflow:auto;
+    background:radial-gradient(90% 70% at 50% 0,#2a1410,#0d0a09 70%)}
+  dialog,[popover]{visibility:hidden!important}          /* the top layer sits above any z-index */
+  .narrow-card{position:relative;box-sizing:border-box;width:min(520px,100%);padding:34px 30px 26px;display:grid;gap:14px;justify-items:start;
+    background:#fbf6ea;background-image:var(--paper-fibre);box-shadow:var(--paper-lift);border-radius:3px;rotate:-.6deg;color:#2c2118;font-family:var(--ui)}
+  .narrow-card img{height:34px;width:auto;display:block}
+  .narrow-card h2{margin:6px 0 0;font:700 clamp(22px,5.6vw,30px)/1.15 var(--stage);letter-spacing:-.01em}
+  .narrow-card p{margin:0;font-size:clamp(15px,3.9vw,18px);line-height:1.45}
+  .narrow-card small{font-size:13.5px;color:#6b5a4a}
+  .narrow-card small b{font-variant-numeric:tabular-nums}
+  .narrow-card .sp-tape{width:92px;height:26px}
+  .narrow-card .sp-tape.t1{left:-30px;top:6px}.narrow-card .sp-tape.t2{right:-30px;top:6px}
+}
+@media (max-width:620px){          /* a phone: the tapes stay inside the window */
+  .narrow-card .sp-tape{width:70px;height:22px}
+  .narrow-card .sp-tape.t1{left:-12px}.narrow-card .sp-tape.t2{right:-12px}
+}
+
+/* the opening card leaves with a short fade, not a cut (where the browser can animate display; elsewhere it is the cut it was) */
+@media (prefers-reduced-motion:no-preference){
+  .story{transition:opacity .32s ease,display .32s allow-discrete}
+  .story[hidden]{opacity:0;pointer-events:none}
+}

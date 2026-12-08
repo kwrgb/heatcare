@@ -1,0 +1,65 @@
+[
+  {
+    "id": "CDC-DIU",
+    "class": "Diuretic",
+    "tier": "A",
+    "effect": "Can reduce thirst and cause fluid loss, dehydration and electrolyte imbalance, with a risk of fainting and falls",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-ACE",
+    "class": "ACE inhibitor",
+    "tier": "B",
+    "effect": "Can reduce thirst and lower blood pressure, with a risk of fainting and falls",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-ARB",
+    "class": "ARB",
+    "tier": "B",
+    "effect": "Can reduce thirst and lower blood pressure, with a risk of fainting and falls",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-COMBO",
+    "class": "ACE inhibitor or ARB with a diuretic",
+    "tier": "A",
+    "effect": "CDC warns that this combination can add considerably to the danger from heat",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-APS",
+    "class": "Antipsychotic",
+    "tier": "A",
+    "effect": "Can reduce sweating and make it harder for the body to control its temperature",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-SSRI",
+    "class": "SSRI antidepressant",
+    "tier": "B",
+    "effect": "Can change how much a person sweats",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-ACH",
+    "class": "Anticholinergic antihistamine",
+    "tier": "A",
+    "effect": "Can reduce sweating and make it harder to control body temperature",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-LI",
+    "class": "Lithium",
+    "tier": "A",
+    "effect": "Can cause fluid loss and electrolyte imbalance, and can become toxic when a person is dehydrated",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  },
+  {
+    "id": "CDC-BB",
+    "class": "Beta blocker",
+    "tier": "B",
+    "effect": "Can reduce blood flow to the skin and sweating, and lower blood pressure",
+    "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html"
+  }
+]

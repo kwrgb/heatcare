@@ -1,0 +1,30 @@
+{
+  "run_at": "2026-12-07T18:08:43+00:00",
+  "provider": "cloud",
+  "text_model_id": "cloud-model-lite",
+  "prices_per_million": {
+    "list_in": 0.3,
+    "list_out": 2.5,
+    "app_estimate_in": 1.0,
+    "app_estimate_out": 6.0
+  },
+  "plan_call": {
+    "what": "plan (once per person per heat day)",
+    "calls": 1,
+    "prompt_tokens": 492,
+    "output_tokens": 73,
+    "usd_list_price": 0.00033,
+    "usd_app_estimate": 0.00093
+  },
+  "explain_call": {
+    "what": "explain, 6 medicines (once at setup)",
+    "calls": 1,
+    "prompt_tokens": 461,
+    "output_tokens": 163,
+    "usd_list_price": 0.000546,
+    "usd_app_estimate": 0.001439
+  },
+  "per_person_per_heat_day_usd_list_price": 0.00033,
+  "per_person_per_heat_day_usd_app_estimate": 0.00093,
+  "escalation_ai_calls": 0
+}

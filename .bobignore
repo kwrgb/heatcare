@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+bob-logs/recordings/
+*.mp4
+*.mov

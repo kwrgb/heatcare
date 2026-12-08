@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HeatCare">
+<meta name="theme-color" content="#f2f2f7">
+<title>HeatCare</title>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/app/app.css?v=20261205a">
+</head>
+<body class="app ios">
+<header class="app-top">
+  <span class="app-word logo"><img src="/assets/brand/logo-light.svg" alt="HeatCare"></span>
+  <span class="app-time"><span id="demo-time">Mon 09:00</span> <span class="simtag">simulated time</span></span>
+  <span class="chip src-sample" id="ai-badge" role="status">AI: sample results</span>
+</header>
+
+<main class="app-main" id="main">
+  <section id="p-today" role="tabpanel" aria-labelledby="t-today" tabindex="0"></section>
+  <section id="p-meds" role="tabpanel" aria-labelledby="t-meds" tabindex="0" hidden></section>
+  <section id="p-setup" role="tabpanel" aria-labelledby="t-setup" tabindex="0" hidden></section>
+</main>
+
+<nav class="app-tabs" role="tablist" aria-label="HeatCare">
+  <button type="button" role="tab" id="t-today" aria-controls="p-today" aria-selected="true"><span class="ico" aria-hidden="true">☀</span>Today<span class="dot" id="today-dot" hidden></span></button>
+  <button type="button" role="tab" id="t-meds" aria-controls="p-meds" aria-selected="false" tabindex="-1"><span class="ico" aria-hidden="true">✚</span>Medicines</button>
+  <button type="button" role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false" tabindex="-1"><span class="ico" aria-hidden="true">⚙</span>Setup</button>
+</nav>
+
+<div class="island" id="island" role="status" aria-live="assertive" hidden></div>
+<div id="callsheet"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module">import("/app/app.js?v=" + Date.now());</script>
+</body>
+</html>

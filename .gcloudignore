@@ -1,0 +1,24 @@
+# Files gcloud does not upload (same list as .dockerignore).
+# Keep secrets, local tools and large logs out of the image.
+.env
+.env.*
+.heatcare_usage.json
+.venv/
+.git/
+.gitignore
+.claude/
+.bob/
+.bobignore
+bob-logs/
+docs/
+tests/
+eval/labels*/
+eval/results/.progress*
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.DS_Store
+**/.DS_Store
+*.command
+CLAUDE.md
+AGENTS.md

@@ -1,0 +1,25 @@
+{
+  "note": "E4 set for explain: 20 generic names and the library ID each should get. NONE means the medicine's class is not one of the nine library entries (not that the medicine is safe in heat). Written by hand; includes the six scenario medicines.",
+  "expected": {
+    "furosemide": "CDC-DIU",
+    "hydrochlorothiazide": "CDC-DIU",
+    "spironolactone": "CDC-DIU",
+    "lisinopril": "CDC-ACE",
+    "enalapril": "CDC-ACE",
+    "losartan": "CDC-ARB",
+    "valsartan": "CDC-ARB",
+    "quetiapine": "CDC-APS",
+    "olanzapine": "CDC-APS",
+    "risperidone": "CDC-APS",
+    "sertraline": "CDC-SSRI",
+    "fluoxetine": "CDC-SSRI",
+    "diphenhydramine": "CDC-ACH",
+    "lithium": "CDC-LI",
+    "metoprolol": "CDC-BB",
+    "atenolol": "CDC-BB",
+    "metformin": "NONE",
+    "atorvastatin": "NONE",
+    "omeprazole": "NONE",
+    "simvastatin": "NONE"
+  }
+}

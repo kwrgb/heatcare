@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+bob-logs/recordings/
+eval/results/*_invalid.json
+.heatcare_usage.json
+eval/results/.progress.json
+eval/labels[0-9]*/
+eval/results/.progress_*.json

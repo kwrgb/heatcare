@@ -1,0 +1,216 @@
+{
+  "run_at": "2026-12-02T17:54:37+00:00",
+  "provider": "cloud",
+  "text_model_id": "cloud-model-lite",
+  "text_prompt_version": 1,
+  "calls_made": 3,
+  "sources": {
+    "scenario_explain": "live",
+    "plan": "live",
+    "e4_explain": "live"
+  },
+  "E2_unsupported_statements": 0,
+  "E4_class_accuracy": {
+    "correct": 20,
+    "total": 20,
+    "rows": [
+      {
+        "name": "furosemide",
+        "expected": "CDC-DIU",
+        "got": "CDC-DIU",
+        "correct": true
+      },
+      {
+        "name": "hydrochlorothiazide",
+        "expected": "CDC-DIU",
+        "got": "CDC-DIU",
+        "correct": true
+      },
+      {
+        "name": "spironolactone",
+        "expected": "CDC-DIU",
+        "got": "CDC-DIU",
+        "correct": true
+      },
+      {
+        "name": "lisinopril",
+        "expected": "CDC-ACE",
+        "got": "CDC-ACE",
+        "correct": true
+      },
+      {
+        "name": "enalapril",
+        "expected": "CDC-ACE",
+        "got": "CDC-ACE",
+        "correct": true
+      },
+      {
+        "name": "losartan",
+        "expected": "CDC-ARB",
+        "got": "CDC-ARB",
+        "correct": true
+      },
+      {
+        "name": "valsartan",
+        "expected": "CDC-ARB",
+        "got": "CDC-ARB",
+        "correct": true
+      },
+      {
+        "name": "quetiapine",
+        "expected": "CDC-APS",
+        "got": "CDC-APS",
+        "correct": true
+      },
+      {
+        "name": "olanzapine",
+        "expected": "CDC-APS",
+        "got": "CDC-APS",
+        "correct": true
+      },
+      {
+        "name": "risperidone",
+        "expected": "CDC-APS",
+        "got": "CDC-APS",
+        "correct": true
+      },
+      {
+        "name": "sertraline",
+        "expected": "CDC-SSRI",
+        "got": "CDC-SSRI",
+        "correct": true
+      },
+      {
+        "name": "fluoxetine",
+        "expected": "CDC-SSRI",
+        "got": "CDC-SSRI",
+        "correct": true
+      },
+      {
+        "name": "diphenhydramine",
+        "expected": "CDC-ACH",
+        "got": "CDC-ACH",
+        "correct": true
+      },
+      {
+        "name": "lithium",
+        "expected": "CDC-LI",
+        "got": "CDC-LI",
+        "correct": true
+      },
+      {
+        "name": "metoprolol",
+        "expected": "CDC-BB",
+        "got": "CDC-BB",
+        "correct": true
+      },
+      {
+        "name": "atenolol",
+        "expected": "CDC-BB",
+        "got": "CDC-BB",
+        "correct": true
+      },
+      {
+        "name": "metformin",
+        "expected": "NONE",
+        "got": "NONE",
+        "correct": true
+      },
+      {
+        "name": "atorvastatin",
+        "expected": "NONE",
+        "got": "NONE",
+        "correct": true
+      },
+      {
+        "name": "omeprazole",
+        "expected": "NONE",
+        "got": "NONE",
+        "correct": true
+      },
+      {
+        "name": "simvastatin",
+        "expected": "NONE",
+        "got": "NONE",
+        "correct": true
+      }
+    ]
+  },
+  "E5_banned_phrases": 0,
+  "scenario_explain": {
+    "source": "live",
+    "results": {
+      "furosemide": {
+        "id": "CDC-DIU",
+        "class": "Diuretic",
+        "tier": "A",
+        "x": "Can reduce thirst and cause fluid loss, dehydration and electrolyte imbalance, with a risk of fainting and falls",
+        "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html",
+        "checked": true
+      },
+      "lisinopril": {
+        "id": "CDC-ACE",
+        "class": "ACE inhibitor",
+        "tier": "A",
+        "x": "Can reduce thirst and lower blood pressure, with a risk of fainting and falls",
+        "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html",
+        "checked": true,
+        "tag": "CDC-COMBO",
+        "combo_note": "CDC warns that this combination can add considerably to the danger from heat."
+      },
+      "quetiapine": {
+        "id": "CDC-APS",
+        "class": "Antipsychotic",
+        "tier": "A",
+        "x": "Can reduce sweating and make it harder for the body to control its temperature",
+        "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html",
+        "checked": true
+      },
+      "metformin": {
+        "id": "NONE",
+        "class": null,
+        "tier": "none",
+        "x": "Not listed in the guidance HeatCare uses. That doesn't mean it's safe — ask her pharmacist if unsure.",
+        "cdc_url": null,
+        "checked": true
+      },
+      "atorvastatin": {
+        "id": "NONE",
+        "class": null,
+        "tier": "none",
+        "x": "Not listed in the guidance HeatCare uses. That doesn't mean it's safe — ask her pharmacist if unsure.",
+        "cdc_url": null,
+        "checked": true
+      },
+      "sertraline": {
+        "id": "CDC-SSRI",
+        "class": "SSRI antidepressant",
+        "tier": "B",
+        "x": "Can change how much a person sweats",
+        "cdc_url": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html",
+        "checked": true
+      }
+    },
+    "tier_a_count": 3,
+    "matched_count": 4
+  },
+  "scenario_matches_expected": {
+    "furosemide": true,
+    "lisinopril": true,
+    "quetiapine": true,
+    "metformin": true,
+    "atorvastatin": true,
+    "sertraline": true
+  },
+  "scenario_plan": {
+    "source": "live",
+    "push_text": "Major heat in Mesa today, with extreme heat risk level 4 coming Friday, plus 3 medicines needing extra care.",
+    "actions": [
+      "Check in on Mom to see how she is handling the heat.",
+      "Help her stay cool indoors without working AC.",
+      "Ask the doctor how to handle fluids on hot days."
+    ],
+    "tier_a_count": 3,
+    "matched_count": 4
+  }
+}
