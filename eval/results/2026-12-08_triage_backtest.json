@@ -1,0 +1,103 @@
+{
+  "what": "Pharmacy list order backtest (eval/triage_backtest.py)",
+  "run_at": "2026-12-08T23:48:52+00:00",
+  "days": 200,
+  "people_per_day": 500,
+  "seed": 7,
+  "view_at": "14:00",
+  "assumptions": {
+    "people_model": "imported from eval/escalation_sim.py (reply patterns, contact setups, POPULATION_MIX, family and neighbor behavior)",
+    "pharmacist": "looks at the list once, at 14:00, and has time for K calls (K = 5, 10, 20); no pharmacist acts before 14:00",
+    "tier_a_medicines_on_file": "0: 40%, 1: 35%, 2: 18%, 3: 7% (independent of the day's events)",
+    "heat_level_today": "Level 3 or Level 4, 50/50 per day, same for every patient that day",
+    "serious_base": "cannot_reach_phone 0.45, needs_help 0.45, unwell 0.35, ac_broken 0.20; people who are fine: 0",
+    "serious_medicines": "+0.12 per tier A medicine (CDC: these medicine types add danger in heat)",
+    "serious_level4": "+0.08 on a Level 4 day"
+  },
+  "summary": {
+    "days": 200,
+    "mean_list_length": 74.8,
+    "mean_at_risk_on_list": 33.6,
+    "mean_serious_on_list": 17.8,
+    "orders": {
+      "heatcare": {
+        "first_5_calls": {
+          "serious_reached_share": 0.166,
+          "at_risk_reached_share": 0.148,
+          "calls_to_people_who_were_fine_share": 0.003
+        },
+        "first_10_calls": {
+          "serious_reached_share": 0.294,
+          "at_risk_reached_share": 0.284,
+          "calls_to_people_who_were_fine_share": 0.044
+        },
+        "first_20_calls": {
+          "serious_reached_share": 0.476,
+          "at_risk_reached_share": 0.491,
+          "calls_to_people_who_were_fine_share": 0.174
+        },
+        "serious_mean_position_on_list": 27.5
+      },
+      "heatcare_no_meds": {
+        "first_5_calls": {
+          "serious_reached_share": 0.142,
+          "at_risk_reached_share": 0.149,
+          "calls_to_people_who_were_fine_share": 0.0
+        },
+        "first_10_calls": {
+          "serious_reached_share": 0.255,
+          "at_risk_reached_share": 0.296,
+          "calls_to_people_who_were_fine_share": 0.003
+        },
+        "first_20_calls": {
+          "serious_reached_share": 0.478,
+          "at_risk_reached_share": 0.529,
+          "calls_to_people_who_were_fine_share": 0.111
+        },
+        "serious_mean_position_on_list": 28.8
+      },
+      "flag_order": {
+        "first_5_calls": {
+          "serious_reached_share": 0.124,
+          "at_risk_reached_share": 0.149,
+          "calls_to_people_who_were_fine_share": 0.0
+        },
+        "first_10_calls": {
+          "serious_reached_share": 0.241,
+          "at_risk_reached_share": 0.292,
+          "calls_to_people_who_were_fine_share": 0.018
+        },
+        "first_20_calls": {
+          "serious_reached_share": 0.406,
+          "at_risk_reached_share": 0.468,
+          "calls_to_people_who_were_fine_share": 0.212
+        },
+        "serious_mean_position_on_list": 32.3
+      },
+      "alphabetical": {
+        "first_5_calls": {
+          "serious_reached_share": 0.062,
+          "at_risk_reached_share": 0.065,
+          "calls_to_people_who_were_fine_share": 0.562
+        },
+        "first_10_calls": {
+          "serious_reached_share": 0.127,
+          "at_risk_reached_share": 0.132,
+          "calls_to_people_who_were_fine_share": 0.554
+        },
+        "first_20_calls": {
+          "serious_reached_share": 0.263,
+          "at_risk_reached_share": 0.272,
+          "calls_to_people_who_were_fine_share": 0.542
+        },
+        "serious_mean_position_on_list": 37.8
+      }
+    }
+  },
+  "limits": [
+    "Simulation: reply patterns, behavior and the 'serious' chance are assumptions, not field data.",
+    "The medicine term helps only because 'serious' is assumed to rise with tier A medicines (CDC's premise).",
+    "One look at the list at 14:00; real pharmacists look more often and call back.",
+    "No AI call is made in ranking; the medicine count comes from labels the caregiver confirmed."
+  ]
+}

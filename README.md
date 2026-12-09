@@ -30,6 +30,20 @@ This repository holds the working demo: an interactive paper "stage" that plays 
 
 Sources: [Maricopa County Public Health, 2024 heat deaths](https://www.maricopa.gov/CivicAlerts.aspx?AID=3222) · [CDC NCHS Data Brief 334](https://www.cdc.gov/nchs/products/databriefs/db334.htm) · 70% vs 0% from 76,000 simulated heat days on the real escalation engine, for an older adult with family and a neighbor on file (simulation, not field data: method and limits in [`eval/ESCALATION-BENCHMARK.md`](eval/ESCALATION-BENCHMARK.md)) · $1 for 3,000 people = measured live cost of $0.00033 per person per heat day (1 ÷ 0.00033 ≈ 3,030).
 
+## Where AI works, and the proof
+
+**AI reads the medicines, rules rank, the pharmacist decides.** HeatCare calls a model in three places only: reading a label, matching a medicine to its CDC heat-risk class, and writing the daily plan. Check-ins, escalation and the order of the pharmacy list are fixed rules with no model call.
+
+| | Result | Baseline |
+|---|---|---|
+| Medicine labels read correctly (840 readable of 1,200 synthetic labels) | **92.5%** | dictionary lookup 40% |
+| Brand names and misspellings | **441 of 504** | 0 of 504 |
+| Hidden or blurred names left for the caregiver | **358 of 360** (2 filled in; in both the visible part is a real medicine name) | |
+| Medicines matched to the right CDC class | **20 of 20** | |
+| Pharmacy list, first 10 calls: serious cases reached (simulation) | **29%** | first-come queue 24%, unsorted 14% |
+
+Every number, its method and its limits: [`eval/AI-EVIDENCE.md`](eval/AI-EVIDENCE.md).
+
 ## Every ending is a person
 
 <p>

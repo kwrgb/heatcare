@@ -259,7 +259,7 @@ class WatsonxProvider:
     # -- one chat call ---------------------------------------------------------
 
     # The three things that differ between chat APIs. A provider for another
-    # vendor (api/providers/second.py) overrides these and _bearer only.
+    # vendor (api/providers/cloud.py) overrides these and _bearer only.
 
     def _retry_wait(self, status: int, attempt: int) -> float:
         """Seconds to wait before trying again after a 429 or 5xx reply."""

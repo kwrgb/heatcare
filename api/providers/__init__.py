@@ -5,13 +5,12 @@ api/providers/ — one interface, two implementations: watsonx and sample (§9.5
 import logging
 
 from api.providers.cloud import CloudProvider
-from api.providers.second import SecondProvider
 from api.providers.protocol import ProviderError, ProviderProtocol
 from api.providers.sample import SampleProvider
 from api.providers.watsonx import WatsonxProvider
 from api.settings import REQUIRED_FOR_WATSONX, env
 
-__all__ = ["CloudProvider", "SecondProvider", "ProviderError", "ProviderProtocol", "SampleProvider",
+__all__ = ["CloudProvider", "ProviderError", "ProviderProtocol", "SampleProvider",
            "WatsonxProvider", "get_provider"]
 
 log = logging.getLogger("heatcare.providers")
@@ -20,7 +19,6 @@ log = logging.getLogger("heatcare.providers")
 # Providers for another vendor's API, chosen with HEATCARE_PROVIDER=<name>.
 OTHER_PROVIDERS = {
     "cloud": (CloudProvider, "CLOUD_API_KEY"),
-    "second": (SecondProvider, "SECOND_API_KEY"),
 }
 
 

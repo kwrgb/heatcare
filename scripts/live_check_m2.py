@@ -11,7 +11,7 @@ reply is too long and is retried once:
   3. explain for the 20 names in eval/explain_expected.json (E4)
 
 Set up a live provider first (in .env; see .env.example): watsonx.ai, or
-HEATCARE_PROVIDER=second with SECOND_API_KEY. pytest never runs this script.
+HEATCARE_PROVIDER=cloud with CLOUD_API_KEY. pytest never runs this script.
 
 A results file is written to eval/results/ only when all three answers came
 from the live model. If a call fails, nothing is written, so a failed run can

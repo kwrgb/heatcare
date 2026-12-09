@@ -286,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--server", help="URL of a running server; default is an in-process app")
     parser.add_argument("--expected", default=str(EXPECTED_PATH),
                         help="the label set to run (default eval/expected.json; eval/expected_1000.json is the large set)")
-    parser.add_argument("--provider", choices=("sample", "watsonx", "second", "cloud"),
+    parser.add_argument("--provider", choices=("sample", "watsonx", "cloud"),
                         help="provider for this run (in-process only; default: HEATCARE_PROVIDER)")
     parser.add_argument("--model", help="vision model ID for this run (in-process only)")
     parser.add_argument("--resume", action="store_true",
@@ -323,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
             os.environ.pop("HEATCARE_PROVIDER", None)       # watsonx is the default when its settings exist
         if args.model:
             chosen = os.environ.get("HEATCARE_PROVIDER", "").lower()
-            names = {"second": "SECOND_VISION_MODEL_ID", "cloud": "CLOUD_VISION_MODEL_ID"}
+            names = {"cloud": "CLOUD_VISION_MODEL_ID"}
             os.environ[names.get(chosen, "WATSONX_VISION_MODEL_ID")] = args.model
         from fastapi.testclient import TestClient
         from api.main import create_app
