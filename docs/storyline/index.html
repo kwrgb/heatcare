@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HeatCare · Every path through the story</title>
+<title>HeatCare · Endings collection</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Every path through the HeatCare demo story: who HeatCare asks, in what order, and how each path ends.">
 <style>
@@ -146,6 +146,81 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
 .nav button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--rule);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
 .nav button:hover{border-color:var(--ink)}
 
+
+/* ===== unlock redesign (Dec 9) ===== */
+.hero{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-top:26px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--help)}
+.hero h1{margin:6px 0 8px}
+.hero h1 em{font-style:normal;color:var(--teal-d)}
+.notdemo{font-size:17px;color:var(--muted);margin:0}
+.notdemo b{color:var(--ink)}
+.play{display:flex;flex-direction:column;align-items:center;gap:6px}
+.play a{display:inline-flex;align-items:center;gap:10px;background:var(--teal-d);color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:15px 30px;border-radius:999px;box-shadow:0 2px 0 #124c4a,0 10px 22px rgba(30,110,107,.28)}
+.play a:hover{background:#17595a}
+.play a:focus-visible{outline:3px solid var(--teal-l);outline-offset:3px}
+.play a .tri{width:0;height:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.play small{color:var(--muted);font-size:13px}
+.meter{display:flex;align-items:center;gap:12px;margin-top:14px}
+.meter .track{flex:0 0 260px;height:10px;border-radius:5px;background:#e6dac4;overflow:hidden}
+.meter .fill{height:100%;background:linear-gradient(90deg,var(--teal-l),var(--teal));border-radius:5px}
+.meter span{font-size:14px;color:var(--muted)}
+
+/* A: collection board */
+.board{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.shelf{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px 16px 16px;box-shadow:var(--shadow)}
+.shelf h2{display:flex;align-items:baseline;justify-content:space-between;font-size:20px;margin:0 0 12px}
+.shelf h2 span{font:600 14px var(--sans);color:var(--muted)}
+.slots{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px}
+.slots .end{width:auto}
+.slots .end b{font-size:14px}
+.slots .wide{grid-column:1/-1;flex-direction:row}
+.slots .wide .pic{width:34%;aspect-ratio:auto}
+.slots .wide .txt{border-top:0;border-left:4px solid #d9ccb6;flex:1}
+/* card back: a real paper card, not a greyed button */
+.end.back{cursor:default;box-shadow:0 1px 0 #e4d6bf;border:1px solid #cdbd9f;background:#f7efdf}
+.end.back:hover{transform:none;box-shadow:0 1px 0 #e4d6bf}
+.end.back .pic{background:#efe3cc;display:flex;align-items:center;justify-content:center;position:relative}
+.end.back .pic::after{content:"";position:absolute;inset:6px;border:1.5px solid #d8c7a8;border-radius:6px;background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(184,164,128,.16) 9px 10px)}
+.end.back .pic .q{position:relative;z-index:1;font:700 40px Georgia,serif;font-style:normal;color:#b3a287}
+.end.back .txt{border-top:4px solid #d9ccb6}
+.end.back .tone{color:#8a7f73}
+.end.back b{color:#8a7f73}
+.end.back .by{font-style:italic}
+
+/* the branch chart, folded by default in A */
+details.branches{margin-top:40px;background:transparent}
+details.branches > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow)}
+details.branches > summary::-webkit-details-marker{display:none}
+details.branches > summary::before{content:"";width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(-45deg);transition:transform .2s}
+details.branches[open] > summary::before{transform:rotate(45deg)}
+details.branches > summary h2{margin:0;font-size:20px}
+details.branches > summary span{color:var(--muted);font-size:14.5px}
+details.branches > .inner{padding-top:16px}
+
+.chip.lock{border:1px solid #cdbd9f;background:#f7efdf;box-shadow:0 1px 0 #e4d6bf;padding:3px 10px 3px 3px}
+.chip.lock .mini{width:60px;height:34px;border-radius:7px;background:#efe3cc;display:flex;align-items:center;justify-content:center;outline:1.5px solid #d8c7a8;outline-offset:-4px}
+.chip.lock .mini .q{font:700 20px Georgia,serif;font-style:normal;color:#b3a287}
+
+/* unlock moment: plays once per new ending */
+.end.fresh{transform-style:preserve-3d;animation:hcflip 1s cubic-bezier(.3,.7,.3,1) var(--d,0s) both}
+.end .cover{position:absolute;inset:0;display:flex;flex-direction:column;background:#f7efdf;border-radius:10px;animation:hccover 1s step-end var(--d,0s) both;pointer-events:none}
+.end .cover .pic{aspect-ratio:16/9;background:#efe3cc;display:flex;align-items:center;justify-content:center}
+.end .cover .q{font:700 40px Georgia,serif;font-style:normal;color:#b3a287}
+.end .cover .txt{border-top:4px solid #d9ccb6;padding:9px 11px 11px}
+.end .cover .tone,.end .cover b{color:#8a7f73}
+.end.fresh::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(143,211,207,.75) 50%,transparent 70%) no-repeat;background-size:250% 100%;background-position:120% 0;animation:hcsweep .9s ease-out calc(var(--d,0s) + .55s) both}
+.newtag{position:absolute;right:6px;top:6px;background:var(--teal-d);color:#fff;font-size:11.5px;font-weight:700;border-radius:4px;padding:1px 7px;box-shadow:0 0 8px 2px rgba(143,211,207,.8)}
+.newpill{font-size:13px;font-weight:700;color:var(--teal-d);background:var(--teal-bg);border-radius:999px;padding:2px 10px}
+@keyframes hcflip{0%{transform:rotateY(0)}45%{transform:rotateY(90deg) scale(1.04)}55%{transform:rotateY(90deg) scale(1.04)}100%{transform:rotateY(0) scale(1)}}
+@keyframes hccover{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes hcsweep{from{background-position:120% 0}to{background-position:-120% 0}}
+.cast figure{position:relative}
+.cast .silfade{position:absolute;left:0;top:0;opacity:1;transition:opacity 1.2s ease .2s;z-index:1}
+.cast.revealing .silfade{opacity:0}
+.cast figure.met img:not(.silfade){opacity:0;transition:opacity 1.2s ease .2s}
+.cast.revealing figure.met img:not(.silfade){opacity:1}
+@media (prefers-reduced-motion:reduce){.end.fresh,.end.fresh::after{animation:none}.end .cover{display:none}.cast .silfade{display:none}.cast figure.met img{transition:none;opacity:1}}
+@media (max-width:1100px){.board{grid-template-columns:1fr}.hero{grid-template-columns:1fr;align-items:start}.play{align-items:flex-start}}
 @media (max-width:1100px){
   .cast{grid-template-columns:repeat(5,1fr)}
   .rules{grid-template-columns:1fr}
@@ -167,15 +242,24 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
 <main>
   <header class="top">
     <img src="img/logo-light.svg" alt="HeatCare">
-    <a class="cta" href="https://heatcare-95791861116.us-central1.run.app/stage/" target="_blank" rel="noopener">Try the live demo ↗</a>
   </header>
 
-  <h1>Every path through the story</h1>
-  <p class="lede">Thursday is the hottest day of a heat wave in Mesa, Arizona. Two older neighbors live alone. HeatCare checks on each of them, and when no one has confirmed they are OK, it asks the next person, one step at a time. Open an ending to see how the story gets there.</p>
+  <section class="hero" aria-labelledby="h1">
+    <div>
+      <span class="eyebrow">Endings collection · HeatCare demo</span>
+      <h1 id="h1"><em id="cnt">3</em> of <span id="tot">15</span> endings unlocked</h1>
+      <p class="notdemo"><b>This page is not the demo.</b> Play the demo to find the sealed endings.</p>
+      <div class="meter" aria-hidden="true"><div class="track"><div class="fill" id="fill"></div></div><span id="left">12 still sealed</span></div>
+    </div>
+    <div class="play"><a href="https://heatcare-95791861116.us-central1.run.app/stage/" target="_blank" rel="noopener"><i class="tri"></i>Play the demo</a><small>Opens in a new tab</small></div>
+  </section>
 
-  <section class="sec" aria-labelledby="map-h">
-    <h2 id="map-h">The map</h2>
-    <p class="note">Read top to bottom: HeatCare asks one person at a time. Each box is a fork, not a step everyone goes through. Every answer either ends the story (a card) or hands it down to the next person (↓).</p>
+  <div class="board" id="board" aria-label="Endings"></div>
+
+  <details class="branches" id="branches">
+    <summary><h2 id="map-h">How the story branches</h2><span>Every fork and where it leads. Sealed endings stay sealed.</span></summary>
+    <div class="inner">
+    <p class="note" style="color:var(--muted);margin:0 0 16px;max-width:50em">Read top to bottom: HeatCare asks one person at a time. Each box is a fork, not a step everyone goes through. Every answer either ends the story (a card) or hands it down to the next person (↓).</p>
     <div class="bar">
       <div role="tablist" aria-label="Street">
         <button role="tab" id="tab-rosa" aria-selected="true" aria-controls="ladder" data-street="rosa">Rosa's street</button>
@@ -192,7 +276,8 @@ dialog::backdrop{background:rgba(30,24,20,.55)}
     <div class="found" id="found" hidden></div>
     <div class="forks" id="ladder" role="tabpanel" aria-labelledby="tab-rosa"></div>
     <div class="bonus" id="bonus" hidden></div>
-  </section>
+    </div>
+  </details>
 
   <section class="sec" aria-labelledby="cast-h">
     <h2 id="cast-h">The people</h2>
@@ -292,6 +377,19 @@ var LINK = { rosa:"Only if nobody has confirmed Rosa is OK", walter:"Only if nob
 var E = window.HC_ENDINGS;
 var ALL = /[?&]all\b/.test(location.search);
 var OPEN = ["rosa_self","rosa_cooling","rosa_911"];
+var KEY = "heatcare-found";
+var FOUND = [];
+try { FOUND = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+var m = location.search.match(/[?&]found=([a-z0-9_,]+)/);
+if (m) m[1].split(",").forEach(function(id){ if (FOUND.indexOf(id) < 0) FOUND.push(id); });
+try { localStorage.setItem(KEY, JSON.stringify(FOUND)); } catch (e) {}
+var BASE = OPEN.slice();
+FOUND = FOUND.filter(function(id){ return window.HC_ENDINGS[id] && BASE.indexOf(id) < 0; });
+var SHOWN = [];
+try { SHOWN = JSON.parse(localStorage.getItem("heatcare-shown") || "[]"); } catch (e) {}
+var FRESH = FOUND.filter(function(id){ return SHOWN.indexOf(id) < 0; });
+OPEN = OPEN.concat(FOUND);
+var MARK = '<em class="q">?</em>';
 var HINT = {
   rosa_dana:"What if Dana picks up the phone herself?", rosa_elena_ok:"What if the neighbor knocks?",
   rosa_loaner:"There is more than one way to cool a house.", rosa_elena_stays:"What if Elena stays?",
@@ -307,7 +405,16 @@ var WITHOUT_W = "Without HeatCare, Walter might not have been noticed in time.";
 var ORDER = {
   rosa:["rosa_self","rosa_dana","rosa_elena_ok","rosa_cooling","rosa_loaner","rosa_911","rosa_elena_stays","rosa_pharmacist","rosa_police"],
   walter:["walter_self","walter_911","walter_pharmacist","walter_cooling","walter_loaner","walter_police","both_hospital"] };
-var SEEN = ALL ? null : {rosa:1, dana:1, elena:1, ac_worker:1, paramedic:1};
+var PEOPLE = {
+  rosa_self:["rosa"], rosa_dana:["rosa","dana"], rosa_elena_ok:["rosa","elena"], rosa_cooling:["rosa","ac_worker"],
+  rosa_loaner:["rosa","ac_worker"], rosa_elena_stays:["rosa","elena"], rosa_911:["rosa","elena","paramedic"],
+  rosa_pharmacist:["rosa","pharmacist"], rosa_police:["rosa","police","paramedic","elena"],
+  walter_self:["walter"], walter_911:["walter","paramedic"], walter_pharmacist:["walter","pharmacist"],
+  walter_cooling:["walter","ac_worker"], walter_loaner:["walter"], walter_police:["walter","police","paramedic","pharmacist","nurse"],
+  both_hospital:["rosa","walter","elena","pharmacist"] };
+function seenBy(list){ var o = {dana:1}; list.forEach(function(id){ (PEOPLE[id] || []).forEach(function(w){ o[w] = 1; }); }); return o; }
+var SEEN = ALL ? null : seenBy(OPEN);
+var SEEN0 = seenBy(OPEN.filter(function(id){ return FRESH.indexOf(id) < 0; }));
 function locked(w){ return SEEN && !SEEN[w]; }
 
 function el(tag, attrs, html){ var n = document.createElement(tag); if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]); if (html != null) n.innerHTML = html; return n; }
@@ -316,8 +423,8 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&
 function card(id){
   var e = E[id];
   if (sealed(id)) {
-    var d = el("div", {"class":"end sealed", "aria-label":"A sealed ending"});
-    d.innerHTML = '<span class="pic" aria-hidden="true">?</span><span class="txt"><span class="tone">Sealed ending</span><b>Ending ?</b><span class="by">' + esc(HINT[id] || "Play the demo to find it.") + '</span></span>';
+    var d = el("div", {"class":"end back", "aria-label":"A sealed ending"});
+    d.innerHTML = '<span class="pic" aria-hidden="true">' + MARK + '</span><span class="txt"><span class="tone">Sealed</span><b>Ending ?</b><span class="by">' + esc(HINT[id] || "Play the demo to find it.") + '</span></span>';
     return d;
   }
   var b = el("button", {"class":"end " + e.tone, type:"button", "data-id":id, "aria-haspopup":"dialog"});
@@ -333,7 +440,7 @@ function card(id){
 
 function chip(id){
   var e = E[id];
-  if (sealed(id)) return '<span class="chip lock" aria-label="A sealed ending"><span><i>🔒 Ending ?</i><b>' + esc(HINT[id] || "Play the demo to find it.") + '</b></span></span>';
+  if (sealed(id)) return '<span class="chip lock" aria-label="A sealed ending"><span class="mini">' + MARK + '</span><span><i>Sealed</i><b>' + esc(HINT[id] || "Play the demo to find it.") + '</b></span></span>';
   return '<button class="chip ' + e.tone + '" type="button" data-id="' + id + '" aria-haspopup="dialog"><img src="img/' + e.pics[0] + '.jpg" alt="" loading="lazy"><span><i>' + TONE[e.tone] + '</i><b>' + esc(e.title) + '</b></span></button>';
 }
 var street = "rosa";
@@ -430,13 +537,70 @@ if (!ALL) {
     f.querySelector("figcaption").innerHTML = "<b>?</b><span>not met yet</span>";
   });
   var drv = cast.querySelector('[data-who="ac_worker"]');
-  drv.querySelector("figcaption").innerHTML = "<b>The driver</b><span>free 211 ride</span>";
+  if (SEEN.ac_worker && OPEN.indexOf("rosa_loaner") < 0) drv.querySelector("figcaption").innerHTML = "<b>The driver</b><span>free 211 ride</span>";
+  // people met for the first time: the silhouette fades away when the cast scrolls into view
+  var newly = Object.keys(SEEN).filter(function(w){ return !SEEN0[w]; });
+  newly.forEach(function(w){
+    var f = cast.querySelector('figure[data-who="' + w + '"]'); if (!f) return;
+    f.classList.add("met");
+    var sil = el("img", {"class":"silfade", src:"img/sil/" + w + ".png", alt:""}); f.insertBefore(sil, f.firstChild);
+  });
+  if (newly.length && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { cast.classList.add("revealing"); io.disconnect(); } }); }, {threshold:.4});
+    io.observe(cast);
+  } else cast.classList.add("revealing");
 
   var n = Object.keys(E).filter(function(k){ return k !== "both_hospital"; }).length;
   F.hidden = false;
   F.innerHTML = '<b>' + OPEN.length + ' of ' + n + ' endings shown</b><span class="dots">' + Array.apply(null, Array(n)).map(function(_, i){ return '<i' + (i < OPEN.length ? ' class="on"' : '') + '></i>'; }).join("") + '</span><span>The rest stay sealed. Play the demo to find them.</span>';
 }
-if (ALL) { var tl = el("p", {"class":"note"}, 'Teammates: <a href="team-tree.html">every choice and every ending as one decision tree ›</a>'); document.getElementById("map-h").parentNode.insertBefore(tl, document.getElementById("found")); }
+if (ALL) { var tl = el("p", {"class":"note"}, 'Teammates: <a href="team-tree.html">every choice and every ending as one decision tree ›</a>'); tl.style.margin = "8px 0 0"; document.querySelector(".notdemo").after(tl); }
+var IDS = Object.keys(E).filter(function(k){ return k !== "both_hospital"; });
+var got = IDS.filter(function(k){ return !sealed(k); }).length;
+document.getElementById("cnt").textContent = got;
+document.getElementById("tot").textContent = IDS.length;
+document.getElementById("fill").style.width = (100 * got / IDS.length) + "%";
+document.getElementById("left").textContent = (IDS.length - got) + " still sealed";
+if (ALL) { document.querySelector(".eyebrow").textContent = "Teammate view · every ending open"; }
+var board = document.getElementById("board");
+function shelf(st, label){
+  var ids = ORDER[st].filter(function(k){ return k !== "both_hospital"; });
+  var n = ids.filter(function(k){ return !sealed(k); }).length;
+  var sh = el("section", {"class":"shelf", "aria-label":label});
+  sh.appendChild(el("h2", null, esc(label) + '<span>' + n + ' / ' + ids.length + '</span>'));
+  var g = el("div", {"class":"slots"});
+  ids.forEach(function(k){ g.appendChild(card(k)); });
+  if (st === "walter") { var b = card("both_hospital"); b.classList.add("wide"); if (sealed("both_hospital")) b.querySelector(".tone").textContent = "Secret ending"; g.appendChild(b); }
+  sh.appendChild(g); return sh;
+}
+  board.appendChild(shelf("rosa", "Rosa's street"));
+  board.appendChild(shelf("walter", "Walter's street"));
+  F.hidden = true;
+var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!ALL && FRESH.length) {
+  if (RM) document.querySelector(".meter").appendChild(el("span", {"class":"newpill"}, "+" + FRESH.length + " new"));
+}
+if (!ALL && FRESH.length && !RM) {
+  var base = got - FRESH.length, cnt = document.getElementById("cnt");
+  cnt.textContent = base;
+  var pill = el("span", {"class":"newpill"}, "+" + FRESH.length + " new");
+  document.querySelector(".meter").appendChild(pill);
+  FRESH.forEach(function(id, i){
+    var c = board.querySelector('.end[data-id="' + id + '"]'); if (!c) return;
+    c.classList.add("fresh"); c.style.setProperty("--d", (0.5 + i * 0.45) + "s");
+    var cv = el("span", {"class":"cover", "aria-hidden":"true"}, '<span class="pic">' + MARK + '</span><span class="txt"><span class="tone">Sealed</span><b>Ending ?</b></span>');
+    c.appendChild(cv);
+    c.querySelector(".pic").appendChild(el("span", {"class":"newtag"}, "New"));
+    var sp = c.closest(".shelf").querySelector("h2 span"), parts = sp.textContent.split(" / ");
+    sp.textContent = (Number(parts[0]) - 1) + " / " + parts[1];
+    c.addEventListener("animationend", function(ev){
+      if (ev.animationName !== "hcflip") return;
+      cnt.textContent = Number(cnt.textContent) + 1;
+      var q = sp.textContent.split(" / "); sp.textContent = (Number(q[0]) + 1) + " / " + q[1];
+    });
+  });
+}
+if (!ALL && FRESH.length) { try { localStorage.setItem("heatcare-shown", JSON.stringify(SHOWN.concat(FRESH))); } catch (e) {} }
 if (E[h] && !sealed(h)) { select(E[h].street); open(h); } else { render(); }
 })();
 </script>
