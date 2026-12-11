@@ -410,3 +410,137 @@ A person must approve or correct each one before the build step starts.
 - The choice card has the stage to itself: a phone opened by hand waits until the choice is made.
 
 **Status: decided by Claude during the audit (2026-12-08); reported to the person.**
+
+---
+
+## G-31 · What do the three numbers on Dana's "needs follow-up" card do?
+
+**Spec reference:** PRD 0.8.3 §10 (the pharmacist logs "Reached — needs follow-up"; the family is told and given places to call).
+
+**Question:** On the card "Mom's pharmacist says she needs follow-up." the pharmacy call and the two place calls (a 211 ride, the City of Mesa's AC loaner) only played a simulated call and came back to the same card. Nothing was kept, the ending was the same whatever was called, and the lead said "Call her first" although the demo has no button for calling Mom.
+
+**Decisions (the person chose this option, 2026-12-08):**
+- The card has three steps. First only the pharmacy can be called. After that call the card shows what the pharmacist told Dana (so the call has a result), and the two places open.
+- Dana calls one place, once: it is ticked and the other steps back. "I've arranged help" wakes up only then. The button stays: HeatCare cannot know how a call went, so a person says when help is arranged.
+- The place she called is the ending (cooling-center picture or AC-loaner picture) and is named in the closing line, as on the AC line and on Walter's street. No new pictures.
+- The same "one place, the other steps back" rule now holds on the card for Rosa's AC.
+- The calls are kept on the server (`extra["calls"]`, action `dana ring`), so Undo takes back one call. The upgrade engine is not touched: these are a person's actions after the engine's last word.
+
+**Status: decided with the person (2026-12-08).**
+
+---
+
+## G-32 · How does a visitor see that a call is a second call, some minutes later?
+
+**Spec reference:** PRD 0.8.3 rows 17, 18 (the request to the local contact is tried twice), the call back (tried twice), Walter's second call at 12:00.
+
+**Question:** When Elena did not pick up, the call 10 minutes later looked exactly like the first one: same screen, same line above the stage. It read as "I just hung up and it rings again" (the person, 2026-12-08). Only the small clock had changed.
+
+**Decisions:**
+- A call that follows one nobody picked up the same day carries when that was and how long ago (`pending[who]["again"]`, worked out in the demo layer from the feed; the engine is not changed).
+- Elena's phone shows the missed call as a phone lists it ("Missed call · HeatCare · 10:00") and, under the caller, "Second call · 10 minutes later". Walter's landline display gets the second line only ("Second call · 2 hours later"): a landline lists no missed calls.
+- The line above the stage is a different sentence for the second call: who did not pick up, when, and how much later this call is.
+- The same holds for all three places a call comes again: the request to Elena, the call back to Elena, Walter's 12:00 call.
+- Not done: a "10 minutes later" tag on every clock move. The eye is on the phone that opens, and a passing tag is missed (offered to the person as an option).
+
+**Status: decided with the person (2026-12-08).**
+
+---
+
+## G-33 · Where does a public link start when somebody opens it again?
+
+**Spec reference:** none (the public try-it link, one story per visitor, `HEATCARE_SESSIONS=visitor`).
+
+**Question:** The visitor's story is kept by a cookie for two hours, so opening the link again resumed in the middle of the story (the curtain opened on Rosa's text). The person expected a link to start from the beginning (2026-12-08).
+
+**Decisions (the person's choice):**
+- On a public link every opening and every reload starts at the curtain and the title card: the stage resets this visitor's story before its first draw. Progress in a story is lost on reload; that is accepted.
+- The endings found so far are kept (they are the visitor's collection, as with "Start over").
+- A shared, local demo is unchanged: a presenter's story survives a reload. `?resume` in the address opts out on a public link.
+
+**Status: decided by the person (2026-12-08).**
+
+
+---
+
+## G-34 · What do the buttons on the last ending screen lead to, and how loud is the quick setup?
+
+**Spec reference:** flow chart v5 (two streets, Rosa's then Walter's); the title card.
+
+**Question:** (1) On Walter's ending, "Try another path" replayed Rosa's Thursday, so trying Walter's other paths meant playing Rosa's story again each time (the person, 2026-12-08). Restarting only Walter's street would leave no way back to Rosa's. (2) On the title card "Use the quick setup" was a button of the same size as "Start the story", and visitors skipped the setup the person wants them to walk through.
+
+**Decisions:**
+- Walter's ending screen, which is the last screen, has three ways on: "Try another path for Walter" (the main button: only his Thursday starts again at 10:00, the stage stays on his street, Rosa's story stays as it ended), "Try another path for Rosa" (as before: back to her check-in) and "Start over" (a quiet text link at the left end of the row: it is the least wanted of the three).
+- Rosa's own ending screen is unchanged (Try another path, Continue).
+- Walter's ending is a new ending screen every time his street is played, also when it is the same ending (its key carries the number of the run).
+- The title card has one button, "Start the story". "Use the quick setup" is a small grey text link beside it: still there for a presenter, no longer an equal choice. Its words are unchanged.
+
+**Status: decided with the person (2026-12-08).**
+
+
+---
+
+## G-35 · How large are the phones on a laptop, and what does a scrolling area look like?
+
+**Spec reference:** the stage layout (Dana's phone on the left, the street on the right); the visual rules of the project (nothing covers the main actor, only real controls look like buttons).
+
+**Question:** A teammate on a Windows laptop (a window of about 1600 by 755) found Dana's phone too small during setup: the whole phone was scaled down to fit the height, so 16px text was drawn at about 8px. The same teammate saw a wide grey scrollbar, and the person asked whether to hide it: a mouse user may not know the phone scrolls (the person, 2026-12-09).
+
+**Decisions:**
+- A device gets shorter before it gets smaller. When the window is too low for the whole phone at a readable size, the phone keeps a scale of up to 0.85 and its body is cut to the room there is (never below the proportions of a 660px-tall phone; `PHONE_READ`, `PHONE_SHORT`, `STAGE_SHORT` in `web/stage/stage.js`). The same rule sizes Dana's phone in the story, the pharmacist's tablet, and Rosa's and Elena's phones on the stage. A call screen is never cut: its keys sit at the bottom.
+- During setup Dana's name chip is hidden (the line above and the tag on her painting already name her) and the clock bar, which is hidden then, takes no room, so her phone runs from the line above to the bottom of the window. Her painting keeps its size and moves right.
+- A shorter phone scrolls more, so Dana's follow-up card brings the control of its next step into view by itself.
+- No scrollbar of the operating system inside a device. With a mouse, Dana's app draws its own thin thumb that stays in view while the page is longer than the screen and can be dragged, plus a soft fade above the tab bar where more is below (`scrollCue` in `web/app/app.js`). Other scrolling areas (text threads, the tablet, the pharmacy page, sheets, ending cards) get a thin rounded bar (`web/style.css`). A real phone keeps its own scrolling.
+- The page itself was 4px taller than the window (the stage stops 14px above the clock bar, the page kept 18px below it), which drew a page scrollbar beside the stage on Windows. The page now keeps 12px.
+- While her phone rises in the opening it starts below the window; the page is clipped for that second, so no page scrollbar flashes.
+- On a low window (about 650px) a block of the pharmacy page that the guide points at could sit below the fold: the page now brings it into view once, and the reader can still scroll away.
+- Not done: dragging the page with the mouse as on a touch screen (new behaviour two days before the deadline), and a "scroll down" button (the thumb and the fade say it without a new control).
+
+**Status: decided with the person (2026-12-09, option 2 of two shown).**
+
+## G-36 · Where do the caption, the phones and the stage sit in the window?
+
+Asked by the person after build 2026-12-09b (2026-12-09): the line above the stage is not read and takes the phone's height; on a wide, low window the phone hugs the left edge with a dark gap before the stage; Rosa's and Elena's phones are still small; the collapsed rail beside the stage is an empty box.
+
+- **The caption** is in the clock bar now, in the middle of the window, at most two lines (`placeHint` in `web/stage/stage.js`). It never lies under the "Press Next event" tip: when the middle has no room it takes the room between the clock and the tip, then a smaller size. Top centre of the sky was shown as the other option and dropped: about 430px are free there, so a long sentence covers the roof, the sign or the sun. While Dana sets up, the bar is put away and the sentence stays for screen readers only.
+- **Setup**: Dana's name card is back above her phone (the same card as in the story) and the sentence is gone. The phone is 26px shorter for it at 1600x755; its text keeps its size. Phone and painting are one pair with the same margin on both sides.
+- **Story**: the phone (or its card) and the stage are one group in the middle; the group is as wide as its left column plus the picture at the height it has, so there are no dark bands beside the picture.
+- **Rosa's and Elena's phones** come down over the relay line and stop above the clock bar (about 13px text at 1600x755, was about 10px). Cost: while such a phone is open it hides the right part of the relay line (on a 1512x900 window also the last node of Rosa's own line); the line is back when the phone closes. A face or a name on the line that the phone covers or cuts in half fades out while the phone is open (half a circle beside the phone's edge read as a mistake); the line itself runs on behind the phone. The guide's tip stays above the relay line. Walter's desk phone is unchanged (its keys and words are large already).
+- **Put away**, Dana's phone and the pharmacist's tablet are a small card only as tall as what it says, not a full-height rail. Opening unfolds the device from under the card (0.4s); putting it away folds it up (0.24s) before the stage takes its room. Reduced motion: no fold.
+- **The pharmacist's face** is the woman of the ending paintings (black hair in a low bun, round gold glasses, white coat, green shirt), drawn as the same cut-paper puppet as everyone else (`web/stage/people.js`), so it changes everywhere the face is used.
+- **A tall window** (1512x900 with a phone open): the picture is as wide as the room beside the phone and cannot fill the height. The stage's box is now only as tall as the picture and sits in the middle of that height, so the choice card and the people's phones stay on the picture (with the caption gone from the top, the box had become taller than the picture and the choice card slid down over the relay line's titles).
+- Not done: filling the collapsed column with a small phone or the last message (it would pull the eye off the stage), and dropping the column for the Dana node on the relay line (too small to read as something to press).
+
+**Status: decided with the person (2026-12-09): caption at the bottom centre chosen from two mock-ups; the other five points agreed before the build.**
+
+## G-37 · Why did the opening flash, and why did the painting stutter as it was lifted?
+
+Asked by the person on the live build 2026-12-09d (2026-12-09): one or two wrong frames when HeatCare's light lands on Dana's phone in the opening, and a stutter when the painting is lifted after setup and Rosa's street comes up.
+
+- **The flash**: when the travel ended, the class that held Rosa's painting away and the dark backdrop faded out was dropped, so both came back in full for one frame and then faded with the layer (0.3s). The layer now goes at once at the end of the travel (`endPair` in `web/stage/stage.js`, `body.pair-done` in `stage.css`). The fade stays for the path without a travel (reduced motion, quick setup).
+- **The stutter**: the lifted sheet was 40 bands, each a full copy of the painting, re-cut and re-shaded every frame, with a brightness filter on every band that had turned over, while the street rises under it. What has turned right over is flat and the same for every band, so it is one piece now; 14 bands lie across the bend alone (never coarser there than before at the end of the pull), and the shade on the back is a tint in the paper, not a filter. The look is the same: checked frame by frame against the old recording (differences under one pixel at the edges).
+- Measured in the cloud (software drawing, 3D loop off): about 5 frames in the 1.26s of the lift before, 8 to 11 after. Not measured: frames on a real graphics card (the cloud has none; the browser pane on the person's Mac runs at one frame a second in the background). If it still stutters there, the next step is to start the street's rise later, which changes the tuned timing and is the person's choice.
+
+**Status: asked for and agreed by the person (2026-12-09, "fix both"); the smoothness on a real machine waits for their look.**
+
+## G-38 · Why did the title take 5 to 10 seconds, and why did the stage drop frames on a Windows laptop?
+
+Asked by the person on the live build 2026-12-09e (2026-12-10): the title card took 5 to 10 seconds to show, and the whole story dropped frames on a Windows laptop (a little on the Mac too).
+
+- **The wait**: the title card was drawn only after the whole paper theatre was built (three.js downloaded and every paper piece printed). The server also sent every file uncompressed and forbade the browser to keep any of them, so each visit downloaded about 3 MB. Now the title card comes first and the theatre is built behind the curtain. "Start the story" and the quick setup wait for it. Text files go compressed. The three.js library is kept for a week. Our own files are checked again on every load: an unchanged file costs a short "not modified" answer, never a stale copy.
+- **The frames**: the 3D picture was painted at up to 2 device pixels per CSS pixel (a retina Mac), with four full-screen effect passes and a shadow map, every frame, also while the curtain or Dana's setup covered it. Now it is painted at most at 1.5. It drops once to 1 if the picture cannot keep up (90 frames averaging over 26 ms; `?sharp` turns this off). It is not painted while covered, although the paper keeps moving, so every timing is the same as before.
+- Measured in the cloud (CPU slowed 4x, 20 Mbit/s, software drawing): the title showed after 8.4 s, now 1.3 s. A second visit took 7.7 s and 3 MB, now 0.9 s and 15 KB. Frame rate on the title page went from 4.8 to 32, on the setup page from 20 to 40 (software drawing, so read the ratios). The street itself is unchanged at a 1.25 screen and about 30% faster at 2. Screenshots of the title, setup, street and the lift are the same as before. Not measured: a real graphics card (the cloud has none).
+
+**Status: asked for and agreed by the person (2026-12-10, 开始, "test that it really helps first").**
+
+## G-39 · How does HeatCare's light get from Dana's setup to Rosa?
+
+Asked by the person (2026-12-09/10): the light is HeatCare, and during setup it is HeatCare that reads Dana's photos, so it should stay by her phone; after setup it should carry the setup to Rosa, one thing at a time, and Rosa's phone should open only once the light is beside her.
+
+- **During setup** the light waits just outside the top-right corner of Dana's phone, with a gap, so it does not read as an unread badge (`setupCorner` in `web/stage/stage.js`). The opening's flying light now ends there and the stage's light takes over in the same place (before, it melted into the phone). While HeatCare looks through her photos and reads the labels it breathes quicker and a little larger (`.hc-orb.busy`).
+- **After "Send"** (`HAND` in `stage.js`, times from the tap): the photo is lifted as before; the light leaves Dana's corner at once and glides over the sky, to the right of the heat card, then waits just above Rosa's house; Rosa's street rises under the last of the sheet (70% of the lift, was 42%), seen whole in a wide shot; the camera goes in on Rosa at 2.6s; her front wall folds down; once the wall is half down (`book.wallFold`, at about 3.9s) the light comes down and lands beside her at about 5.1s; 0.5s later (about 5.6s) her phone opens with HeatCare's text and the guide frames YES. Her phone keeps its place on the stage while hidden (`body.handing`), so the camera frames the same shot before and after it opens. A tap on the stage once the street is up skips to the end. Reduced motion: no flight, as before.
+- **Caption**: while the light travels, the caption says 🆕 "HeatCare takes Dana's setup to Rosa in Mesa." (approved by the person); Rosa's line comes with her phone.
+- **Lighter drawing** (from the performance review): the breathing value is set on the light, its frame and the guide tip only, not on the page's root (which restyled the whole page every frame); the two lights have no drop-shadow filter (a wider soft stop in their gradient instead); the tail's canvas is not cleared when nothing is on it.
+- Not measured: the real timing and frame rate on a graphics card (the cloud draws in software; the sequence was checked step by step on a stepped clock).
+
+**Status: asked for and agreed by the person (2026-12-10, option B and the additions).**

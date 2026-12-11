@@ -1,7 +1,8 @@
 // The four people of the demo as paper puppets, and their faces. One drawing for everything: the puppets on the
 // paper stage, the face on each person's device and the faces on the relay line, so the same person always looks
 // the same. Silhouettes are kept apart on purpose: Rosa's white bun and glasses, Elena's long blond hair, Dana's
-// short black bob, Walter's cap.
+// short black bob, Walter's cap. The pharmacist (A. Rivera, PharmD) is the woman of the ending paintings: black hair
+// parted at the side and tied in a low bun, round gold glasses, a white coat over a green shirt (Dec 9).
 
 const INK = "#5a3a28", CUT = "#fbf6ea";
 export const PEOPLE = {
@@ -9,7 +10,7 @@ export const PEOPLE = {
   elena:  { name: "Elena",  top: "#4f9a8c", hair: "#e9c25a", skin: "#f3cfb1", style: "long" },
   dana:   { name: "Dana",   top: "#27467f", hair: "#1c1614", skin: "#d9a079", style: "bob",  extra: "phone" },
   walter: { name: "Walter", top: "#6f7f99", hair: "#e6e6e6", skin: "#e2b494", style: "cap" },
-  pharmacist: { name: "Pharmacist", top: "#eef2f6", hair: "#3b2a20", skin: "#c68b63", style: "short", extra: "coat" },
+  pharmacist: { name: "Pharmacist", top: "#f6f7f9", hair: "#211c1e", skin: "#f1cfae", style: "lowbun", extra: "pharm" },
 };
 
 let seed = 11;
@@ -31,6 +32,7 @@ export function puppet(who, mood = 0, { hat = false } = {}) {
     // hair that falls behind the head and shoulders
     if (P.style === "long") { g.fillStyle = f(P.hair); g.beginPath(); g.roundRect(46, 56, 128, 196, [56, 56, 26, 26]); done(); }
     if (P.style === "bob") { g.fillStyle = f(P.hair); g.beginPath(); g.roundRect(48, 52, 124, 112, [58, 58, 18, 18]); done(); }
+    if (P.style === "lowbun") { g.fillStyle = f(P.hair); g.beginPath(); g.arc(58, 148, 21, 0, 7); done(); }   // the bun, low behind her ear
     g.fillStyle = f("#3d4660"); g.beginPath(); g.roundRect(70, 300, 34, 120, 14); g.roundRect(116, 300, 34, 120, 14); done();
     g.fillStyle = f(P.top); g.beginPath(); g.roundRect(52, 160, 116, 170, 46); done();
     g.fillStyle = f(P.skin); g.beginPath(); g.arc(110, 108, 56, 0, 7); done();
@@ -39,6 +41,10 @@ export function puppet(who, mood = 0, { hat = false } = {}) {
     else if (P.style === "cap") { g.roundRect(54, 52, 112, 38, 16); g.roundRect(120, 76, 66, 16, 8); }
     else if (P.style === "long") { g.arc(110, 98, 60, Math.PI * 1.0, Math.PI * 2.0); g.moveTo(52, 100); g.quadraticCurveTo(84, 92, 104, 62); g.lineTo(60, 70); }
     else if (P.style === "bob") { g.arc(110, 100, 60, Math.PI * 1.0, Math.PI * 2.0); g.rect(56, 72, 108, 22); }
+    else if (P.style === "lowbun") {              // parted at her left: one long sweep across the forehead, a short one on the other side
+      g.arc(110, 100, 59, Math.PI * 0.94, Math.PI * 2.06);
+      if (fill) { done(); g.fillStyle = P.skin; g.beginPath(); g.moveTo(63, 112); g.quadraticCurveTo(104, 104, 134, 66); g.quadraticCurveTo(150, 90, 159, 112); g.closePath(); }   // her forehead under the parting
+    }
     else g.arc(110, 100, 58, Math.PI * 1.0, Math.PI * 2.0);
     done();
   };
@@ -59,6 +65,15 @@ export function puppet(who, mood = 0, { hat = false } = {}) {
   }
   g.beginPath(); g.moveTo(84, 176); g.quadraticCurveTo(110, 196, 136, 176); g.stroke();
   if (P.extra === "glasses") { g.lineWidth = 4; g.beginPath(); g.arc(92, 116, 13, 0, 7); g.moveTo(141, 116); g.arc(128, 116, 13, 0, 7); g.moveTo(105, 116); g.lineTo(115, 116); g.stroke(); }
+  if (P.extra === "pharm") {                                       // green shirt in the coat's opening, lapels, a name bar; gold glasses
+    g.fillStyle = "#7fa66e"; g.beginPath(); g.moveTo(84, 163); g.quadraticCurveTo(110, 176, 136, 163); g.lineTo(112, 232); g.lineTo(108, 232); g.closePath(); g.fill();
+    g.strokeStyle = "#5f8553"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(110, 186); g.lineTo(110, 230); g.stroke();
+    g.strokeStyle = "#9aa8bb"; g.lineWidth = 4; g.beginPath(); g.moveTo(110, 232); g.lineTo(110, 322); g.moveTo(82, 164); g.lineTo(110, 232); g.lineTo(138, 164); g.stroke();
+    g.fillStyle = "#2f7a54"; g.fillRect(126, 244, 26, 8);
+    g.strokeStyle = "#c2942b"; g.lineWidth = 4; g.beginPath(); g.arc(92, 116, 14, 0, 7); g.moveTo(142, 116); g.arc(128, 116, 14, 0, 7); g.moveTo(106, 114); g.quadraticCurveTo(110, 110, 114, 114); g.stroke();
+    g.fillStyle = "rgba(226,120,104,.3)"; g.beginPath(); g.ellipse(78, 137, 10, 6, 0, 0, 7); g.ellipse(142, 137, 10, 6, 0, 0, 7); g.fill();
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 3;
+  }
   if (P.extra === "coat") { g.strokeStyle = "#9aa8bb"; g.lineWidth = 4; g.beginPath(); g.moveTo(110, 168); g.lineTo(110, 320); g.moveTo(80, 166); g.lineTo(110, 210); g.lineTo(140, 166); g.stroke(); g.fillStyle = "#2f7a54"; g.fillRect(124, 226, 26, 8); }
   if (P.extra === "phone") { g.fillStyle = "#1c2333"; g.beginPath(); g.roundRect(150, 190, 34, 58, 6); g.fill(); g.fillStyle = "#8ad0ff"; g.fillRect(155, 197, 24, 38); }
   if (hat) {                                                        // a straw sun hat, for going out in the heat

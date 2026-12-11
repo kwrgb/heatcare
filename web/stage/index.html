@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/stage/stage.css">
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<!-- the paper theatre and three.js start downloading with the page; they are built after the title card is up -->
+<link rel="modulepreload" href="/stage/book.js"><link rel="modulepreload" href="/vendor/three/build/three.module.js"><link rel="modulepreload" href="/vendor/three/build/three.core.js">
 </head>
 <body data-level="1">
 <!-- A cut-paper theatre curtain covers the page while it loads, then parts: four layers each side, the front first. -->
@@ -26,18 +28,13 @@
 <header class="top">
   <div class="word logo"><img src="/assets/brand/logo-dark.svg" alt="HeatCare"></div>
   <div class="scen"><strong id="scen-name">Mesa · July heat wave</strong><span class="sep"> · </span><span id="sim-note">simulated demo</span></div>
-  <span class="badge" id="ai-badge" data-mode="none" role="status">AI: not used yet</span>
+  <span class="badge" id="ai-badge" data-mode="none" role="status" hidden></span>
   <!-- the day, quietly: where the big day title settles; HeatCare's next step slides out of it for a moment -->
   <div class="daychip" id="daychip" aria-live="polite"><b id="dc-day"></b><span id="dc-temp"></span><span class="lv" id="dc-lv"></span><span class="dots" id="dc-dots" aria-hidden="true"></span><span class="dc-next" id="dc-next"></span></div>
   <button type="button" class="pm-btn" id="btn-presenter" popovertarget="presenter">⋯ Presenter</button>
 </header>
 
 <main>
-  <section class="stepline now-line" aria-live="polite">
-    <strong id="hint"></strong>
-    <span id="hint-more"></span>
-  </section>
-
   <div class="family scene-layout" id="family">
     <div class="col" id="col-dana">
       <div id="dana-side">
@@ -251,8 +248,19 @@
   <button type="button" id="rx-close" class="rx-close" hidden aria-label="Close the pharmacy view and go back to the family view">✕ Back to the family view</button>
 </main>
 
+<!-- Dana's moments (Dec 11): her phone comes forward over the dimmed stage, and this panel says what HeatCare did -->
+<div class="dfocus" id="dfocus" aria-hidden="true"></div>
+<aside class="aipanel" id="aipanel" hidden aria-live="polite">
+  <div class="ap-eb"><span class="ap-dot" aria-hidden="true"></span><span id="ap-eb"></span></div>
+  <h2 id="ap-title"></h2><p class="ap-count" id="ap-count" hidden></p>
+  <ol class="ap-steps" id="ap-steps"></ol>
+  <button type="button" class="ap-go" id="ap-go"><span id="ap-go-t"></span><i aria-hidden="true">›</i></button>
+  <small class="ap-keys" id="ap-keys"></small>
+</aside>
 <footer class="bar clockbar" id="bar">
   <div class="now" aria-live="polite"><span class="simtag">simulated clock</span><b id="clock">Mon 09:00</b></div>
+  <!-- what is happening now, as a caption in the middle of the clock bar (it was a line above the stage until Dec 9) -->
+  <p class="now-line" id="hint-line" aria-live="polite"><strong id="hint"></strong><span id="hint-more"></span></p>
   <button type="button" class="ctl primary nextbig" id="btn-next"><span>Next event</span><small id="next-sub"></small><i aria-hidden="true">›</i></button>
 </footer>
 
@@ -286,7 +294,7 @@
     <section class="e-card hc"><h2 id="ending-h-did"></h2><ul class="e-did" id="ending-did"></ul><p class="e-without" id="ending-without"></p><p class="e-note" id="ending-note" hidden></p></section>
   </div>
   <section class="e-flow"><h2 id="ending-h-path"></h2><ol class="e-tags" id="ending-flow"></ol></section>
-  <form method="dialog" class="e-btns"><button value="retry" class="ctl" id="outcome-retry"></button><button value="go" class="ctl primary" id="outcome-go" autofocus></button></form>
+  <form method="dialog" class="e-btns"><button value="over" class="e-over" id="outcome-over" hidden></button><button value="retry" class="ctl" id="outcome-retry"></button><button value="go" class="ctl primary" id="outcome-go" autofocus></button></form>
 </dialog>
 <dialog class="endcard" id="closing" aria-labelledby="closing-title">
   <h1 id="closing-title"></h1>
@@ -344,7 +352,7 @@
       <p class="story-sub" id="story-sub"></p>
       <div class="story-go">
         <button type="button" class="ctl primary" id="story-start">Start</button>
-        <button type="button" class="ctl" id="story-skip">Use the quick setup</button>
+        <button type="button" class="story-quiet" id="story-skip">Use the quick setup</button>
       </div>
     </div>
     <p class="story-note" id="story-note"></p>

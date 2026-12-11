@@ -6,7 +6,7 @@ import { h, pharmacy } from "/panels.js";
 import { face as faceOf } from "/stage/people.js";
 
 const $ = (id) => document.getElementById(id);
-const BUILD = "2026-12-08a";   // the same word as STAGE_BUILD in scenario/data.py: they change together
+const BUILD = "2026-12-11b";   // the same word as STAGE_BUILD in scenario/data.py: they change together
 const KEYS = {
   request: [["1", "I can go now"], ["2", "I can't go"]],
   callback: [["1", "Saw her, she's OK"], ["2", "She needs help"], ["3", "No one answered"]],
@@ -56,41 +56,58 @@ const clock = (body) => send("/api/demo/clock", body);
 // -- sizes: Dana's phone keeps an iPhone's proportions; the scene takes the room beside it ----------------
 
 const PHONE_W = 411;
-let danaZoom = 1, fitResized = false, danaSetupZoom = 0;
+// On a laptop-size window the whole phone, shrunk to fit the height, left its text 7 to 9 px tall. So the phone is
+// made shorter before it is made smaller: its screen keeps at least PHONE_SHORT of its own 870 px in view (about a
+// 16:9 phone; the app scrolls for the rest) and is drawn at up to PHONE_READ of full size.
+const PHONE_READ = 0.85, PHONE_SHORT = 660, STAGE_SHORT = 620;      // STAGE_SHORT: Rosa's and Elena's phones on the stage
+let danaZoom = 1, fitResized = false, danaSetupZoom = 0, danaSetupTall = 0;
+let tuckT = 0;                     // tuckRelay()'s second look, see there
 function fit(e) {
   fitResized = Boolean(e && e.type === "resize");
   const family = $("family");
   if (family.hidden) return;
+  $("scenewrap").style.marginTop = "";                     // group() may have moved the stage down: measured from its own top
   if (family.classList.contains("docked")) {               // the phone is put away: a slim rail, the stage takes the rest
     const wrap = $("scenewrap"), colTop = wrap.getBoundingClientRect().top + window.scrollY;
     if (window.innerWidth > 1180) wrap.style.height = `${Math.max(320, window.innerHeight - $("bar").getBoundingClientRect().height - colTop - 14)}px`;
-    $("col-dana").style.height = wrap.style.height;
-    placeBook(); frameBook(); return;
+    $("col-dana").style.height = "";
+    group(112 + 14);
+    placeBook(); sizeDevice(); tuckRelay(); frameBook(); return;   // a person's phone on the stage follows a resized window too
   }
   $("col-dana").style.height = "";
   const wide = window.innerWidth > 1180;
-  const phone = $("dana-phone");
-  phone.style.zoom = 1;
+  const phone = $("dana-phone"), tablet = $("rx-tablet");
+  const dev = $("rx-side").hidden ? phone : tablet;          // the pharmacist's tablet stands where Dana's phone was
+  dev.style.zoom = 1;
+  dev.style.height = "";
   let z = 1;
   if (wide) {
-    const top = phone.getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - $("bar").getBoundingClientRect().height - top - 14;
-    const tall = phone.getBoundingClientRect().height;
-    z = tall ? Math.min(1.2, Math.max(0.45, room / tall)) : danaZoom;      // put away behind the tablet: keep its last size
-    if (document.body.classList.contains("dana-first") && danaSetupZoom && !fitResized) z = danaSetupZoom;   // one size for all of setup
-    danaSetupZoom = document.body.classList.contains("dana-first") ? z : 0;
-
+    const setup = document.body.classList.contains("dana-first");
+    const top = dev.getBoundingClientRect().top + window.scrollY;
+    // while Dana sets up, the clock bar is put away and her phone reaches down to the bottom of the window
+    const room = window.innerHeight - (setup ? 0 : $("bar").getBoundingClientRect().height) - top - 14 - (dev === tablet ? 56 : 0);   // 56: the tablet's stand
+    const tall = dev.offsetHeight;                                         // its own height, not its box on the page: it is turned while it unfolds
+    let cut = 0;                                                           // the device's own height when it is made shorter
+    z = tall ? Math.min(1.2, Math.max(0.45, room / tall)) : danaZoom;
+    if (tall && z < PHONE_READ) { z = Math.max(z, Math.min(PHONE_READ, room / PHONE_SHORT)); cut = Math.min(tall, Math.round(room / z)); }
+    // (Dec 11) in setup her phone is read at the same size as in her later moments: testers found its text too small
+    if (setup && tall) { const zs = Math.min(1.5, Math.max(z, (window.innerWidth * 0.32) / PHONE_W)); if (zs > z) { z = zs; cut = Math.min(tall, Math.round(room / z)); } }
+    if (setup && danaSetupZoom && !fitResized) { z = danaSetupZoom; cut = danaSetupTall; }   // one size for all of setup
+    danaSetupZoom = setup ? z : 0; danaSetupTall = setup ? cut : 0;
+    if (cut && cut < tall) dev.style.height = `${cut}px`;
     family.style.setProperty("--pw", `${Math.round(PHONE_W * z)}px`);
     const wrap = $("scenewrap");
     const colTop = wrap.getBoundingClientRect().top + window.scrollY;
     wrap.style.height = `${Math.max(320, window.innerHeight - $("bar").getBoundingClientRect().height - colTop - 14)}px`;
+    group(Math.round(PHONE_W * z) + 26);
   } else {
-    family.style.removeProperty("--pw");
+    family.style.removeProperty("--pw"); family.style.maxWidth = "";
     $("scenewrap").style.height = "";
     z = Math.min(1, Math.max(0.55, phone.closest(".col").getBoundingClientRect().width / PHONE_W));
   }
-  phone.style.zoom = z;
+  dev.style.zoom = z;
   danaZoom = z;
+  if (wide && dev === phone && document.body.classList.contains("dana-focus")) focusFit(phone, z);
   // how much Dana's phone can grow while she sets up: up to the bottom of the window (the clock bar is put away then).
   // Measured once per setup (and on a resize): her status line changes height from page to page, and a new measure
   // each time made the phone shrink and grow again at every page.
@@ -99,9 +116,28 @@ function fit(e) {
     document.body.style.setProperty("--danaBig", String(Math.max(1, Math.min(1.35, (window.innerHeight - top - 12) / Math.max(1, col.offsetHeight)))));
   }
   placeBook();
+  sizeDevice(); tuckRelay();        // a person's phone on the stage follows a resized window too (it was only sized when it was drawn)
   frameBook();
 }
 
+// The phone (or its card) and the stage are one group in the middle of the window: the group is as wide as its left
+// column plus the picture at the height it has, so a wide, low window has the same margin on both sides instead of a
+// phone at the left edge and dark bands beside the picture (Dec 9).
+// On a tall window the picture is as wide as the room beside the phone and cannot fill the height: the stage's box is
+// then only as tall as the picture, in the middle of that height, so what is placed in the box (the choice card, the
+// people's phones) stays on the picture and off the relay line's titles.
+function group(left) {
+  const family = $("family"), wrap = $("scenewrap");
+  wrap.style.marginTop = "";
+  if (window.innerWidth <= 1180) { family.style.maxWidth = ""; return; }
+  let hgt = parseFloat(wrap.style.height) || wrap.clientHeight;
+  const box = family.parentElement, cs = getComputedStyle(box);
+  const pic = Math.floor((box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - left) * 884 / 1420);
+  if (pic >= 320 && pic < hgt - 2 && !document.body.classList.contains("dana-first")) {
+    wrap.style.marginTop = `${Math.round((hgt - pic) / 2)}px`; wrap.style.height = `${pic}px`; hgt = pic;
+  }
+  family.style.maxWidth = `${Math.ceil(left + hgt * 1420 / 884)}px`;
+}
 // The paper theatre sits exactly over the drawn scene, above the relay line (viewBox 1420 x 884, relay from y 748).
 function placeBook() {
   if (!book) return;
@@ -182,6 +218,16 @@ function lock(on) {
   for (const b of document.querySelectorAll("#bar .ctl")) b.classList.toggle("wait", on);
 }
 
+const clock12 = (t) => { const hh = Number(t.slice(0, 2)), mm = t.slice(3); return `${hh % 12 || 12}:${mm} ${hh < 12 ? "AM" : "PM"}`; };
+// the day chip in the top bar steps through a day the story skips (Dec 11: the passing days were not seen)
+function tickDay(d) {
+  if (!d) return;
+  $("dc-day").textContent = d.day;
+  $("dc-temp").textContent = `${d.high_f}°F`;                    // the whole chip is that day's: its heat and its dot, not the new day's
+  $("dc-lv").textContent = `Level ${d.heat_risk}`; $("dc-lv").style.color = SUN[d.heat_risk].c;
+  [...$("dc-dots").children].forEach((el, i) => el.classList.toggle("now", S.forecast[i] && S.forecast[i].day === d.day));
+  $("daychip").classList.remove("arrive"); void $("daychip").offsetWidth; $("daychip").classList.add("arrive");
+}
 function showDayCard(day, sub, ms, settle = false) {
   $("daycard-day").textContent = FULL[day] || day;
   $("daycard-sub").textContent = sub;
@@ -205,13 +251,17 @@ function showDayCard(day, sub, ms, settle = false) {
 // When HeatCare has a new next step, it slides out of the chip for about three seconds, then folds back.
 let chipNext = null, chipTimer = 0;
 function drawChip() {
-  const today = D.forecast_today, upto = S.forecast.findIndex((d) => d.day === S.last_day);
-  $("dc-day").textContent = D.day;
-  $("dc-temp").textContent = `${today.high_f}°F`;
-  $("dc-lv").textContent = `Level ${today.heat_risk}`;
-  $("dc-lv").style.color = SUN[today.heat_risk].c;
+  const upto = S.forecast.findIndex((d) => d.day === S.last_day);
+  // while the days are passing on the stage, the chip is still on the day that is ending (tickDay moves it on)
+  const ahead = shown && S.forecast.findIndex((d) => d.day === D.day) > shown.idx, today = ahead ? S.forecast[shown.idx] : D.forecast_today, dayNow = ahead ? today.day : D.day;
+  if (!ahead || !animating) {
+    $("dc-day").textContent = dayNow;
+    $("dc-temp").textContent = `${today.high_f}°F`;
+    $("dc-lv").textContent = `Level ${today.heat_risk}`;
+    $("dc-lv").style.color = SUN[today.heat_risk].c;
+  }
   $("daychip").title = `${FULL[D.day] || D.day}: ${today.high_f}°F, HeatRisk Level ${today.heat_risk} · ${today.label} (forecast simulated, NWS HeatRisk scale 0 to 4)`;
-  $("dc-dots").replaceChildren(...S.forecast.slice(0, upto + 1).map((d) => h("i", { class: d.day === D.day ? "now" : null, style: `background:${SUN[d.heat_risk].c}` })));
+  if (!ahead || !animating) $("dc-dots").replaceChildren(...S.forecast.slice(0, upto + 1).map((d) => h("i", { class: d.day === dayNow ? "now" : null, style: `background:${SUN[d.heat_risk].c}` })));
   // HeatCare's next scheduled step (not a person's: those are on the stage already)
   const nd = D.next_due.find((d) => !d.quiet && !d.ring) || null;
   const key = nd ? `${D.run}-${nd.day}-${nd.time}-${nd.label}` : null;
@@ -274,7 +324,14 @@ async function bookWait(sec) {
 // A modal card that waits for one of its buttons; Esc counts as no choice ("").
 function ask(dialog) {
   return new Promise((done) => {
-    dialog.addEventListener("close", () => { const v = dialog.returnValue; dialog.returnValue = ""; done(v); }, { once: true });
+    // the story waits for an answer, and Esc is not one: closed that way, the last screen left no way on
+    dialog.oncancel = (e) => e.preventDefault();
+    const closed = () => {
+      const v = dialog.returnValue; dialog.returnValue = "";
+      if (!v) { dialog.showModal(); return; }
+      dialog.removeEventListener("close", closed); done(v);
+    };
+    dialog.addEventListener("close", closed);
     dialog.showModal();
   });
 }
@@ -311,8 +368,10 @@ function endingPicture(files, captions, fig = $("ending-pic")) {
   }
   fig.replaceChildren(...kids);
 }
-// final: the last screen of the demo (both streets done): its buttons are Try another path and Start over
-async function showEnding(out, goLabel, final = false) {
+// final: the last screen of the demo (both streets done): its buttons are Try another path and Start over.
+// three: Walter's ending as the last screen, where his street alone can be played again:
+// Start over (a quiet link) · Try another path for Rosa · Try another path for Walter
+async function showEnding(out, goLabel, final = false, three = false) {
   const L = S.texts.ending.labels;
   const total = Object.keys(S.texts.ending.pictures).filter((k) => k !== "both_hospital").length, n = endingsFound(out.ending);
   $("ending-stamp").textContent = L.found;
@@ -333,10 +392,15 @@ async function showEnding(out, goLabel, final = false) {
   endingPicture(out.pictures || [], out.captions);
   $("ending-note").textContent = out.note || "";
   $("ending-note").hidden = !out.note;
-  $("outcome-retry").textContent = S.texts.outcome.retry;
-  $("outcome-go").textContent = final ? S.texts.closing.restart : goLabel;
+  const C = S.texts.closing;
+  three = three && final;
+  $("outcome-retry").textContent = three ? C.again_rosa : S.texts.outcome.retry;
+  $("outcome-go").textContent = three ? C.again_walter : final ? C.restart : goLabel;
   $("outcome-go").dataset.final = final ? "1" : "";
+  $("outcome-over").textContent = C.restart;
+  $("outcome-over").hidden = !three;
   const pick = await ask($("outcome"));
+  if (three) return { go: "walter", over: "restart" }[pick] || pick;
   return final && pick === "go" ? "restart" : pick;
 }
 async function playEnding(out, sc) {
@@ -387,7 +451,17 @@ async function again() {
   if (book && book.side !== "rosa") book.turnTo("rosa");              // back to Rosa's street at once, not after the stage's own delay
   render();
 }
-// The end: both streets are done. Walter's ending screen is the last screen (Try another path, Start over).
+// Walter's Thursday alone starts again from his first call (the clock goes back to 10:00); Rosa's story stays as it ended.
+async function againWalter() {
+  walterPicked = null; rxWhat = null; linger = null; pinned.clear(); dismissed.clear();
+  await act("demo", "walter_street");
+  closingSeen = null;
+  if (book && book.side !== "walter") { bridgeTurn = true; book.turnTo("walter"); }
+  else if (S.texts.bridge_clock) showDayCard(S.texts.bridge_clock.line, S.texts.bridge_clock.sub, 2200);
+  render();
+}
+// The end: both streets are done. Walter's ending screen is the last screen
+// (Try another path for Walter, Try another path for Rosa, Start over).
 let closingSeen, closingDue = false, walterEndSeen = null;
 function closingCheck() {
   const key = D.closing ? D.closing.key : null;
@@ -402,8 +476,9 @@ function closingCheck() {
     const w = D.walter_outcome;
     if (w && w.key !== walterEndSeen) {                                 // Walter's ending screen is the last screen
       walterEndSeen = w.key;
-      const pick = await showEnding(w, S.texts.ending.labels.go, true);
+      const pick = await showEnding(w, S.texts.ending.labels.go, true, true);
       if (pick === "retry") await again();
+      else if (pick === "walter") await againWalter();
       else if (pick === "restart") { keepFound = true; $("btn-reset").click(); }
     }
     // (no summary card and no slogan card any more: the ending screens say who did what; the slogan opens the demo)
@@ -559,6 +634,9 @@ async function sky() {
   }
   if (idx > shown.idx) {                                      // a new day: the sun sets, the night passes, it rises changed
     lock(true);
+    if (book) book.holdLook(shown.level, false);              // the stage keeps the old day's sky until the night has passed
+    danaHand = null; render();                                // (Dec 11) her phone closes: the stage shows the days passing
+    tickDay(S.forecast[shown.idx]);                           // the chip stays on the day that is ending until the night has passed
     document.body.classList.add("carding");                   // the guide and open devices wait while the night passes
     putSun(SUNSET);
     $("scene").classList.add("night");
@@ -566,7 +644,9 @@ async function sky() {
     $("book").classList.add("dusk");
     await wait(still() ? 0 : 600);
     if (book) book.holdLook(shown.level, true);
-    await wait(still() ? 0 : 450 + 380 * (idx - shown.idx - 1));      // days skipped pass in the dark, no flicker
+    // the days in between pass in the dark, one by one on the day chip (Tue, Wed, then Thu)
+    for (let i = shown.idx + 1; i < idx && !still(); i++) { tickDay(S.forecast[i]); await wait(520); }
+    await wait(still() ? 0 : 300);
     if (book) { book.holdLook(level, isNight(hourOf(D.time))); book.holdLook(null); }
     $("book").classList.remove("dusk");
     $("sun").classList.add("jump");
@@ -577,7 +657,11 @@ async function sky() {
     shown = { idx, level };
     skyNow();
     putSun(sunPlace(hourOf(D.time)));
-    await showDayCard(D.day, `${D.forecast_today.high_f}°F · Level ${level} · ${D.forecast_today.label}`, 2000, true);
+    tickDay(D.forecast_today);
+    const T = S.texts.day_title;
+    await showDayCard(T ? T.line.replace("{day}", FULL[D.day] || D.day).replace("{time}", clock12(D.time)) : D.day,
+      T ? T.sub.replace("{f}", D.forecast_today.high_f).replace("{level}", level).replace("{label}", level >= 4 ? T.peak : D.forecast_today.label) : `${D.forecast_today.high_f}°F · Level ${level} · ${D.forecast_today.label}`,
+      2600, true);
     lock(false);
     if (skyAgain) { skyAgain = false; sky(); }
     return;
@@ -658,6 +742,9 @@ function drawRelay() {
 //   a: the disc travels along the line, from the person who had the turn to the next one, and rests on that person
 //   b: HeatCare is a node of its own at the head of each lane; a paper string arcs from it to the person it asked
 const HC_MODE = new URLSearchParams(location.search).get("hc") === "a" ? "a" : "b";
+// Recording mode: "?video" hides the presenter's helpers and moves on by itself; "?video=<line>" plays one line (video.js)
+const VIDEO = new URLSearchParams(location.search).get("video");
+if (VIDEO !== null) document.body.classList.add("video");
 const HC_X = { rosa: 250, dana: 500, elena: 750, rx: 1000, walter: 1200, wrx: 1360 };
 const HC_HUB = { rosa: 132, walter: 1112 };
 const NS = "http://www.w3.org/2000/svg";
@@ -777,6 +864,7 @@ function drawPops() {
   $("devswitch").replaceChildren(...others.map((w) => h("button", { type: "button", class: waiting(w) ? "wait" : "", onclick: () => { device = w; if (book) book.turnTo(sideOf(w)); render(); } },
     h("img", { class: "mini", src: faceOf(w), alt: "" }), DEVICES[w], waiting(w) ? h("small", {}, ` · ${waiting(w)}`) : null)));
   sizeDevice();
+  tuckRelay();
   frameBook();
 }
 // Rosa's phone is drawn the same size as Dana's, as far as the slot's height allows.
@@ -792,14 +880,36 @@ function sizeDevice() {
   // On a call, Elena's phone may come down over the relay line (the line has nothing to say while she listens):
   // the phone is drawn larger, up to a third more than Dana's, so what she hears can be read on a small screen.
   const call = dev.id === "elena-phone" && $("elena").classList.contains("call");
-  const pic = $("scenewrap").clientHeight * (call ? 1 : 748 / 884);    // otherwise stay above the relay line
+  // Rosa's and Elena's phones come down over the relay line too (Dec 9): what they have to read was about 10 px tall on
+  // a laptop, and while a phone is open the line under it has nothing new to say. They stop above the clock bar.
+  const pic = $("scenewrap").clientHeight;
   const room = pic - 20 - 70 - ($("devswitch").hidden ? 0 : 50);
-  dev.style.zoom = Math.max(0.42, Math.min(danaZoom * (call ? 1.35 : 1), room / 888));
+  // As with Dana's phone, a phone that would be small is made shorter first (its thread scrolls), so the text she
+  // has to read is not 7 px tall on a laptop: at least STAGE_SHORT of its own height stays in view. A call screen
+  // is not cut: it does not scroll, its keys are at the bottom, and its words are large already.
+  let z = Math.max(0.42, Math.min(danaZoom * (call ? 1.35 : 1), room / 888)), cut = 0;
+  const zz = Math.min(PHONE_READ, room / STAGE_SHORT);
+  if (!dev.querySelector(".devscreen.call") && z < PHONE_READ && zz > z) { z = zz; cut = Math.round(room / z); }
+  dev.style.height = cut ? `${cut}px` : "";
+  dev.style.zoom = z;
+}
+// A face or a name on the relay line that an open phone covers, or cuts in half, steps out until the phone is put
+// away: half a circle beside the phone's edge reads as a mistake. The line itself runs on behind the phone.
+function tuckRelay(again = true) {
+  const dev = hand ? null : [...document.querySelectorAll(".pops .devphone, .pops .landline")].find((p) => !p.closest(".pop").hidden);
+  const r = dev && dev.getBoundingClientRect();
+  for (const el of document.querySelectorAll("#scene .node.keep, #scene .relay-n, #scene .relay-h")) {
+    const b = r && el.getBoundingClientRect();
+    el.classList.toggle("under", !!r && b.right > r.left - 8 && b.left < r.right + 8 && b.bottom > r.top && b.top < r.bottom);
+  }
+  clearTimeout(tuckT);
+  if (again) tuckT = setTimeout(() => tuckRelay(false), 520);     // once more when the phone has finished coming in
 }
 // Tell the paper theatre how much of the picture the open cards leave free (its camera works around them).
 function frameBook() {
   if (!book || $("family").hidden) return;
-  const open = [...document.querySelectorAll(".pops .pop")].filter((p) => !p.hidden);
+  // (in the handover's wide shot the whole street is seen: Rosa's hidden phone takes its room only as the camera goes in)
+  const open = [...document.querySelectorAll(".pops .pop")].filter((p) => !p.hidden && !(hand && !hand.pushed && p.id === "rosa-pop"));
   const c = $("book").getBoundingClientRect();
   const left = open.length ? Math.min(...open.map((p) => p.getBoundingClientRect().left)) : c.right;
   book.setFrame((left - c.left - 12) / Math.max(1, c.width));
@@ -877,9 +987,13 @@ function drawElena() {
     const why = S.texts.incoming_for ? S.texts.incoming_for[ring.call === "callback" ? "callback" : D.episodes.rosa.ask_button_used ? "ask" : "auto"] : "";
     screen.className = `devscreen call${answered ? " live speaking" : ""}${three ? " three" : ""}`;
     screen.dataset.total = said ? String(said.total) : "0";
+    // a call that comes again: her phone shows the one she missed, and says this is the second (it is not the same call)
+    const again = !answered && ring.again ? ring.again : null;
     put(screen,
+      again ? h("div", { class: "missed" }, h("i", { "aria-hidden": "true" }, "✆"), h("span", {}, again.missed)) : null,
       h("div", { class: "caller" }, hcAvatar(answered ? "speaking" : "ringing"), h("strong", {}, "HeatCare"),
         h("small", {}, answered ? `Automated call · ${item.day} ${item.time}` : "Incoming call…"),
+        again ? h("span", { class: "again" }, again.line) : null,
         answered ? h("span", { class: "timer", "aria-label": "Call time" }, "0:00") : why ? h("span", { class: "for" }, why) : null),
       answered
         ? [h("div", { class: "heard" },
@@ -959,7 +1073,8 @@ function drawWalter() {
     box.className = `landline ${up ? "up" : "ring"}`;
     put(box,
       h("div", { class: "ll-body" }, h("div", { class: "ll-hand", "aria-hidden": "true" }),
-        h("div", { class: "ll-lcd" }, up ? "On a call · HeatCare" : "☎ Incoming call", h("small", {}, up ? `Automated call · ${item.day} ${item.time}` : "HeatCare")),
+        h("div", { class: "ll-lcd" }, up ? "On a call · HeatCare" : "☎ Incoming call", h("small", {}, up ? `Automated call · ${item.day} ${item.time}` : "HeatCare"),
+          !up && ring.again ? h("small", { class: "again" }, ring.again.line) : null),      // the 12:00 call is not the 10:00 one again
         keys(up)),
       up ? h("p", { class: "ll-cap", "aria-label": "What Walter hears" }, item.text) : null,
       h("div", { class: "ll-acts" }, up
@@ -1358,7 +1473,7 @@ function drawLeft() {
   const rx = rxOut();
   $("dana-side").hidden = rx;
   $("rx-side").hidden = !rx;
-  if (rx) { drawRxTablet(); $("rx-tablet").style.zoom = danaZoom; }
+  if (rx) drawRxTablet();                                    // fit() gives the tablet its size, as it does Dana's phone
   document.querySelector(".idstrip.dana:not(.rxid)").classList.toggle("on", D.focus.includes("dana"));
   document.querySelector(".idstrip.rxid").classList.toggle("on", D.focus.includes("pharmacy"));
 }
@@ -1442,6 +1557,9 @@ const CURTAIN_MS = 1450;        // every layer has left the screen at its edge b
 let curtainUp = false;         // true once the curtain has started to part
 let curtainTimers = [];
 // Part the curtain once the stage has drawn a few frames (the camera has settled).
+// The paper theatre cannot be seen behind the closed curtain under the title card, nor during Dana's setup (#scenewrap
+// is transparent then): book.js stops painting it meanwhile (Dec 10, frame rate).
+const stageCovered = () => document.body.classList.contains("dana-first") || (!curtainUp && !$("story").hidden);
 function openCurtain() {
   const c = $("curtain"); if (!c || curtainUp) return;
   curtainUp = true;
@@ -1489,14 +1607,23 @@ function beginPair() {
 }
 function endPair(cut = false) {
   const B = document.body.classList;
-  if (cut) { if (pair) clearTimeout(pair.timer); pair = null; B.remove("pairing", "pair-out", "landed"); return; }
+  if (cut) { if (pair) clearTimeout(pair.timer); pair = null; B.remove("pairing", "pair-out", "landed"); $("pair-orb").getAnimations().forEach((a) => a.cancel()); return; }
   if (!pair) return;
   clearTimeout(pair.timer); pair = null;
   if (calm() || !B.contains("dana-first")) { B.remove("pairing"); return; }    // no travel: the paintings give way to the setup
   flyOrb();
+  spCorner(); B.add("sp-small");                               // Dana's painting goes straight to its corner (Dec 11)
   B.remove("pairing"); B.add("pair-out");
   setTimeout(() => { if (B.contains("pair-out")) B.add("landed"); }, 1400);
-  setTimeout(() => B.remove("pair-out", "landed"), PAIR_OUT_MS);
+  // the travel is over: the paintings' layer goes at once (its fade is for the path without a travel; here it would show
+  // Rosa's painting and the dark backdrop again for a few frames, as their end states are let go with the class)
+  setTimeout(() => {
+    B.add("pair-done"); B.remove("pair-out", "landed"); requestAnimationFrame(() => requestAnimationFrame(() => B.remove("pair-done")));
+    // the stage's light takes over where the flying one is, in the same frame, and settles by her phone's corner
+    const po = $("pair-orb").getBoundingClientRect();
+    if (po.width) { orbAt = { x: po.left + po.width / 2, y: po.top + po.height / 2 }; orbHome = "setup"; }
+    $("pair-orb").getAnimations().forEach((a) => a.cancel());
+  }, PAIR_OUT_MS);
 }
 // When her setup is done the painting is lifted off the wall, from its bottom edge: the paper rolls up and over,
 // shows its plain back, and is carried away upward, tapes and all. The feel (radius, direction, timing, light) was
@@ -1508,8 +1635,48 @@ const PEEL = { ease: "sine", radius: 80, startRadius: 40, stopAt: 100, direction
   duration: 1200, pinch: 20, bendEnd: 80, carryStart: 58, shadow: 50, shadowDist: 34, shadowBlur: 26, light: -15, highlight: 8.5, shade: 58 };
 const PEEL_EASE = { sine: (u) => (1 - Math.cos(Math.PI * u)) / 2, cubic: (u) => (u < 0.5 ? 4 * u * u * u : 1 - ((-2 * u + 2) ** 3) / 2),
   quad: (u) => (u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2), out: (u) => 1 - (1 - u) ** 3, linear: (u) => u };
-const PEEL_MS = PEEL.duration, PEEL_STRIPS = 40;
+const PEEL_MS = PEEL.duration, PEEL_STRIPS = 14;   // the bands lie across the bend alone; what has turned right over is one piece (flatBk)
 let peelHold = false;           // the street waits folded until the sheet is well up
+// The handover at the end of setup (Dec 10): one thing moves at a time. The sheet is lifted and her phone folds to its
+// card; HeatCare's light, which waited by her phone all through setup, lifts off and glides across the sky; under the
+// last of the sheet Rosa's street rises (a wide shot: the whole street once), then the camera goes in on Rosa's house,
+// her wall folds down, and the light comes down beside her. Only then does her phone open with HeatCare's text.
+// Times are from the tap that sent the texts (ms). A tap on the stage on the way skips to the end.
+const HAND = { street: 0.7, push: 2600, drop: 1100, open: 500 };
+let hand = null;                // { t0, a, b, last, wait, landed } while the light carries her setup to Rosa
+// where the light waits while Dana sets up: just outside her phone's top-right corner, with a gap (not a badge)
+function setupCorner() {
+  const p = $("dana-phone");
+  if (!vis(p)) return null;
+  const b = p.getBoundingClientRect();
+  return { x: b.right + 14, y: b.top - 16 };
+}
+function startHand() {
+  const a = orbAt && orbHome === "setup" ? { ...orbAt } : setupCorner();
+  if (!a) return;
+  hand = { t0: performance.now(), a, b: null, last: performance.now(), wait: 0, landed: 0 };
+  orbFly = null; orbWho = "rosa"; orbHome = "hand"; orbAt = { ...a };
+  if (D) orbEntered = D.run;                       // it never comes down from behind the backdrop after this
+  document.body.classList.add("handing");
+}
+function endHand() {
+  if (!hand) return;
+  const done = hand.landed > 0;
+  hand = null;
+  document.body.classList.remove("handing");
+  orb.classList.remove("flying");
+  if (done || orbAt) { orbHome = "rosa"; orbWho = "rosa"; }
+  render(); tuckRelay();
+}
+// a tap on the stage while the light is on its way: it lands, and her phone opens (only once the street is up)
+document.addEventListener("click", (e) => {
+  if (!hand || performance.now() - hand.t0 < PEEL_MS * HAND.street || !e.target.closest("main")) return;
+  e.preventDefault(); e.stopPropagation();
+  if (hand.b) { orbAt = { ...hand.b }; place(orbAt, 0); ripple(); }
+  if (book && book.setActor) book.setActor("rosa");
+  hand.landed = hand.landed || performance.now();
+  endHand();
+}, true);
 function peelOff() {
   const P = PEEL, pic = $("setup-pic"), card = $("sp-card"), peel = $("sp-peel"), front = $("sp-front"), frontw = front.parentElement, tag = front.querySelector(".sp-tag");
   const w = card.offsetWidth, ht = card.offsetHeight;
@@ -1547,6 +1714,8 @@ function peelOff() {
     copy.querySelector(".sp-img").after(sheen); copy.querySelector(".sp-tag").append(lit);       // the light lies on the print, and on its tag
     strips.append(f, b); parts.push({ f, b, sheen, lit });
   }
+  const flatBk = el("sp-bk", el("bk-sheet"), bkTag()); strips.append(flatBk);   // the back, once it lies flat: one piece, however large (it was a band each before, redrawn every frame)
+  const dim = (n, v) => n.style.setProperty("--bk-dim", `rgba(0,0,0,${(1 - v).toFixed(3)})`);   // the back in shade: a tint in the paper itself, not a filter
   peel.prepend(shs); peel.append(strips);
   const hdr = document.querySelector("header.top").getBoundingClientRect().bottom - pic.getBoundingClientRect().top;
   pic.style.clipPath = `inset(${hdr.toFixed(0)}px -100vw -100vh -100vw)`;   // carried off, it passes behind the top bar, not over it
@@ -1561,18 +1730,20 @@ function peelOff() {
     const fly = carry ** P.carryAccel, p = P0 + (P1 - P0) * g, R = radiusAt(p), Z = 150 * kk * fly;                        // Z: how far the whole sheet is off the wall
     const flat = cut(wide, p - 0.5, true);
     front.style.clipPath = poly(flat.length ? flat : [[0, 0], [0, 0], [0, 0]]); frontw.style.visibility = flat.length ? "" : "hidden";
-    const da = (p - P0) / PEEL_STRIPS; let spHi = p;
+    // where the paper has turned right over (half a turn) every band would be the same flat back: the bands stop there
+    const span = p - P0, aFlat = P.back > 0 ? (Math.PI / 2) * R * (1 + 100 / P.back) : Infinity, aB = Math.min(span, aFlat), whole = aB > span - 0.01;
+    const da = aB / PEEL_STRIPS; let spHi = p;
     parts.forEach(({ f, b, sheen, lit }, i) => {
       if (da < 0.05) { f.style.display = b.style.display = "none"; return; }
       const a0 = i * da, a1 = a0 + da, th0 = turnAt(a0, R), th1 = turnAt(a1, R), th = turnAt(a0 + da / 2, R), k = Math.cos(th);   // k: this band's width seen from above (negative: turned over)
       const spLo = spHi - k * da, sLo = p - a1, c = spLo - k * sLo, e = (k - 1) * (-ht * dy) + c;
       const m = `${1 + (k - 1) * dx * dx},${(k - 1) * dx * dy},${(k - 1) * dx * dy},${1 + (k - 1) * dy * dy}`;
-      const lo = sLo - (i === PEEL_STRIPS - 1 ? 9999 : 0.6), hi = p - a0 + 0.6, over = k < 0, mine = cut(cut(wide, lo, true), hi, false);
+      const lo = sLo - (i === PEEL_STRIPS - 1 && whole ? 9999 : 0.6), hi = p - a0 + 0.6, over = k < 0, mine = cut(cut(wide, lo, true), hi, false);
       const top = over ? b : f, off = over ? f : b;
       off.style.display = "none"; top.style.display = mine.length ? "" : "none";   // a band past the corner has nothing in it
       if (mine.length) {
         top.style.clipPath = poly(mine); top.style.transform = `matrix(${m},${e * dx},${e * dy})`;
-        if (over) top.style.filter = `brightness(${(0.62 + 0.36 * clamp((th - Math.PI / 2) / 0.75)).toFixed(3)})`;
+        if (over) dim(top, 0.62 + 0.36 * clamp((th - Math.PI / 2) / 0.75));
         else {                                                             // shade and sheen run on from band to band (no steps)
           const [d0, w0] = shadeOf(th0), [d1, w1] = shadeOf(th1), s0 = sLo.toFixed(1), s1 = (p - a0).toFixed(1);
           sheen.style.background = `linear-gradient(${turn}deg,rgba(255,255,255,${(glossOf(th1) + w1).toFixed(3)}) ${s0}px,rgba(255,255,255,${(glossOf(th0) + w0).toFixed(3)}) ${s1}px),linear-gradient(${turn}deg,rgba(8,10,16,${d1.toFixed(3)}) ${s0}px,rgba(8,10,16,${d0.toFixed(3)}) ${s1}px)`;
@@ -1581,6 +1752,13 @@ function peelOff() {
       }
       spHi = spLo;
     });
+    const flatAt = whole || da < 0.05 ? [] : cut(wide, p - aB + 0.6, false);
+    flatBk.style.display = flatAt.length ? "" : "none";
+    if (flatAt.length) {                                                   // a band with k = -1, as wide as all that is left: its place follows from the last band's edge
+      const e = 2 * ht * dy + spHi + p - aB;
+      flatBk.style.clipPath = poly(flatAt); flatBk.style.transform = `matrix(${1 - 2 * dx * dx},${-2 * dx * dy},${-2 * dx * dy},${1 - 2 * dy * dy},${e * dx},${e * dy})`;
+      dim(flatBk, 0.62 + 0.36 * clamp(Math.PI / 2 / 0.75));
+    }
     // the lifted part's shadow: its outline as the light throws it on the wall, further off the higher the paper is
     ink.clearRect(0, 0, shs.width, shs.height);
     if (p > 2 && P.shadow > 0) {
@@ -1614,12 +1792,15 @@ function peelOff() {
 // The thread has gathered at Dana's end: from there HeatCare's light flies in one arc to the corner of her phone.
 function flyOrb() {
   const orb = $("pair-orb"), k = document.querySelector(".pair-knot.k2").getBoundingClientRect(), p = $("dana-phone").getBoundingClientRect();
-  const x0 = k.left + k.width / 2, y0 = k.top + k.height / 2, x1 = p.right - 8, y1 = p.top + 10;
+  // it ends where it will wait all through setup, outside her phone's corner (the phone has its own size by then)
+  const end = setupCorner() || { x: p.right + 14, y: p.top - 16 };
+  const x0 = k.left + k.width / 2, y0 = k.top + k.height / 2, x1 = end.x, y1 = end.y;
   const path = `path("M ${x0} ${y0} Q ${(x0 + x1) / 2} ${Math.min(y0, y1) - innerHeight * 0.09} ${x1} ${y1}")`;
-  const frames = (peak) => [{ offsetDistance: "0%", opacity: 0, scale: 0.4 }, { offsetDistance: "0%", opacity: peak, scale: 1, offset: 0.1 },
-    { offsetDistance: "100%", opacity: peak, scale: 1, offset: 0.86 }, { offsetDistance: "100%", opacity: 0, scale: 2.4 }];
-  const fly = (el, delay, peak) => { el.style.offsetPath = path; return el.animate(frames(peak), { duration: 1150, delay, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" }); };
-  fly(orb, 400, 1);
+  // the light itself stays at the end (the stage's own light takes its place there); its short tail fades
+  const frames = (peak, stay) => [{ offsetDistance: "0%", opacity: 0, scale: 0.4 }, { offsetDistance: "0%", opacity: peak, scale: 1, offset: 0.1 },
+    { offsetDistance: "100%", opacity: peak, scale: 1, offset: 0.86 }, { offsetDistance: "100%", opacity: stay ? peak : 0, scale: 1 }];
+  const fly = (el, delay, peak, stay = false) => { el.style.offsetPath = path; return el.animate(frames(peak, stay), { duration: 1150, delay, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" }); };
+  fly(orb, 400, 1, true);
   for (let i = 1; i <= 4; i += 1) {                           // a short tail: fainter, smaller, a little later
     const g = orb.cloneNode(); g.removeAttribute("id"); g.style.width = g.style.height = `${44 - i * 7}px`; g.style.margin = `${-(44 - i * 7) / 2}px 0 0 ${-(44 - i * 7) / 2}px`;
     orb.after(g); fly(g, 400 + i * 38, 0.5 - i * 0.09).finished.then(() => g.remove(), () => g.remove());
@@ -1663,6 +1844,7 @@ let danaFirst = false;
 // Dana's phone is out when she has something to do or to see, and put away (a chip with one status line) when not:
 // the stage then takes the whole width. A new alert, plan or status on her phone brings it out for a while; the chip
 // opens or closes it by hand until the next event.
+let dockBoot = false, dockRx = false, foldT = 0, foldDone = false, unfoldT = 0;
 let danaRead = null, danaHand = null, danaKey = "", danaRun = null;   // danaRead: newest item she has seen (null: not looked yet)
 function danaDock() {
   const feed = D.feeds.dana.filter((i) => ["alert", "push", "plan", "prep", "status"].includes(i.kind));
@@ -1672,24 +1854,208 @@ function danaDock() {
   const rxSide = rxOut();
   const act = rxSide ? D.focus.includes("pharmacy") || rxRosa : danaFirst || D.focus.includes("dana");
   const key = `${rxSide}|${act}|${newest}`;
-  if (key !== danaKey) { danaKey = key; if (act) danaHand = null; }        // her turn opens the phone again
+  // (Dec 11) the days are about to pass on the stage: what the new day brought is still unread, and her phone stays shut
+  const dayAhead = !rxSide && !!shown && S.forecast.findIndex((d) => d.day === D.day) > shown.idx;
+  if (key !== danaKey) {
+    const [wasRx, wasAct] = danaKey.split("|"); danaKey = key;
+    // the tablet opens on the pharmacist's turn as before; Dana's phone closes when her turn is over, and never opens by itself
+    if (rxSide ? act : (String(rxSide) !== wasRx || (!act && wasAct === "true"))) danaHand = null;
+  }
   // News opens nothing by itself: a red badge says there is something to read. Her turn opens the phone.
-  const out = danaFirst || beatOn() || refWait || (danaHand ? danaHand === "out" : act);      // a beat is read on her phone
+  // (Dec 11) a beat no longer opens her phone by itself: her phone shakes, the light frames it, a tap opens it in place
+  const out = danaFirst || refWait || (!dayAhead && (rxSide ? (danaHand ? danaHand === "out" : act) : danaHand === "out"));
   if (out && !rxSide) danaRead = Math.max(danaRead, newest);
   const unread = rxSide ? [] : feed.filter((i) => i.id > danaRead);
   danaNews = unread.some((i) => i.kind === "push" || i.kind === "plan" || i.kind === "prep");
-  $("family").classList.toggle("docked", !out);
+  // Putting the phone away folds it up under its card first, and only then does the stage take its room; bringing it
+  // out unfolds it from the card. No fold when the page opens, in setup, or with reduced motion.
+  const fam = $("family"), col = $("col-dana"), wasDocked = fam.classList.contains("docked");
+  const still = !dockBoot || calm() || danaFirst || document.body.classList.contains("lifting") || fam.hidden || rxSide !== dockRx;
+  dockBoot = true; dockRx = rxSide;
+  if (out || wasDocked || still || foldDone) {
+    clearTimeout(foldT); foldT = 0; foldDone = false; col.classList.remove("folding");
+    fam.classList.toggle("docked", !out);
+    if (out && wasDocked && !still) { col.classList.add("unfold"); clearTimeout(unfoldT); unfoldT = setTimeout(() => col.classList.remove("unfold"), 460); }
+  } else if (!foldT) {
+    col.classList.remove("unfold"); col.classList.add("folding");
+    foldT = setTimeout(() => { foldT = 0; foldDone = true; render(); }, 230);
+  }
   $("dana-chip").setAttribute("aria-expanded", String(out));
   $("rx-chip").setAttribute("aria-expanded", String(out));
   $("dana-badge").textContent = unread.length ? String(unread.length) : "";
   $("dana-badge").hidden = !unread.length;
-  $("dana-chip").classList.toggle("news", unread.length > 0);
+  const turn = !rxSide && !out && !dayAhead && (act || beatOn());       // her turn, or something she must see: the closed phone shakes too
+  $("dana-chip").classList.toggle("news", unread.length > 0 || turn);
   const last = unread[unread.length - 1];
-  $("dana-status").textContent = last ? `${unread.length} new · ${last.title || (last.kind === "plan" ? "Today's plan" : last.text)}`
+  $("dana-status").textContent = turn && !last ? S.texts.dana_turn || "Dana's turn" : last ? `${unread.length} new · ${last.title || (last.kind === "plan" ? "Today's plan" : last.text)}`
     : D.pending.optin === "rosa" ? "Waiting for Rosa's reply" : D.pending.optin === "elena" ? "Waiting for Elena's reply"
     : ["PRIMARY_ALERTED", "BACKUP_CALLING", "BACKUP_CHECKING", "NEEDS_PERSON"].includes(D.episodes.rosa.state) ? "Alert still open" : "Nothing new";
   $("dana-chip").setAttribute("aria-label", `Dana's phone${unread.length ? `: ${unread.length} new` : ""}. Open`);
   $("rx-status").textContent = D.focus.includes("pharmacy") || rxRosa ? "Can act now" : "Nothing to do now";
+}
+// -- Dana's moments (Dec 11): her phone comes forward over the dimmed stage and a panel says what HeatCare did, each
+// step marked AI, Rule or Person. Testers did not see the product: the phone was small and the stage did nothing.
+// In setup the same panel is taped on the painting beside her phone.
+let panelKey = "", scrollT = 0, scrollT2 = 0;
+function phoneScrollTo(sel) {
+  const el = inPhone(sel);
+  if (!el) return;
+  let box = el.parentElement;
+  while (box && !(box.scrollHeight > box.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  const win = $("dana-app").contentWindow;
+  const bar = el.ownerDocument.querySelector(".app-top"), under = bar ? bar.getBoundingClientRect().bottom : 0;      // under her app's sticky top bar
+  const top = el.getBoundingClientRect().top - Math.max(box ? box.getBoundingClientRect().top : 0, under) - 10;
+  (box || win).scrollBy({ top, behavior: reduced() ? "auto" : "smooth" });
+}
+const setupMoment = () => { try { return $("dana-app").contentDocument.body.dataset.moment || ""; } catch { return ""; } };
+function focusOf() {
+  const P = S.texts.ai_panel;
+  if (!P || view !== "family" || intro || !$("story").hidden) return null;
+  if (!danaFirst && (animating || document.body.classList.contains("carding"))) return null;   // the stage has the passage of time
+  if (danaFirst) {
+    const m = setupMoment();
+    return m && P.setup[m] && !document.body.classList.contains("lifting") ? { kind: "setup", m } : null;
+  }
+  const g = guideTo;
+  if (!g || g[0] || !g[2] || !g[2].sel || $("family").classList.contains("docked") || rxOut() || portal) return null;
+  if (g[2].sel === ".tcard.new") { const n = freshNews(); return n && P.news[n.kind] ? { kind: "news", n, g } : null; }
+  if (g[2].sel === ".tcard.urgent" && beatOn()) return { kind: "beat", g };
+  return null;
+}
+function setupFill(text) {
+  const ph = S.photos, meds = D.setup.medicines;
+  const kinds = meds.map((m) => (!m.standard_name ? "hid" : /brand/i.test(m.note || "") ? "brand" : /spell/i.test(m.note || "") ? "spell" : "read"));
+  const ex = D.setup.explain;
+  const v = { all: ph.length, mom: ph.filter((p) => p.mom).length, life: ph.filter((p) => !p.mom && !p.skip).length,
+    other: ph.filter((p) => p.skip === "name").length, blur: ph.filter((p) => p.skip === "blur").length,
+    named: kinds.filter((k) => k !== "hid").length, hid: kinds.filter((k) => k === "hid").length,
+    a: ex ? ex.tier_a_count : 0, n: meds.length, brand: kinds.filter((k) => k === "brand").length, spell: kinds.filter((k) => k === "spell").length };
+  return [text.replace(/\{(\w+)\}/g, (_m, k) => String(v[k] ?? "")), v];
+}
+// Setup (Dec 11): the painting is seen big for about 2 s, then sinks in place into the bottom-right corner, dimmed, and her
+// phone comes forward as in her later moments. The painting keeps that corner until it is peeled off at the end of setup.
+// (Dec 11, second pass) no "big, then small": from the two paintings, Dana's goes straight down into the corner at full
+// brightness, and her phone and the card come only once it has landed.
+const SP_SCALE = 0.28;
+function spCorner() {
+  const card = $("sp-card"), pic = $("setup-pic");
+  card.classList.add("sp-measure");                       // its own place, without the opening's move or any scale
+  const r = card.getBoundingClientRect();
+  card.classList.remove("sp-measure"); void getComputedStyle(card).scale;
+  if (!r.width) return;
+  const m = Math.max(20, Math.round(window.innerWidth * 0.018)), ox = r.left + r.width / 2, oy = r.top;   // scaled from its top centre
+  pic.style.setProperty("--spx", `${Math.round(window.innerWidth - m - ox - (r.width * SP_SCALE) / 2)}px`);
+  pic.style.setProperty("--spy", `${Math.round(window.innerHeight - m - oy - r.height * SP_SCALE)}px`);
+  pic.style.setProperty("--sps", String(SP_SCALE));
+}
+function setupSmall(f) {
+  const B = document.body.classList;
+  if (danaFirst && !B.contains("pairing") && !B.contains("pair-out") && !B.contains("sp-small")) { spCorner(); B.add("sp-small"); }
+  else if (!danaFirst && !B.contains("lifting") && !$("setup-pic").classList.contains("peeling")) B.remove("sp-small");
+  const settled = !B.contains("pairing") && (!B.contains("pair-out") || B.contains("landed"));
+  return B.contains("sp-small") && settled && Boolean(f) && f.kind === "setup";
+}
+function drawFocus() {
+  const f = focusOf(), ap = $("aipanel"), P = S.texts.ai_panel;
+  const small = setupSmall(f);
+  const story = Boolean(f) && (f.kind !== "setup" || small);
+  if (document.body.classList.contains("dana-focus") !== story) {
+    // (Dec 11) the phone grows from where it is: from the closed chip when it was just opened, never from elsewhere
+    const opened = $("col-dana").classList.contains("unfold");
+    const before = (opened ? $("dana-chip") : $("dana-side")).getBoundingClientRect();
+    document.body.classList.toggle("dana-focus", story);
+    part(fit);
+    if (!danaFirst) flipPhone(before);
+  }
+  document.body.classList.toggle("setup-panel", Boolean(f) && f.kind === "setup");
+  if (!f || (f.kind === "setup" && !small)) { ap.hidden = true; panelKey = ""; clearTimeout(scrollT2); return; }   // (the card comes after the painting has landed)
+  let eb, title, steps, go = null, count = "";
+  if (f.kind === "setup") {
+    const c = P.setup[f.m], [t, v] = setupFill(c.title);
+    eb = P.eyebrow_setup; title = f.m === "read" && !v.hid ? t.replace(/ It would not guess .*$/, "") : t;
+    count = c.count ? setupFill(c.count)[0] : "";
+    steps = c.steps.map(([k, a, b]) => [k, setupFill(a)[0], setupFill(b)[0], a])
+      .filter(([, , , raw]) => !(/\{other\}/.test(raw) && !v.other) && !(/\{blur\}/.test(raw) && !v.blur) && !(/\{life\}/.test(raw) && !v.life)
+        && !(f.m === "read" && ((/Brand/.test(raw) && !v.brand) || (/Misspelled/.test(raw) && !v.spell) || (/hidden/.test(raw) && !v.hid))));
+  } else {
+    eb = P.eyebrow.replace("{when}", `${D.day} ${D.time}`);
+    if (f.kind === "news") {
+      const c = P.news[f.n.kind];
+      title = c.title; steps = c.steps;
+      const nd = nextDue();
+      go = nd && !sceneHold ? P.next.replace("{when}", `${nd.day} ${nd.time}`) : P.ok;
+    } else { title = f.g[1]; steps = P.rules; go = P.go_on; }
+  }
+  const who = S.texts.portal && S.texts.portal.pharmacist ? S.texts.portal.pharmacist.name : "Her pharmacist";
+  const key = JSON.stringify([eb, title, steps, go, count]);
+  if (key !== panelKey) {
+    panelKey = key;
+    $("ap-eb").textContent = eb; $("ap-title").textContent = title;
+    $("ap-count").textContent = count; $("ap-count").hidden = !count;
+    $("ap-steps").replaceChildren(...steps.map(([k, a, b], i) => h("li", { class: `ap-s ${k}`, style: `--i:${i}` },
+      h("span", { class: "ap-tag" }, P.tags[k]), h("span", { class: "ap-tx" }, h("b", {}, a.replace("{pharmacist}", who)), b ? h("small", {}, b) : null))));
+    $("ap-go").hidden = !go; $("ap-keys").hidden = !go;
+    $("ap-go-t").textContent = go || ""; $("ap-keys").textContent = P.keys;
+    ap.classList.remove("in"); void ap.offsetWidth; ap.classList.add("in");
+    // like a thumb on the phone: the new card is brought to the top, then (heat notes, the plan) down to her medicines
+    if (f.kind === "news") {
+      clearTimeout(scrollT); scrollT = setTimeout(() => phoneScrollTo(".tcard.new"), 380);
+      if (f.n.kind === "prep") scrollT2 = setTimeout(() => phoneScrollTo(".tcard.new .rxnotes"), 2600);
+    } else if (f.kind === "beat") { clearTimeout(scrollT); scrollT = setTimeout(() => phoneScrollTo(".tcard.urgent"), 380); }
+  }
+  ap.hidden = false;
+  ap.dataset.kind = small ? "setup-focus" : f.kind;
+  placePanel(ap.dataset.kind);
+}
+// where the panel goes: beside the phone (the story), or taped on the left of the painting (setup)
+function placePanel(kind) {
+  const ap = $("aipanel"), W = window.innerWidth, H = window.innerHeight;
+  if (kind === "setup") {
+    const card = $("sp-card"), r = card ? card.getBoundingClientRect() : null;
+    if (!r || !r.width) return;
+    const w = Math.max(300, Math.min(460, r.width * 0.44));
+    Object.assign(ap.style, { left: `${Math.round(r.left + r.width * 0.035)}px`, top: `${Math.round(r.top + r.height * 0.06)}px`, width: `${Math.round(w)}px`, maxHeight: `${Math.round(r.height * 0.8)}px` });
+    return;
+  }
+  // from the phone's place in focus (its box on the screen is still moving while it comes forward)
+  const bs = getComputedStyle(document.body), fl = parseFloat(bs.getPropertyValue("--fl")) || 0, fw = parseFloat(bs.getPropertyValue("--fw")) || 0, ft = parseFloat(bs.getPropertyValue("--ft")) || 80;
+  const left = Math.round(fl + fw + Math.max(36, W * 0.035)), w = Math.min(600, W - left - 40);
+  ap.style.left = `${left}px`; ap.style.width = `${w}px`; ap.style.maxHeight = "";
+  if (kind === "setup-focus") { ap.style.top = `${Math.round(ft + 28)}px`; return; }    // top right: the painting sits low in the corner
+  const hgt = ap.offsetHeight, top = Math.round(Math.max(ft + 40, Math.min(ft + (H - ft - hgt) / 2, H - hgt - 24)));
+  ap.style.top = `${top}px`;
+}
+// the phone comes forward: zoomed so its text is read from across a room, as tall as the window allows
+function focusFit(phone, z) {
+  const W = window.innerWidth, H = window.innerHeight, topY = document.querySelector("header.top").getBoundingClientRect().bottom;
+  const zf = Math.min(1.5, Math.max(z, (W * 0.32) / PHONE_W));
+  phone.style.height = "";
+  const tall = phone.offsetHeight, chip = $("dana-chip").offsetHeight + 12;
+  const cut = Math.min(tall, Math.floor((H - topY - 26 - chip) / zf));
+  if (cut < tall) phone.style.height = `${cut}px`;
+  phone.style.zoom = zf; danaZoom = zf;
+  const pw = Math.round(PHONE_W * zf);
+  const left = Math.max(24, Math.round(W * 0.43 - pw));
+  const bs = document.body.style;
+  bs.setProperty("--fl", `${left}px`); bs.setProperty("--ft", `${Math.round(topY + 12)}px`); bs.setProperty("--fw", `${pw}px`);
+}
+// the move between the two places is animated (FLIP): measured before, put in its new place, played from the old one
+function flipPhone(a) {
+  const side = $("dana-side");
+  if (!side || calm() || !a || !a.width) return;
+  requestAnimationFrame(() => {
+    const b = side.getBoundingClientRect();
+    if (!b.width) return;
+    side.animate([{ transformOrigin: "0 0", transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})` }, { transformOrigin: "0 0", transform: "none" }],
+      { duration: 520, easing: "cubic-bezier(.3,.9,.3,1)" });
+  });
+}
+// the panel's button: says "Got it" for the viewer, then moves the story on when nothing else is waiting
+function focusGo() {
+  const g = guideTo && guideTo[2];
+  if (!g || !g.done) return;
+  g.done();
+  if (guideTo && guideTo[0] === $("btn-next") && !$("btn-next").disabled) $("btn-next").click();
 }
 function render() {
   if (!S || !D) return;
@@ -1703,16 +2069,19 @@ function render() {
   document.body.classList.toggle("dana-first", danaFirst);
   if (wasFirst && !danaFirst && !storyShowing && !calm()) {       // her painting is peeled off the street: the light and its hints wait for it
     document.body.classList.add("lifting", "wallhold"); peelHold = true;
+    if (D.pending.optin === "rosa") startHand();                                              // the light takes her setup to Rosa
     peelOff();
     setTimeout(() => document.body.classList.remove("wallhold"), PEEL_MS * 0.3);               // the wall stays until the corner is up
-    setTimeout(() => { peelHold = false; render(); }, PEEL_MS * 0.42);                         // the street starts to rise under the sheet
+    setTimeout(() => { peelHold = false; render(); }, PEEL_MS * HAND.street);                  // the street starts to rise under the last of the sheet
     setTimeout(() => { document.body.classList.remove("lifting"); render(); }, PEEL_MS + 60);
   }
+  if (hand && (danaFirst || D.pending.optin !== "rosa" || storyShowing)) endHand();          // a reset or an undo on the way
   if (view === "family") danaDock();
   document.body.dataset.level = D.forecast_today.heat_risk;
   const source = D.source;
   $("ai-badge").dataset.mode = source || "none";
-  $("ai-badge").textContent = source === "live" ? "AI: live" : source === "sample" ? "AI: sample results" : "AI: not used yet";   // a sample is never labeled live
+  $("ai-badge").textContent = source === "live" ? "AI: live" : source === "sample" ? "AI: sample results" : "";   // a sample is never labeled live
+  $("ai-badge").hidden = !source;                              // (Dec 11) no "AI: not used yet" tag before the first call
   const confirmed = D.episodes.rosa.state === "CONFIRMED" ? [...D.feeds.dana].reverse().find((i) => i.kind === "status" && i.ok) : null;
   // During Rosa's ending the line above the stage tells that scene; while her story is open, Walter's street waits
   // while Rosa's story is told, the lines about Walter's street wait
@@ -1721,9 +2090,9 @@ function render() {
   const rxNow = rxRosa && Boolean(D.last_net);                        // the pharmacist has Rosa's name in front of them
   const beat = beatOn() ? D.beat : null;
   const auto = rosaAuto();
-  $("hint").textContent = auto ? S.texts.rosa_auto[auto.auto] : refWait && D.referral ? D.referral.line : sceneHold ? (D.scene ? D.scene.text : D.outcome ? D.outcome.head : lines[0]) : beat && beat.line ? beat.line : rxNow ? S.texts.rx_rosa_hint : D.closing && !D.focus.length ? S.texts.closing.title : lines[0] || "";
+  $("hint").textContent = hand ? S.texts.handover : auto ? S.texts.rosa_auto[auto.auto] : refWait && D.referral ? D.referral.line : sceneHold ? (D.scene ? D.scene.text : D.outcome ? D.outcome.head : lines[0]) : beat && beat.line ? beat.line : rxNow ? S.texts.rx_rosa_hint : D.closing && !D.focus.length ? S.texts.closing.title : lines[0] || "";
   // Dana's own good news is repeated under the line only on Rosa's street, and not while it is the beat itself
-  $("hint-more").textContent = sceneHold || beat || auto ? "" : more.filter(Boolean).join(" ");
+  $("hint-more").textContent = hand || sceneHold || beat || auto ? "" : more.filter(Boolean).join(" ");
   $("dana-time").textContent = D.time.replace(/^0/, "");
   const people = D.focus.filter((f) => f !== "pharmacy");
   $("scene").classList.toggle("focusing", people.length > 0);
@@ -1759,6 +2128,7 @@ function render() {
   part(frameBook);
   guideTo = null;
   part(() => { guideTo = guideTarget(); });
+  part(drawFocus);
 }
 
 // One part of the picture. A failure is kept for whoever looks (the console, and window.__stageErrors for checks),
@@ -1780,13 +2150,13 @@ function stale() {
 // ---- the ring: the one thing to tap now ------------------------------------------------------------------
 // Chosen from who can act (the same state the hint line comes from); with nobody waiting, Next event.
 let farSince = null;      // since when the person who can act has been on the other street
-let guideTo = null, danaNews = false;
+let guideTo = null, danaNews = false, guideBrought = null;
 // The heat alert or plan that reached Dana at this very moment, and whether the viewer has said "Got it" to it
 let newsAck = null;
 const freshNews = () => { const n = [...D.feeds.dana].reverse().find((i) => i.kind === "push" || i.kind === "plan" || i.kind === "prep"); return n && n.at === D.now ? n : null; };
 const newsKey = (n) => `${D.run}-${D.replay}-${n.id}`;
 // Where the new card is on the screen: it lives inside Dana's phone (an iframe, scaled), so its box is mapped out here.
-function newsCardRect(sel = ".tcard.new") {
+function newsCardRect(sel = ".tcard.new", least = 40) {
   const f = $("dana-app");
   if (!vis(f)) return null;
   try {
@@ -1794,7 +2164,7 @@ function newsCardRect(sel = ".tcard.new") {
     if (!el) return null;
     const fr = f.getBoundingClientRect(), k = fr.width / f.contentWindow.innerWidth, r = el.getBoundingClientRect();
     const top = Math.max(fr.top, fr.top + r.top * k), bottom = Math.min(fr.bottom, fr.top + r.bottom * k);
-    if (bottom - top < 40) return null;
+    if (bottom - top < least) return null;
     const left = fr.left + r.left * k, width = r.width * k;
     return { left, top, width, height: bottom - top, right: left + width };
   } catch { return null; }
@@ -1865,13 +2235,19 @@ function guideTarget() {
     const tip = need === "referral" && card.need_call && card.tip_after && inPhone(".tcard.refer .place.called") ? card.tip_after : card.tip;
     // (her tap is on her phone at once, and reaches this page a moment later: the tip does not stay on a button that is gone)
     const tapped = () => need === "referral" && inPhone(".tcard.refer.done");
-    return [null, tip, { sel, rect: () => (tapped() ? null : newsCardRect(sel) || (vis($("dana-phone")) ? $("dana-phone").getBoundingClientRect() : null)) }];
+    // the frame is the card; the tip is level with the thing to press now (the pharmacy, then the two places, then the
+    // button), so it reads as "this one" and stays clear of the name tags on the street (Dec 8)
+    const called = (need === "referral" && card.called) || {};
+    const aimSel = need !== "referral" ? null : called.place || inPhone(".tcard.refer .place.called") ? ".tcard.refer .arranged"
+      : card.pharmacy && !called.pharmacy ? ".tcard.refer .place.rx" : ".tcard.refer .places";
+    return [null, tip, { sel, rect: () => (tapped() ? null : newsCardRect(sel) || (vis($("dana-phone")) ? $("dana-phone").getBoundingClientRect() : null)),
+      aim: aimSel ? () => newsCardRect(aimSel, 12) : null }];
   }
   if (beatOn()) {
     // on Dana's phone, around the card that says it (the whole phone until her app has drawn it)
     if ($("family").classList.contains("docked") || rxOut()) return vis($("dana-chip")) ? [$("dana-chip"), "Dana has news: open her phone"] : vis($("btn-turn")) ? [$("btn-turn"), "Turn the stage to the other street"] : null;
     const key = D.beat.key;
-    return [null, D.beat.tip, { sel: ".tcard.urgent", rect: () => newsCardRect(".tcard.urgent") || (vis($("dana-phone")) ? $("dana-phone").getBoundingClientRect() : null), ok: S.texts.beat_ok, done: () => { beatAck.add(key); render(); } }];
+    return [null, D.beat.tip, { sel: ".tcard.urgent", rect: () => newsCardRect(".tcard.urgent") || (vis($("dana-phone")) ? $("dana-phone").getBoundingClientRect() : null), ok: S.texts.beat_ok, done: () => { beatAck.add(key); danaHand = null; render(); } }];
   }
   if (vis($("choice"))) return [$("choice"), "Your choice"];
   if (rxReviewOpen()) {
@@ -1947,10 +2323,20 @@ let guideJump = 0, ringingWas = false, nextSince = 0;
 function guideFrame() {
   const ringing = Boolean(D && newsCardRect(".callsheet.other"));      // a simulated call began or ended on Dana's phone
   if (ringing !== ringingWas) { ringingWas = ringing; guideTo = guideTarget(); }
+  // a block of the pharmacy page that the guide points at is brought into view once, when the window is too low to show it
+  if (guideTo && guideTo[0] && portalEl && portalEl.contains(guideTo[0]) && guideBrought !== guideTo[0]) {
+    guideBrought = guideTo[0];
+    const box = guideTo[0].closest(".prev,.plist,.dscroll");
+    if (box) {
+      const a = guideTo[0].getBoundingClientRect(), b = box.getBoundingClientRect(), k = box.offsetHeight / (b.height || 1);   // the page may be drawn scaled
+      if (a.bottom > b.bottom - 10) box.scrollTop += Math.min(a.bottom - b.bottom + 14, a.top - b.top - 10) * k;
+      else if (a.top < b.top + 10) box.scrollTop -= (b.top + 10 - a.top) * k;
+    }
+  }
   $("dana-phone").classList.toggle("dark", Boolean(D && newsCardRect(".callsheet")));      // Dana's call screen is dark: so is her phone's frame
   const g = $("guide"), opt = guideTo ? guideTo[2] : null, was = g.hidden;
   const r = !guideTo ? null : opt && opt.rect ? opt.rect() : vis(guideTo[0]) ? guideTo[0].getBoundingClientRect() : null;
-  const on = Boolean(r) && !$("presenter").matches(":popover-open") && !document.querySelector("dialog[open]");
+  const on = Boolean(r) && !hand && !$("presenter").matches(":popover-open") && !document.querySelector("dialog[open]");
   g.hidden = !on;
   // Next event is there, and waits its turn while the guide points at something else to read or press
   $("btn-next").classList.toggle("later", on && guideTo[0] !== $("btn-next"));
@@ -2009,13 +2395,22 @@ function guideFrame() {
       const under = (overCol || (inCol && guideTo[0] && guideTo[0] === $("rx-open"))) && r.bottom + 16 + th <= innerHeight - 8;
       if (under) {
         const ux = inCol ? r.left + r.width / 2 - tw / 2 : r.right - tw;
-        tip.className = `guide-tip d${inCol ? "" : " dr"}${opt && opt.ok ? " act" : ""}${nudge ? " nudge" : ""}`;
+        tip.className = `guide-tip d${inCol ? "" : " dr"}${opt && opt.ok ? " act" : ""}${nudge ? " nudge" : ""}`; tip.style.removeProperty("--ay");
         tip.style.left = `${Math.min(innerWidth - tw - 8, Math.max(8, ux))}px`;
         tip.style.top = `${r.bottom + 16}px`;
       } else {
         tip.className = `guide-tip ${left ? "l" : "r"}${opt && opt.ok ? " act" : ""}${nudge ? " nudge" : ""}`;
         tip.style.left = `${tx}px`;
-        tip.style.top = `${Math.min(innerHeight - th - 8, Math.max(8, r.top + r.height / 2 - th / 2))}px`;
+        const aim = opt && opt.aim ? opt.aim() : null;      // a part of the framed card the tip points at, when it names one
+        const cy = aim ? aim.top + aim.height / 2 : r.top + r.height / 2;
+        let ty = Math.min(innerHeight - th - 8, Math.max(8, cy - th / 2));
+        // beside a phone that has come down over the relay line, the tip stays above the line (it would hide the faces
+        // on it); its arrow still points at the height of what is framed, as far as the tip reaches
+        const relayTop = book && guideTo[0] && guideTo[0].closest && guideTo[0].closest(".pops") ? $("book").getBoundingClientRect().bottom : 0;
+        if (relayTop && ty + th > relayTop - 8 && relayTop - th - 8 > 8) ty = relayTop - th - 8;
+        tip.style.top = `${ty}px`;
+        const ay = Math.min(th - 24, Math.max(10, cy - ty - 7));
+        if (Math.abs(ay - (th / 2 - 7)) > 2) tip.style.setProperty("--ay", `${ay}px`); else tip.style.removeProperty("--ay");
       }
       // a tip never lies on the street switch (a mis-click would turn the stage): it moves up above it
       const tb = vis($("btn-turn")) ? $("btn-turn").getBoundingClientRect() : null, tl = parseFloat(tip.style.left), tt = parseFloat(tip.style.top);
@@ -2025,10 +2420,35 @@ function guideFrame() {
   // while a line waits for "Got it", the street switch rests (it cannot be pressed, and does not look pressable)
   document.body.classList.toggle("beatup", Boolean(on && guideTo && guideTo[2] && guideTo[2].ok));
   if (!on) { nextSince = 0; $("btn-next").classList.remove("nudge"); }
+  placeHint(on && guideTo[0] === $("btn-next") ? $("guide-tip") : null);
   orbFrame(on ? r : null);
   requestAnimationFrame(guideFrame);
 }
 requestAnimationFrame(guideFrame);
+
+// The caption in the clock bar. In the middle of the window when it fits there in two lines; otherwise it takes the
+// room between the clock and Next event. The tip beside Next event ("Press Next event") is never over it: the room
+// ends where the tip begins. If it is still too tall for the bar it is set smaller, and then loses its second line.
+let hintKey = "";
+function placeHint(tip) {
+  const line = $("hint-line"), bar = $("bar");
+  if (!line || document.body.classList.contains("dana-first")) { hintKey = ""; return; }
+  const b = bar.getBoundingClientRect(), now = bar.querySelector(".now").getBoundingClientRect(), nx = $("btn-next").getBoundingClientRect();
+  const t = tip ? tip.getBoundingClientRect() : null;
+  const from = Math.round(now.right + 26), to = Math.round(Math.min(nx.left, t && t.width ? Math.min(t.left, parseFloat(tip.style.left) || t.left) : nx.left) - 22);
+  const key = `${from}|${to}|${Math.round(b.width)}|${Math.round(b.height)}|${$("hint").textContent}|${$("hint-more").textContent}`;
+  if (key === hintKey) return;
+  hintKey = key;
+  const mid = b.left + b.width / 2, half = Math.min(mid - from, to - mid), room = b.height - 10;
+  const set = (l, w) => { line.style.setProperty("--cap-l", `${Math.round(l - b.left)}px`); line.style.setProperty("--cap-w", `${Math.round(w)}px`); };
+  line.classList.remove("small", "tight");
+  if (half > 150) { set(mid - half, 2 * half); if (line.offsetHeight <= room) return; }
+  set(from, Math.max(120, to - from));
+  if (line.offsetHeight <= room) return;
+  line.classList.add("small");
+  if (line.offsetHeight <= room) return;
+  line.classList.add("tight");
+}
 
 // -- HeatCare, the light: the one guide on the stage ------------------------------------------------------------
 // Everyone in the story is paper; HeatCare is the only light. A small teal orb stays with whoever has to decide now.
@@ -2042,7 +2462,7 @@ document.body.append(hcFrame, orb);
 const BREATH = 4800;                                    // one slow breath, the orb and the frame together (ms)
 let orbEntered = null;          // the run in which the light has already come down onto the stage
 let camWho = null;
-let orbAt = null, orbFly = null, orbWho = null, orbHome = null, frameKey, frameAt = 0, orbPhase = 0, orbT = 0;
+let orbAt = null, orbFly = null, orbWho = null, orbHome = null, frameKey, frameAt = 0, orbPhase = 0, orbT = 0, lastHcb = "", readT = 0;
 // orbHome: the person the light last settled by. It flies only when the person changes; when the same person (or the
 // stage under them) moves, it glides along with them, so a click that keeps the same person never replays a flight.
 // who has the turn, read from what the guide points at; Next event and the stage's turn button change nobody
@@ -2090,10 +2510,29 @@ function ripple() { const r = orb.firstChild; r.classList.remove("go"); void r.o
 function orbFrame(r) {
   const now = performance.now();
   // the first time HeatCare pins someone in a run, the light breathes quicker by the tablet, until the list is opened
-  const quick = Boolean(D) && portalRun !== D.run && rxOut() && !portal && orbWho === "pharmacy" && rxPeople().pins.length > 0;
+  const quick = (Boolean(D) && portalRun !== D.run && rxOut() && !portal && orbWho === "pharmacy" && rxPeople().pins.length > 0) || orb.classList.contains("busy");
   orbPhase += ((now - (orbT || now)) * 2 * Math.PI) / (quick ? BREATH / 2 : BREATH); orbT = now;
   const breath = still() ? 0.5 : 0.5 - 0.5 * Math.cos(orbPhase);
-  document.documentElement.style.setProperty("--hcb", breath.toFixed(3));
+  // on the three things that breathe only: a value set on the page's root made the whole page restyle every frame
+  const hcb = breath.toFixed(3);
+  if (hcb !== lastHcb) { lastHcb = hcb; for (const el of [orb, hcFrame, $("guide-tip")]) el.style.setProperty("--hcb", hcb); }
+  const B = document.body.classList;
+  // While Dana sets up, the light waits outside her phone's top-right corner: HeatCare is the one reading her photos.
+  // While it reads the labels it breathes quicker and a little brighter.
+  if (B.contains("dana-first") && !B.contains("intro") && !B.contains("pairing") && !B.contains("pair-out") && !hand) {
+    frameKey = null; hcFrame.classList.remove("on"); orbFly = null; orb.classList.remove("flying");
+    const p = setupCorner();
+    orb.hidden = !p;
+    if (!p) return;
+    if (now - readT > 200) { readT = now; orb.classList.toggle("busy", !still() && Boolean(inPhone(".readgrid, .rollgrid.scan"))); }
+    orbAt = orbAt && orbHome === "setup" ? { x: orbAt.x + (p.x - orbAt.x) * 0.12, y: orbAt.y + (p.y - orbAt.y) * 0.12 } : p;
+    orbHome = orbWho = "setup";
+    if (D) orbEntered = D.run;
+    place(orbAt, breath);
+    return;
+  }
+  orb.classList.remove("busy");
+  if (hand) { handFrame(now, breath); return; }
   const hidden = document.body.classList.contains("intro") || document.body.classList.contains("dana-first") || !D || Boolean(document.querySelector("dialog[open]"));
   // the frame: on what to press; when that changes it folds away, then draws itself round the next thing
   // (not while a passage card has the stage: what it would frame is hidden behind it, an empty box)
@@ -2159,6 +2598,57 @@ function orbFrame(r) {
     if (k >= 1) { orbFly = null; orbHome = orbWho; orb.classList.remove("flying"); ripple(); }
   }
 }
+// The handover's flight (see HAND): from her phone's corner over the sky to Rosa. Rosa's place is read again every
+// frame, as the street rises and the camera goes in; the light holds just above her until her wall is down.
+function handFrame(now, breath) {
+  frameKey = null; hcFrame.classList.remove("on");
+  const dt = now - hand.last; hand.last = now;
+  const camOn = now - hand.t0 >= HAND.push;
+  if (camOn && !hand.pushed) { hand.pushed = true; frameBook(); }
+  if (book && book.setActor) { book.setActor(camOn ? "rosa" : null); B_camClose(); }
+  // where Rosa is: read from the stage once it is up; until then about where she will stand. The aim glides to the
+  // real place (it can move a little as the street rises and the camera goes in): the path never jumps
+  const fp = placeOf("rosa"), bk = $("book").getBoundingClientRect();
+  const real = fp && !peelHold && bk.width > 200 && fp.x > bk.left && fp.x < bk.right && fp.y > bk.top && fp.y < bk.bottom;
+  const goal = real ? fp : { x: fp ? fp.x : innerWidth * 0.45, y: innerHeight * 0.42 };
+  if (!hand.b) hand.b = { ...goal };
+  const s = 1 - Math.exp(-Math.min(dt, 100) / 260);
+  hand.b = { x: hand.b.x + (goal.x - hand.b.x) * s, y: hand.b.y + (goal.y - hand.b.y) * s };
+  const b = hand.b;
+  orb.hidden = false;
+  if (hand.landed) {                                      // landed: it stays by her while her phone is about to open
+    orbAt = { x: orbAt.x + (b.x - orbAt.x) * 0.2, y: orbAt.y + (b.y - orbAt.y) * 0.2 }; place(orbAt, breath);
+    if (now - hand.landed >= HAND.open) endHand();
+    return;
+  }
+  // The path, in two parts. 1: out to the right of the heat card at once (its corner is where her phone was), then
+  // along the sky to a point above Rosa, arriving slowly as the camera starts to go in (HAND.push). It hovers there
+  // until her front wall is half down. 2: it comes down beside her (HAND.drop), slowly at both ends.
+  const el = now - hand.t0;
+  const top = document.querySelector("header.top"), roof = top ? top.getBoundingClientRect().bottom + 26 : 40;
+  const hb = vis($("hud")) ? $("hud").getBoundingClientRect() : null;
+  const c1 = hb ? { x: hb.right + 40, y: Math.max(roof, hb.top + 10) } : { x: hand.a.x + 120, y: Math.max(roof, hand.a.y - 20) };
+  const above = { x: Math.max(b.x, c1.x), y: c1.y };
+  let p;
+  const wallHalf = !book || book.wallFold < 0.5 || el > HAND.push + 5000;      // (a stage that never opens: it goes on)
+  if (!hand.drop0 && el >= HAND.push && wallHalf) hand.drop0 = { t: now, from: { ...(orbAt || above) } };
+  if (!hand.drop0) {
+    const k = Math.min(1, el / HAND.push), e = 1 - (1 - k) ** 1.4, u = 1 - e;
+    p = { x: u * u * u * hand.a.x + 3 * e * u * u * c1.x + 3 * e * e * u * above.x + e * e * e * above.x,
+      y: u * u * u * hand.a.y + 3 * e * u * u * c1.y + 3 * e * e * u * above.y + e * e * e * above.y };
+    if (k >= 1) { orbAt = { x: above.x, y: above.y }; place(orbAt, breath); orb.classList.remove("flying"); return; }   // it waits above her house, breathing
+  } else {
+    const k = Math.min(1, (now - hand.drop0.t) / HAND.drop), e = (1 - Math.cos(Math.PI * k)) / 2, u = 1 - e;
+    const f = hand.drop0.from, c = { x: b.x, y: f.y };                          // it comes down onto her from above
+    p = { x: u * u * f.x + 2 * u * e * c.x + e * e * b.x, y: u * u * f.y + 2 * u * e * c.y + e * e * b.y };
+    if (k >= 1) { orbAt = p; place(orbAt, 0); hand.landed = now; orb.classList.remove("flying"); ripple(); return; }
+  }
+  if (hb && el > 500 && p.y < hb.bottom + 24 && p.x < hb.right + 24) p.x = hb.right + 24;     // never over the heat card
+  orbAt = p; place(orbAt, 0);
+  orb.classList.add("flying");
+  if (now - (hand.tl || 0) > 12) { hand.tl = now; tail(orbAt); }
+}
+function B_camClose() { document.body.classList.toggle("cam-close", Boolean(book) && book.shot !== "wide"); }
 // a slow float, up as it breathes in; translate, not transform, so the breathing scale stays on the orb
 function place(p, breath) { orb.style.translate = `${p.x}px ${p.y - 5 * breath}px`; }
 // the comet's tail: soft light laid along the last stretch of the path, widest and brightest at the head, thinning
@@ -2166,6 +2656,7 @@ function place(p, breath) { orb.style.translate = `${p.x}px ${p.y - 5 * breath}p
 const comet = h("canvas", { class: "hc-comet", "aria-hidden": "true" });
 document.body.append(comet);
 const trailPts = [];
+let cometInk = false;           // something is drawn on the tail's canvas
 function tail(p) { trailPts.push({ x: p.x, y: p.y, t: performance.now() }); }
 const puff = (() => {                                             // one soft dot of light, drawn once and reused
   const c = document.createElement("canvas"); c.width = c.height = 64;
@@ -2180,10 +2671,13 @@ function drawComet() {
   const dpr = devicePixelRatio || 1;
   if (comet.width !== innerWidth * dpr || comet.height !== innerHeight * dpr) { comet.width = innerWidth * dpr; comet.height = innerHeight * dpr; }
   const g = comet.getContext("2d");
+  const pts = (orbFly || (hand && !hand.landed)) && orbAt ? [...trailPts, { x: orbAt.x, y: orbAt.y, t: now }] : trailPts;
+  const draw = pts.length > 1 && !orb.hidden;
+  if (!draw && !cometInk) { requestAnimationFrame(drawComet); return; }      // nothing there and nothing to draw: no work
+  cometInk = draw;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, innerWidth, innerHeight);
-  const pts = orbFly && orbAt ? [...trailPts, { x: orbAt.x, y: orbAt.y, t: now }] : trailPts;
-  if (pts.length > 1 && !orb.hidden) {
+  if (draw) {
     g.globalCompositeOperation = "lighter";
     let s = 0;                                                    // distance behind the head
     for (let i = pts.length - 1; i > 0 && s < LEN; i--) {
@@ -2217,6 +2711,13 @@ async function poll() {
 async function start() {
   $("dana-app").src = `/app/?v=${Date.now()}`;      // always a fresh copy of Dana's app (a browser once kept an old one)
   [S, D] = await Promise.all([call("/api/scenario"), call("/api/demo/state")]);
+  // A public link (one story per visitor): every opening starts at the curtain and the title card, whatever this
+  // visitor had reached before (the person, Dec 8: the link resumed mid-story from its 2-hour cookie). The endings
+  // found are kept. A shared, local demo is left as it is: the presenter's story survives a reload. "?resume" opts out.
+  if (D.visitor && (D.setup.permission || D.day !== "Mon") && !new URLSearchParams(location.search).has("resume")) {
+    try { D = await post("/api/demo/reset"); } catch { /* the story stays where it was */ }
+  }
+  if (VIDEO && (D.setup.permission || D.day !== "Mon")) { try { D = await post("/api/demo/reset"); } catch { /* the story stays where it was */ } }   // a line is played from its start
   if (S.texts.build !== BUILD) stale();             // the page and the server are released together (scenario/data.py STAGE_BUILD)
   $("scen-name").textContent = S.name;
   $("sim-note").title = S.texts.simulated_note;
@@ -2233,8 +2734,9 @@ async function start() {
   $("story").addEventListener("click", (e) => { if (intro && !e.target.closest("button") && intro.beat < S.texts.story.beats.length) nextBeat(); });
   $("opening").addEventListener("click", () => { if (pair && performance.now() - pair.at > CURTAIN_MS) endPair(); });   // seen: move on now
   $("story-note").textContent = S.texts.simulated_note;
-  $("story-start").addEventListener("click", beginPair);
+  $("story-start").addEventListener("click", async () => { await bookReady; beginPair(); });
   $("story-skip").addEventListener("click", async () => {
+    await bookReady;
     storySeenRun = D.run;
     // Dana's part only: Rosa and Elena reply YES themselves. "?nokey" in the address: Elena has no key to Rosa's home.
     await act("demo", "quick_setup", { replies: false, ...(new URLSearchParams(location.search).has("nokey") ? { key: false } : {}) });
@@ -2247,6 +2749,13 @@ async function start() {
   for (const id of ["dana-chip", "rx-chip"]) $(id).addEventListener("click", () => { if (danaFirst) return; danaHand = $("family").classList.contains("docked") ? "out" : "in"; render(); });
   $("view-rx").addEventListener("click", () => { view = "rx"; render(); });
   $("rx-close").addEventListener("click", () => { view = "family"; render(); });
+  document.addEventListener("keydown", (e) => {
+    // in Dana's moments the panel's button moves on: right arrow or Space, as on a slide (not while typing)
+    if ((e.key === "ArrowRight" || e.key === " ") && !$("aipanel").hidden && vis($("ap-go")) && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); $("ap-go").click(); }
+  });
+  $("ap-go").addEventListener("click", focusGo);
+  if (VIDEO !== null) import("/stage/video.js").then((m) => m.startVideo({ line: VIDEO, guide: () => guideTo }));
+  setInterval(() => { if (danaFirst && S && D) part(drawFocus); }, 300);   // the setup moments change inside her app
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && portal) { closePortal(); return; } if (e.key === "Escape" && view === "rx") { view = "family"; render(); } });
   $("btn-reset").addEventListener("click", async () => { if (!keepFound) { try { localStorage.removeItem(FOUND_KEY); } catch { /* private mode */ } } keepFound = false; storySeenRun = 0; danaRead = null; danaHand = null; danaKey = ""; view = "family"; pinned.clear(); dismissed.clear(); callAsk = false; refWait = false; linger = null; rxToldUntil = 0; rxWhat = null; await send("/api/demo/reset"); });
   for (const b of document.querySelectorAll("[data-min]")) b.addEventListener("click", () => clock({ minutes: Number(b.dataset.min) }));
@@ -2277,10 +2786,15 @@ async function start() {
     const who = [...img.classList].find((c) => c.startsWith("face-")).slice(5);
     if (img.tagName === "image") img.setAttribute("href", faceOf(who)); else img.src = faceOf(who);
   }
-  {                                                            // one scene only: the paper theatre (no drawn fallback)
+  // The title card does not wait for the paper theatre: it is built just after the first paint (Dec 10, load time).
+  // "Start the story" and the quick setup wait for it, so the curtain never opens on an empty stage.
+  render();
+  const bookReady = (async () => {
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   // let the title card paint first
     try {
       const { createBook } = await import("/stage/book.js");
       book = window.__book = createBook($("book"), {
+        covered: stageCovered,
         onPick: (who) => { if (who === "pharmacy") { if (D.focus.includes("pharmacy")) { view = "rx"; render(); } } else toggle(who); },
         onTurned: (side) => {                                   // after a turn, show a device from that side if one is open
           turnLabel();
@@ -2304,11 +2818,13 @@ async function start() {
         h("strong", {}, "This demo needs a browser that can show 3D."),
         h("span", {}, "Please open it in a current version of Chrome, Edge, Safari or Firefox, with hardware acceleration on.")));
     }
-  }
+    render();
+  })();
   window.addEventListener("resize", fit);
+  new ResizeObserver(() => { placeBook(); frameBook(); tuckRelay(false); }).observe($("scenewrap"));   // the group's width glides when the phone opens
   document.fonts?.ready.then(fit);
-  render();
   setInterval(poll, 1000);
+  return bookReady;
 }
 
 start().then(() => { if ($("story").hidden) openCurtain(); }).catch((err) => { openCurtain(); document.body.append(h("p", { style: "padding:24px" }, `The stage could not start: ${err.message}`)); });
@@ -2344,11 +2860,19 @@ start().then(() => { if ($("story").hidden) openCurtain(); }).catch((err) => { o
       px(box, "--ka-x", ax); px(box, "--ka-y", ay); px(box, "--kb-x", rx); px(box, "--kb-y", ry); px(box, "--tg-x", (ax + rx) / 2); px(box, "--tg-y", (ay + ry) / 2 + 0.79 * sag);
     }
   };
+  let setupM = 0;
   const place = () => {
     const B = document.body.classList;
-    if (B.contains("dana-first") || B.contains("pairing")) {
+    if ((B.contains("dana-first") || B.contains("pairing")) && !B.contains("sp-small")) {      // (sunk into its corner: it stays there)
       const f = $("family").getBoundingClientRect(), c = $("dana-phone").getBoundingClientRect();
       pic.style.setProperty("--sp-l", `${Math.round(c.right + 44)}px`); pic.style.setProperty("--sp-t", `${Math.round(f.top)}px`);
+      // her phone and the painting are one pair in the middle of the window: the same margin left of the phone and
+      // right of the painting (the painting is 84% of its box's height, 1200:896, and never wider than its box)
+      if (c.width && innerWidth > 1180) {
+        const cardW = Math.min(0.84 * (innerHeight - f.top - 18) * 1200 / 896, innerWidth - 48 - c.width - 44 - 40);
+        const m = Math.max(24, Math.round((innerWidth - c.width - 44 - cardW - 40) / 2));
+        if (m !== setupM) { setupM = m; document.body.style.setProperty("--setup-m", `${m}px`); pic.style.setProperty("--sp-r", `${m}px`); }
+      }
     }
     if (B.contains("pairing")) placePair();
     if (!said && T()) { said = true; $("sp-where").textContent = T().where; $("sp-line").textContent = T().line;

@@ -344,6 +344,46 @@ def test_walter_confirms_for_himself_on_the_first_call(client, key):
     assert (state["roster"]["confirmed"], state["roster"]["no_response"]) == (35, 4)         # Rosa never set up here
 
 
+def test_a_second_call_says_when_the_first_was_missed(client, at_alert):
+    """A call that comes again looked like the same call (user, Dec 8): the phone and the line above the stage now
+    say it is the second one, when the first was missed, and how long ago."""
+    state = act(client, "dana", "ask")
+    assert "again" not in state["pending"]["elena"] and state["hints"][0] == data.HINTS["elena_request"]
+    act(client, "elena", "no_pickup")
+    state = clock(client, minutes=10)
+    again = state["pending"]["elena"]["again"]
+    assert again == {"time": "10:07", "gap": "10 minutes", "missed": "Missed call · HeatCare · 10:07", "line": "Second call · 10 minutes later"}
+    assert state["hints"][0] == "Elena didn't pick up at 10:07. HeatCare calls her a second time, 10 minutes later."
+    state = act(client, "elena", "key", key="1")                             # she answers this one and goes
+    assert "elena" not in state["pending"]
+    state = clock(client, to=f"Thu {state['next_due'][0]['time']}")
+    ring = state["pending"]["elena"]
+    assert ring["call"] == "callback" and "again" not in ring                # the call back is a first call of its kind
+
+
+def test_the_call_back_that_comes_again_says_so_too(client, at_alert):
+    act(client, "dana", "ask")
+    state = act(client, "elena", "key", key="1")                             # she goes; HeatCare calls her back later
+    state = clock(client, to=f"Thu {state['next_due'][0]['time']}")
+    missed = state["time"]
+    assert state["pending"]["elena"]["call"] == "callback" and "again" not in state["pending"]["elena"]
+    state = act(client, "elena", "no_pickup")
+    due = next(d for d in state["next_due"] if d["label"] == data.DUE_LABELS["callback"])
+    state = clock(client, to=f"Thu {due['time']}")
+    assert state["pending"]["elena"]["again"]["missed"] == f"Missed call · HeatCare · {missed}"
+    assert state["hints"][0] == f"Elena didn't pick up the call back at {missed}. HeatCare calls her back a second time, 10 minutes later."
+
+
+def test_walter_s_second_call_says_two_hours_later(client):
+    act(client, "demo", "quick_setup")
+    state = clock(client, to="Thu 10:00")
+    assert "again" not in state["pending"]["walter"] and data.HINTS["walter"] in state["hints"]
+    state = clock(client, to="Thu 12:00")
+    again = state["pending"]["walter"]["again"]
+    assert again["time"] == "10:00" and again["gap"] == "2 hours" and again["line"] == "Second call · 2 hours later"
+    assert "Walter didn't pick up at 10:00. HeatCare calls his landline a second time, 2 hours later." in state["hints"]
+
+
 def test_walter_answers_the_second_call(client):
     clock(client, to="Thu 12:00")
     state = act(client, "walter", "key", key="1")
@@ -914,12 +954,66 @@ def test_a_pharmacist_who_reached_rosa_is_said_to_have_reached_her(client, at_al
     assert state["outcome"] is None and state["summary"] is None            # not an ending yet: Dana has places to call
     referral = state["referral"]
     assert referral["kind"] == "follow_up" and state["focus"] == ["dana"] and state["hints"][0] == data.HINTS["referral_follow_up"]
-    assert referral["lead"] == "Mesa Community Pharmacy reached her at 10:07. Call her first. To know more, call the pharmacy: 480-555-0142."
-    state = act(client, "dana", "arranged")
+    assert referral["lead"] == "Mesa Community Pharmacy reached her at 10:07. Call the pharmacy to hear what she needs."
+    state = act(client, "dana", "arranged")                                 # (an older page: no call is named)
     assert state["episodes"]["rosa"]["state"] == "CONFIRMED" and state["referral"]["done"] == "✓ You arranged help for Mom at 10:07."
     assert state["beat"] is None and state["outcome"]["path"] == "follow_up"
     assert state["outcome"]["head"] == data.OUTCOME["follow_up"]["head"].format(time="10:07")
+    assert state["outcome"]["ending"] == "rosa_pharmacist" and state["outcome"]["rows"][-1]["text"] == data.OUTCOME["recap"]["dana_arranged"]
     act(client, "dana", "arranged", expect=409)                             # once
+
+
+@pytest.mark.parametrize("place, ending", [("ride", "rosa_cooling"), ("loaner", "rosa_loaner")])
+def test_after_needs_follow_up_dana_calls_the_pharmacy_then_one_place(client, at_alert, place, ending):
+    """The card with places has three steps (user, Dec 8): the pharmacy call says what her mom needs, then ONE place,
+    then "I've arranged help". The place she called is the ending, as when the AC was the cause."""
+    text = data.REFERRAL["follow_up"]
+    act(client, "dana", "ask")
+    act(client, "elena", "key", key="2")
+    referral = act(client, "pharmacist", "log", person="rosa", outcome="follow_up")["referral"]
+    assert referral["called"] == {"pharmacy": None, "place": None} and referral["need_call"] is True
+    assert referral["tip"] == text["tip"] and referral["pharmacy"]["done"] is None and referral["pharmacy"]["heard"] is None
+    act(client, "dana", "ring", expect=409, what=place)                     # the places wait for the pharmacy call
+    act(client, "dana", "ring", expect=400, what="mom")
+    referral = act(client, "dana", "ring", what="pharmacy")["referral"]
+    assert referral["called"]["pharmacy"] == "10:07" and referral["pharmacy"]["done"] == text["called"].format(time="10:07")
+    assert referral["pharmacy"]["heard"] == text["heard"] and referral["tip"] == data.REFERRAL["ac"]["tip"]
+    act(client, "dana", "ring", expect=409, what="pharmacy")                # once
+    state = act(client, "dana", "ring", what=place)
+    assert state["referral"]["called"]["place"] == place and state["referral"]["tip"] == data.REFERRAL["tip_after"]
+    assert state["outcome"] is None and state["focus"] == ["dana"]          # still hers: she says when help is arranged
+    other = "loaner" if place == "ride" else "ride"
+    act(client, "dana", "ring", expect=409, what=other)                     # one place only
+    out = act(client, "dana", "arranged")["outcome"]
+    assert out["path"] == "follow_up" and out["ending"] == ending and out["pictures"] == data.ENDING["pictures"][ending]
+    assert data.WALTER_HELP[place] in out["how"] and data.ENDING["did"][place] in out["did"]
+    assert out["rows"][-1]["text"] == data.OUTCOME["recap"]["dana_ac" + ("_loaner" if place == "loaner" else "")]
+    assert [t["text"] for t in out["flow"][-2:]] == [data.ENDING["flow"]["dana_rx_call"], data.ENDING["flow"]["dana_" + place]]
+    assert data.ENDING["flow"]["primary_tap_reached"] not in [t["text"] for t in out["flow"]]   # she called the pharmacy, not her mom
+    state = act(client, "pharmacist", "log", person="walter", outcome="ok")
+    assert state["closing"]["lines"][0] == data.CLOSING["rosa"]["follow_up_help"].replace("{help}", data.WALTER_HELP[place])
+
+
+def test_undo_takes_back_one_call_on_the_card_with_places(client, at_alert):
+    act(client, "dana", "ask")
+    act(client, "elena", "key", key="2")
+    act(client, "pharmacist", "log", person="rosa", outcome="follow_up")
+    act(client, "dana", "ring", what="pharmacy")
+    act(client, "dana", "ring", what="ride")
+    state = client.post("/api/demo/undo").json()
+    assert state["referral"]["called"] == {"pharmacy": "10:07", "place": None}
+    assert act(client, "dana", "ring", what="loaner")["referral"]["called"]["place"] == "loaner"
+
+
+def test_mom_s_ac_card_takes_one_place_and_keeps_it(client, at_alert):
+    """Rosa's AC: no pharmacy call on this card; the first place Dana calls is her choice, and the other is closed."""
+    referral = act(client, "pharmacist", "log", person="rosa", outcome="ok")["referral"]
+    assert referral["kind"] == "ac" and referral["pharmacy"] is None and referral["tip"] == data.REFERRAL["ac"]["tip"]
+    act(client, "dana", "ring", expect=409, what="pharmacy")
+    assert act(client, "dana", "ring", what="loaner")["referral"]["tip"] == data.REFERRAL["tip_after"]
+    act(client, "dana", "ring", expect=409, what="ride")
+    out = act(client, "dana", "arranged", what="ride")["outcome"]           # the call she made is what counts
+    assert out["ending"] == "rosa_loaner"
 
 
 # -- the storyline of Dec 5: the key, Dana's own call, the two closing rungs, Walter's own Thursday -----------------
@@ -1050,6 +1144,36 @@ def test_walter_s_thursday_starts_again_when_the_stage_goes_to_his_street(client
     end = state["walter_outcome"]                                                     # his own ending screen: the 211 ride picture
     assert end["end"] == "follow_up" and end["ending"] == "walter_cooling" and end["pictures"] == ["w03-walter-cooling-center"]
     assert end["rows"][-1]["main"] and data.WALTER_HELP["ride"] in end["rows"][-1]["text"] and end["flow"][-1]["last"]
+
+
+def test_walter_s_street_alone_can_be_played_again_from_his_ending(client):
+    """The last screen offers "Try another path for Walter": only his Thursday starts again, and the same ending
+    reached a second time is a new ending screen (its key differs), so the stage shows it again."""
+    _to_thursday(client)
+    act(client, "rosa", "reply", text="1")
+    act(client, "demo", "walter_street")
+    state = act(client, "walter", "key", key="1")
+    first, rosa_end = state["walter_outcome"], {k: v for k, v in state["outcome"].items() if k != "bridge"}
+    same = lambda st: {k: v for k, v in st["outcome"].items() if k != "bridge"} == rosa_end
+    assert first["end"] == "self" and state["closing"]
+    state = act(client, "demo", "walter_street")                                      # Try another path for Walter
+    assert (state["day"], state["time"]) == ("Thu", "10:00") and state["walter_run"] == 2
+    assert state["walter_outcome"] is None and state["closing"] is None
+    assert state["pending"]["walter"]["call"] == "first" and same(state)   # Rosa's ending stays
+    state = act(client, "walter", "key", key="1")                                     # the same ending again
+    again = state["walter_outcome"]
+    assert again["end"] == "self" and again["key"] != first["key"] and state["closing"]
+    state = act(client, "demo", "walter_street")                                      # and a different path this time
+    act(client, "walter", "no_answer")
+    clock(client, to="Thu 12:00")
+    act(client, "walter", "no_answer")
+    state = act(client, "pharmacist", "log", person="walter", outcome="no_reach")
+    state = act(client, "pharmacist", "retry", person="walter") if state["rx_step"]["can_retry"] else state
+    state = act(client, "pharmacist", "log", person="walter", outcome="no_reach") if state["rx_step"] is None else state
+    state = act(client, "pharmacist", "police", person="walter")
+    assert state["walter_outcome"]["end"] == "police" and same(state)
+    texts_ = client.get("/api/scenario").json()["texts"]["closing"]
+    assert texts_["again_walter"] == "Try another path for Walter" and texts_["again_rosa"] == "Try another path for Rosa"
 
 
 def test_walter_can_be_tried_again_once_before_police_are_asked(client):
@@ -1215,6 +1339,7 @@ def test_by_default_every_screen_shares_one_session(make_client):
     act(laptop, "demo", "quick_setup")
     assert phone.get("/api/demo/state").json()["setup"]["done"] is True
     assert "set-cookie" not in laptop.get("/api/demo/state").headers
+    assert phone.get("/api/demo/state").json()["visitor"] is False      # a reload keeps the presenter's story
 
 
 def test_on_a_public_link_each_visitor_has_their_own_story(make_client, monkeypatch):
@@ -1228,6 +1353,7 @@ def test_on_a_public_link_each_visitor_has_their_own_story(make_client, monkeypa
     assert theirs["setup"]["done"] is False and theirs["day"] == "Mon"
     mine = first.get("/api/demo/state").json()                 # the same visitor keeps their story
     assert mine["setup"]["done"] is True and mine["day"] == "Thu"
+    assert mine["visitor"] is True                             # the stage resets it when the link is opened again
     second.post("/api/demo/reset")                             # one visitor's reset leaves the other's story alone
     assert first.get("/api/demo/state").json()["setup"]["done"] is True
 

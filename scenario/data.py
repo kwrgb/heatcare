@@ -271,7 +271,7 @@ STORY = {
     "quick": "Use the quick setup",
 }
 # The stage page (web/stage/stage.js, BUILD) carries the same word: when they differ, the page says "restart".
-STAGE_BUILD = "2026-12-08a"
+STAGE_BUILD = "2026-12-11b"
 # One sentence about what can happen now, shown above the stage. Never a message to a person in the story.
 HINTS = {
     "rx_review": "Thursday will be extreme. HeatCare drafts heat notes for Rosa's medicines, and her pharmacist reviews them before Dana sees them.",
@@ -315,6 +315,10 @@ HINTS = {
     "summary_none": "No one has reached Rosa. HeatCare gives Dana the number for Mesa police, and what to say.",
     "rx_arrange": "Walter has no family on file. HeatCare shows his pharmacist two places that can help.",
     "rx_police": "No one has reached Walter. HeatCare gives his pharmacist the Mesa police number and a summary.",
+    # a second call, some minutes after one nobody picked up: said in so many words, so it does not look like the same call
+    "elena_request_again": "Elena didn't pick up at {time}. HeatCare calls her a second time, {gap} later.",
+    "elena_callback_again": "Elena didn't pick up the call back at {time}. HeatCare calls her back a second time, {gap} later.",
+    "walter_again": "Walter didn't pick up at {time}. HeatCare calls his landline a second time, {gap} later.",
     "elena_callback_retry": "Elena didn't pick up the call back. HeatCare calls her again at {time}. Press Next event.",
     "elena_retry": "Elena didn't pick up. HeatCare calls her again at {time}. Press Next event.",
     "end": "Thursday's check-ins are over. Reset to play again.",
@@ -406,6 +410,7 @@ OUTCOME = {
     # ending 7: her pharmacist reached her and logged "needs follow-up"; Dana arranged help and that closes it
     "follow_up": {"head": "Rosa's pharmacy reached her at {time}: she needs follow-up.",
                   "how": "Her pharmacist logged it, and HeatCare sent Dana places to call. Dana arranged help at {time2}.",
+                  "how_help": "Her pharmacist logged it, and HeatCare sent Dana places to call. Dana arranged {help} at {time2}.",
                   "other": "What if Elena had seen her?", "other_alone": "What if Elena had said yes?"},
     # ending 8: nobody reached her, so Dana asked Mesa police to check on her (a person's call: HeatCare never calls)
     "police": {"head": "Dana called Mesa police at {time} and asked them to check on her mom.",
@@ -473,6 +478,7 @@ CLOSING = {
         "pharmacist_ac": "Rosa's pharmacist reached her. She is OK, and Dana arranged a free 211 ride to a cooling center.",
         "pharmacist_ac_loaner": "Rosa's pharmacist reached her. She is OK, and Dana arranged a portable AC loaner from the City of Mesa.",
         "follow_up": "Rosa's pharmacist reached her. She needed follow-up, and Dana arranged help.",
+        "follow_up_help": "Rosa's pharmacist reached her. She needed follow-up, and Dana arranged {help}.",
         "police": "Nobody could reach Rosa, so Dana asked Mesa police to check on her. They found her weak at home, and paramedics took her to the hospital. She is recovering.",
         "police_replied": "After her text, nobody could reach Rosa, so Dana asked Mesa police to check on her. They found her weak at home, and paramedics took her to the hospital. She is recovering.",
     },
@@ -496,6 +502,8 @@ CLOSING = {
     "never_police_walter": "Walter's pharmacist made the call, not HeatCare. It gave them the Mesa police number and a summary of what happened.",
     "never_police_both": "Dana and Walter's pharmacist made the calls, not HeatCare. It gave them the Mesa police number and a summary of what happened.",
     "again": "Try another path", "restart": "Start over",
+    # the last screen (Walter's ending): his street alone can be played again, or Rosa's Thursday from her check-in
+    "again_walter": "Try another path for Walter", "again_rosa": "Try another path for Rosa",
 }
 
 # What HeatCare texts back to Rosa at once when she replies 2 or 3 (the engine's own auto-reply): the stage holds her
@@ -604,7 +612,7 @@ ENDING = {
         "rx_no_reach": "Pharmacist couldn't reach {obj}", "rx_no_action": "Pharmacist: no action",
         "called_911": "Elena called 911", "dana_police": "Dana asked Mesa police to check",
         "rx_police": "Pharmacist asked Mesa police to check", "dana_ride": "Dana arranged a 211 ride",
-        "dana_loaner": "Dana arranged an AC loaner",
+        "dana_loaner": "Dana arranged an AC loaner", "dana_rx_call": "Dana called the pharmacy",
         "rx_ride": "Pharmacist arranged a 211 ride", "rx_loaner": "Pharmacist arranged an AC loaner",
         "rx_other": "Pharmacist arranged help", "found": "Police found {obj}: off to the hospital",
         "walter_911": "Walter pressed 9: put through to 911",
@@ -619,10 +627,15 @@ REFERRAL = {
            "lead": "She's OK for now, but her home will stay hot until the AC is fixed. Two places that can help:",
            "tip": "Dana's choice: call 211 for a cooling-center ride, or the City of Mesa for an AC loaner"},
     "tip_after": "Dana taps “I've arranged help”",
+    # After "needs follow-up" the card has three steps (Dec 8): Dana calls the pharmacy and hears what her mom needs,
+    # then calls ONE of the two places, then says help is arranged. The place she called is named on the ending.
     "follow_up": {"title": "Mom's pharmacist says she needs follow-up.",
-                  "lead": "Mesa Community Pharmacy reached her at {time}. Call her first. To know more, call the pharmacy: {pharmacy_phone}.",
-                  "lead2": "If her home is too hot, these can help:",
-                  "tip": "Dana calls her mom and arranges help."},
+                  "lead": "Mesa Community Pharmacy reached her at {time}. Call the pharmacy to hear what she needs.",
+                  "lead2": "Two places that can help:",
+                  "tip": "Dana calls the pharmacy to hear what her mom needs",
+                  "called": "✓ You called Mesa Community Pharmacy at {time}.",
+                  "heard": {"who": "Pharmacist A. Rivera:",
+                            "text": "“Your mom answered, but she sounds tired and her home feels hot. She should be somewhere cool this afternoon.”"}},
 }
 
 # The last rung: nobody has reached Rosa (her pharmacy logged Couldn't reach or No action, or nothing in 30 minutes).
@@ -788,6 +801,10 @@ DANA_NOTES = {
 PHARMACIST_OUTCOMES = {"ok": "Reached — OK", "follow_up": "Reached — needs follow-up",
                        "no_reach": "Couldn't reach", "no_action": "No action"}
 # What the demo clock will fire next, as shown beside the clock.
+# A call that comes again after one nobody picked up: on the phone itself, the missed call and how long ago it was.
+AGAIN = {"missed": "Missed call · HeatCare · {time}", "line": "Second call · {gap} later",
+         "minutes": "{n} minutes", "minute": "1 minute", "hours": "{n} hours", "hour": "1 hour"}
+
 DUE_LABELS = {
     "level2_alert": "Forecast reaches Level 2", "plan": "Level 4: today's plan", "checkin": "Check-in goes out",
     "retry": "Second contact for anyone who has not replied", "window_closes": "Calling hours end",
@@ -975,6 +992,63 @@ def ending_files() -> dict:
     return {p.stem: p.name for p in sorted(folder.glob("*")) if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")} if folder.is_dir() else {}
 
 
+# The panel beside Dana's phone when it comes forward over the stage (Dec 11): what HeatCare did, one line per step,
+# each marked AI, Rule or Person, so the viewer sees which parts are AI. Stage wording, never a message to a person.
+AI_PANEL = {
+    "eyebrow": "What HeatCare did · {when}",
+    "eyebrow_setup": "What HeatCare does here",
+    "tags": {"ai": "AI", "rule": "Rule", "person": "Person"},
+    "next": "Next · {when}",
+    "ok": "Got it",
+    "go_on": "Continue",
+    "keys": "or press → or Space",
+    "news": {
+        "push": {"title": "Warned Dana about the heat, before she asked.",
+                 "steps": [["rule", "The Mesa forecast reached Level 2, and Level 4 by Thursday", "NWS HeatRisk scale · simulated forecast"],
+                           ["ai", "It knows which of Rosa's medicines matter in heat", "Read from Dana's bottle photos at setup"],
+                           ["rule", "It alerted Dana, with no app to open", ""]]},
+        "prep": {"title": "Wrote heat notes for Rosa's medicines. Her pharmacist approved them.",
+                 "steps": [["ai", "Read her medicines from Dana's bottle photos", ""],
+                           ["ai", "Matched each one to CDC heat guidance", "Source: CDC, Heat and Medications"],
+                           ["ai", "Drafted the notes in plain words", ""],
+                           ["person", "{pharmacist} approved them", "A pharmacist checks before Dana sees anything"]]},
+        "plan": {"title": "Wrote today's plan for Rosa, from her medicines.",
+                 "steps": [["rule", "Thursday is Level 4, the peak of this heat wave", ""],
+                           ["ai", "Wrote the plan from her heat-risk medicines", "The program adds a fixed safety line"],
+                           ["rule", "Scheduled today's check-ins", "Text Rosa at 10:00, call at 12:00 if she hasn't replied"]]},
+    },
+    # an alert or card while someone is checking on Rosa: what to say is the engine's; who hears next is rules
+    "rules": [["rule", "Who is told, and when, follows fixed rules", "No AI decides who is called or told"]],
+    "setup": {
+        "permission": {"title": "Dana sets up heat check-ins for her mom.",
+                       "steps": [["person", "Rosa agrees too, by text, before any check-in starts", ""],
+                                 ["rule", "HeatCare watches the Mesa forecast every day", ""]]},
+        "about": {"title": "A few facts about Mom change what HeatCare does.",
+                  "steps": [["rule", "Lives alone: someone must confirm she is OK", ""],
+                            ["rule", "Working AC: alerts count whether her home can stay cool", ""]]},
+        "meds": {"title": "Next, HeatCare finds Mom's medicine labels in Dana's photos.",
+                 "steps": [["ai", "Some medicines make heat more dangerous", "HeatCare needs to know which ones she takes"]]},
+        "roll-scan": {"title": "HeatCare is looking through Dana's photos…",
+                      "steps": [["ai", "Looking at {all} photos for Mom's medicine labels", ""]]},
+        "roll": {"title": "HeatCare found {mom} of Mom's medicine labels.",
+                 "count": "{all} photos → {mom} medicine labels",
+                 "steps": [["ai", "Picked {mom} labels with Rosa's name", ""],
+                           ["ai", "Skipped {life} photos that are not medicine labels", ""],
+                           ["ai", "Skipped {other} label with someone else's name", ""],
+                           ["ai", "Skipped {blur} photo too blurry to read", ""]]},
+        "reading": {"title": "HeatCare is reading {mom} labels…",
+                    "steps": [["ai", "The name, the strength, and any letters it can't see", ""]]},
+        "read": {"title": "HeatCare read {named} labels. It would not guess {hid}.",
+                 "steps": [["ai", "Brand names turned into the generic name", ""],
+                           ["ai", "Misspelled names corrected, only when every letter is visible", ""],
+                           ["person", "Letters hidden: Dana picks the name herself", "HeatCare never completes a hidden name"]]},
+        "heat": {"title": "HeatCare matched each medicine to CDC heat guidance.",
+                 "steps": [["ai", "{a} of {n} need extra care in heat", "Source: CDC, Heat and Medications"],
+                           ["person", "Only the names Dana confirmed are used", ""]]},
+    },
+}
+
+
 def scenario() -> dict:
     """Everything the front end needs to start, in one object."""
     rosa = initial_episode("rosa")
@@ -1010,6 +1084,11 @@ def scenario() -> dict:
             "news_tip": {"push": "This is what Dana sees, without asking.", "plan": "Today's plan, written from her medicines.",
                          "prep": RX_REVIEW["news_tip"], "ok": "Got it"},
             "rx_review": copy.deepcopy(RX_REVIEW),
+            "ai_panel": copy.deepcopy(AI_PANEL),
+            # the evidence card behind each medicine on Dana's phone (Dec 11)
+            "proof": {"title": "How HeatCare knows this", "label": "Label reads", "read": "HeatCare read it as",
+                      "chose": "Dana chose the name: letters were hidden", "kind": "Kind of medicine",
+                      "watch": "On hot days, watch her for", "back": "Back"},
             "simulated_note": SIMULATED_NOTE,
             "refused_note": REFUSED_NOTE,
             "story": {"beats": [dict(b) for b in STORY["beats"]], **{k: STORY[k] for k in ("pitch", "sub", "start", "start_note", "quick")}},
@@ -1017,10 +1096,15 @@ def scenario() -> dict:
             "simulated_call": SIMULATED_CALL,
             "call_sheet": dict(CALL_SHEET), "ask_reason": ASK_REASON, "ask_none": ASK_NONE,
             "ending": {**{k: copy.deepcopy(ENDING[k]) for k in ("labels", "pictures")}, "files": ending_files()}, "choice": copy.deepcopy(CHOICE), "rosa_auto": dict(ROSA_AUTO), "walter_911": dict(WALTER_911), "rx_rosa_hint": HINTS["rx_rosa"], "outcome": {k: OUTCOME[k] for k in ("retry", "go", "go_walter")}, "names": dict(PEOPLE_NAMES),
-            "closing": {k: CLOSING[k] for k in ("title", "go", "again", "restart")}, "pitch": STORY["pitch"], "slogan": SLOGAN,
+            "closing": {k: CLOSING[k] for k in ("title", "go", "again", "restart", "again_walter", "again_rosa")}, "pitch": STORY["pitch"], "slogan": SLOGAN,
             "key": copy.deepcopy(KEY), "bridge_clock": dict(BRIDGE_CLOCK),
+            # (Dec 11) a new day's title on the stage: the day and the hour, then its heat
+        "dana_turn": "Needs Dana now",
+        "day_title": {"line": "{day} · {time}", "sub": "{f}°F · Level {level}, {label}", "peak": "peak heat"},
             "pharmacist_outcomes_alone": list(PHARMACIST_OUTCOMES_ALONE),
             "portal": copy.deepcopy(PORTAL),
+            # the end of setup: while HeatCare's light carries Dana's setup to Rosa (Dec 10)
+            "handover": "HeatCare takes Dana's setup to Rosa in Mesa.",
             "quick_setup_note": "Set up with the recommended answers. You can review them in Setup.",
             # medicines are the main step, never skipped; these two small lines say HeatCare still works without them
             "no_rx": "No prescriptions? HeatCare still checks in.",
@@ -1034,7 +1118,8 @@ def scenario() -> dict:
                 # after Add: the six labels are read at once (about 2 s), then the results (Dec 7)
                 "reading": "Reading {n} labels…",
                 "reading_lead": "HeatCare reads each label: the name, the strength, and any letters it can't see.",
-                "skip": {"name": "Different name on label · skipped", "blur": "Too blurry to read · skipped"},
+                "skip": {"name": "Someone else's name", "blur": "Too blurry"},
+                "not_label": "Not a label",          # (Dec 11) the AI's marks sit on the photos themselves
                 "locked": "In this demo, only Mom's 6 bottles are added.",
             },
             "scene_note": SCENE_NOTE, "bridge": dict(BRIDGE),

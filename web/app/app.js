@@ -78,7 +78,7 @@ function take(state) {
   D = state;
   if (replayed) { islandGone = new Set(); calling = null; called = false; seen = 0; cardSeen = ""; }
   if (restarted || replayed) { announced = new Set(); earlierOpen = new Set(); planWhy = false; prepTicked = false; }
-  if (restarted) { islandGone = new Set(); calling = null; called = false; cardSeen = ""; ticked = new Set(); draft = {}; seen = 0; aboutOk = false; editing = new Set(); whyOpen = new Set(); moreOpen = false; accOpen = false; pickFor = null; chosen = {}; rollOpen = false; rollScan = 0; readingUntil = 0; }
+  if (restarted) { proofFor = null; islandGone = new Set(); calling = null; called = false; cardSeen = ""; ticked = new Set(); draft = {}; seen = 0; aboutOk = false; editing = new Set(); whyOpen = new Set(); moreOpen = false; accOpen = false; pickFor = null; chosen = {}; rollOpen = false; rollScan = 0; readingUntil = 0; }
   const newest = D.feeds.dana.reduce((m, i) => Math.max(m, i.id), 0);
   const fresh = D.feeds.dana.some((i) => i.id > seen && (["alert", "push", "plan"].includes(i.kind) || (i.kind === "status" && i.ok)));   // good news opens Today too
   if (fresh && tab !== "today") {
@@ -223,7 +223,12 @@ function demoTip(key, text) {
     h("button", { type: "button", "aria-label": "Close the demo note", onclick: () => { tipsClosed.add(key); render(); } }, "✕"));
 }
 const isDemo = (m) => /^bottle-\d\.png$/.test(m.file || "") || S.bottles.some((b) => b.file === m.file);
-const photo = (m, cls = "") => h("span", { class: `ph ${isDemo(m) ? "demo" : ""}${/^photos\//.test(m.file || "") ? " pic" : ""} ${cls}` }, h("img", { src: m.photo, alt: "" }));
+// a camera-roll photo is shown as its square crop everywhere (Dec 11: the wide crop left a bottle a few pixels tall)
+const photo = (m, cls = "") => h("span", { class: `ph ${isDemo(m) ? "demo" : ""}${/^photos\//.test(m.file || "") ? " pic" : ""} ${cls}` }, h("img", { src: sqSrc(m), alt: "" }));
+// The square crop of a photo (the camera roll's own thumbnail): a bottle reads as a bottle even when small (Dec 11)
+const sqSrc = (m) => (/^photos\//.test(m.file || "") ? `/assets/${m.file.replace("photos/", "photos/thumbs/")}` : m.photo);
+const sqPhoto = (m, cls = "") => h("span", { class: `sq ${cls}` }, h("img", { src: sqSrc(m), alt: "" }));
+let proofFor = null;           // the medicine whose evidence card is open
 // What the AI did with this label, in a few words (from its own note; anything else reads as "Read from label")
 function how(m) {
   if (!m.standard_name) return ["hid", "Letters hidden"];
@@ -309,12 +314,14 @@ function medicinesStep() {
 
 // Dana's photo picker (simulated camera roll): her own photos, Mom's six bottles and two bottles HeatCare will not
 // add. HeatCare looks through them first (Mom's name on the label), picks Mom's six and says why it skipped the others.
+// slowed down on Dec 11 so the viewer sees the AI look: 1.4 s and 2 s were over before anyone read the panel
+const ROLL_SCAN_MS = 3000;
 let rollOpen = false, rollScan = 0;      // rollScan: when the look-through ends (ms); 0 = done
 function openRoll() {
   rollOpen = true;
-  rollScan = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Date.now() + 1400;
+  rollScan = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Date.now() + ROLL_SCAN_MS;
   render();
-  if (rollScan) setTimeout(() => { rollScan = 0; render(); }, 1450);
+  if (rollScan) setTimeout(() => { rollScan = 0; render(); }, ROLL_SCAN_MS + 50);
 }
 function rollSheet() {
   if (!rollOpen || D.setup.medicines.length) return null;
@@ -322,13 +329,13 @@ function rollSheet() {
   const scanning = rollScan > Date.now();
   let n = 0;
   const tiles = S.photos.map((p) => {
-    const k = p.mom ? ++n : 0, skip = !scanning && p.skip;
+    const k = p.mom ? ++n : 0, skip = !scanning && (p.skip || (!p.mom && "life"));
     return h("button", { type: "button", class: `rph${p.mom && !scanning ? " on" : ""}${skip ? " skip" : ""}`,
       "aria-pressed": String(Boolean(p.mom && !scanning)), "aria-disabled": String(!p.mom),
       onclick: () => { if (!p.mom && !scanning) toast(T.locked); } },
       h("img", { src: `/assets/${p.file.replace("photos/", "photos/thumbs/")}`, alt: "" }),
-      p.mom && !scanning ? h("span", { class: "rchk", "aria-hidden": "true" }, String(k)) : null,
-      skip ? h("span", { class: "rskip" }, T.skip[p.skip]) : null);
+      p.mom && !scanning ? h("span", { class: "rchk", "aria-label": String(k) }, "✓") : null,
+      skip ? h("span", { class: `rskip s-${skip}` }, skip === "life" ? T.not_label : T.skip[skip]) : null);
   });
   const add = h("button", { class: `btn go rolladd${scanning ? "" : " ready"}`, id: "roll-add", type: "button", disabled: scanning,
     onclick: () => { rollOpen = false; startReading(); act("demo_bottles", {}, "Reading the labels…"); } }, scanning ? T.add : `${T.add} (${n})`);
@@ -344,7 +351,7 @@ function rollSheet() {
 // After Add: HeatCare reads Mom's six labels at once, each photo swept by its light a moment after the last, a tick
 // on each when it is read: about two seconds in all, so the reading is seen without anyone waiting long (Dec 7)
 let readingUntil = 0;
-const READ_ALL_MS = 2000;
+const READ_ALL_MS = 3600;
 function startReading() {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   readingUntil = Date.now() + (still ? 700 : READ_ALL_MS);
@@ -357,7 +364,7 @@ function readingStep() {
     h("h3", { class: "big" }, T.reading.replace("{n}", mom.length)),
     h("p", { class: "lead" }, T.reading_lead),
     h("div", { class: "readgrid", role: "status", "aria-label": T.reading.replace("{n}", mom.length) }, mom.map((p, i) =>
-      h("div", { class: "rdt", style: `--d:${(i * 0.18).toFixed(2)}s` },
+      h("div", { class: "rdt", style: `--d:${(i * 0.42).toFixed(2)}s` },
         h("img", { src: `/assets/${p.file.replace("photos/", "photos/thumbs/")}`, alt: "" }),
         h("span", { class: `rdok${p.ask ? " ask" : ""}`, "aria-hidden": "true" }, p.ask ? "?" : "✓")))),
   ];
@@ -594,7 +601,45 @@ function hero() {
 const medOf = (name) => D.setup.medicines.find((m) => m.confirmed_name === name);
 function medChip(name) {
   const m = medOf(name);
-  return h("span", { class: "medchip" }, m ? photo(m) : null, h("b", {}, m ? short(m) : cap(name)));
+  return h("button", { type: "button", class: "medchip", onclick: () => { proofFor = name; render(); } }, m ? sqPhoto(m) : null, h("b", {}, m ? short(m) : cap(name)));
+}
+// A medicine as a card (Dec 11): her bottle's photo on top, its name, what kind of medicine it is, and the note.
+// A tap opens how HeatCare knows it (the evidence card).
+function medCard(name, note) {
+  const m = medOf(name), r = D.setup.explain ? D.setup.explain.results[name] : null, pl = (r && S.med_plain[r.id]) || {};
+  return h("button", { type: "button", class: "mcard", onclick: () => { proofFor = name; render(); } },
+    m ? h("span", { class: "mc-pic" }, sqPhoto(m), h("span", { class: "zoom", "aria-hidden": "true" }, "⤢")) : null,
+    h("span", { class: "mc-b" }, h("b", {}, m ? short(m) : cap(name)), pl.plain ? h("span", { class: "cl" }, cap(pl.plain)) : null,
+      note ? h("span", { class: "mc-t" }, note) : null));
+}
+function medRail(names, noteOf) {
+  const rail = h("div", { class: "mrail" }, names.map((n) => medCard(n, noteOf(n))));
+  const go = (k) => rail.scrollBy({ left: k * rail.clientWidth * 0.7, behavior: "smooth" });
+  return h("div", { class: "mrailw" }, rail,
+    names.length > 1 ? h("div", { class: "mnav" },
+      h("button", { type: "button", class: "mprev", "aria-label": "Previous medicine", onclick: () => go(-1) }, "‹"),
+      h("button", { type: "button", class: "mnext", "aria-label": "Next medicine", onclick: () => go(1) }, "›")) : null);
+}
+// How HeatCare knows it: the photo Dana added, what the label says, what the AI read, and what CDC says (Dec 11)
+function proofSheet() {
+  if (!proofFor) return null;
+  const name = proofFor, m = medOf(name), r = D.setup.explain ? D.setup.explain.results[name] : null, pl = (r && S.med_plain[r.id]) || {};
+  const close = () => { proofFor = null; render(); };
+  const [kind, said] = m ? how(m) : ["", ""];
+  const tier = r ? TIER[r.checked === false ? "none" : r.tier] || TIER.none : null;
+  return h("div", { class: "sheetwrap", onclick: (e) => { if (e.target === e.currentTarget) close(); } },
+    h("div", { class: "sheet proof", role: "dialog", "aria-modal": "true", "aria-label": S.texts.proof.title },
+      h("div", { class: "grab", "aria-hidden": "true" }),
+      h("h3", {}, S.texts.proof.title),
+      m ? h("div", { class: "pf-pic" }, h("img", { src: m.photo, alt: "" })) : null,
+      m ? h("div", { class: "pf-row" }, h("small", {}, S.texts.proof.label), h("q", {}, m.label_text || "…")) : null,
+      m ? h("div", { class: "pf-row" }, h("small", {}, S.texts.proof.read), h("b", {}, m.standard_name ? shown(m) : cap(name)),
+        h("span", { class: `how ${kind}` }, m.standard_name ? said : S.texts.proof.chose)) : null,
+      pl.plain ? h("div", { class: "pf-row" }, h("small", {}, S.texts.proof.kind), h("b", {}, cap(pl.plain)),
+        tier ? h("span", { class: `chip ${tier[0]}` }, tier[1]) : null) : null,
+      pl.watch ? h("div", { class: "pf-row" }, h("small", {}, S.texts.proof.watch), h("span", {}, pl.watch.join(" · "))) : null,
+      r && r.cdc_url ? h("div", { class: "pf-row" }, cdc(r)) : null,
+      h("button", { class: "btn dark wide", type: "button", onclick: close }, S.texts.proof.back)));
 }
 let announced = new Set();       // heat alerts and plans whose arrival has been shown
 let ticked = new Set();          // the plan's actions Dana has ticked (her own checklist; nothing is sent)
@@ -639,7 +684,7 @@ function rxNotes(names) {
   const R = S.texts.rx_review, rv = D.rx_review;
   return h("div", { class: "rxnotes" },
     h("div", { class: "rxn-h" }, h("b", {}, R.notes_title), h("span", { class: "revd" }, R.reviewed)),
-    names.map((n) => h("div", { class: "rxn" }, medChip(n), h("p", {}, R.notes[n]))),
+    medRail(names, (n) => R.notes[n]),
     h("p", { class: "rxn-all" }, R.always),
     rv && rv.approved ? h("small", { class: "rxn-by" }, R.reviewed_by.replace("{name}", S.texts.portal.pharmacist.name).replace("{day}", rv.day).replace("{time}", rv.approved)) : null);
 }
@@ -744,28 +789,51 @@ function callSheet() {
 }
 // Places to call when Mom's AC is out or her pharmacist says she needs follow-up. Each number opens a simulated
 // call. The item closes when Dana says help is arranged (the words are the server's).
-// Rosa's AC: the place Dana calls is the help she chooses (a 211 ride, or the City of Mesa's AC loaner), so "I've
-// arranged help" waits for one call, and says which (Dec 7). After "needs follow-up" it does not wait.
-let refCalled = null;                     // { key, what } the last place called from this card
+// The place Dana calls is the help she chooses (a 211 ride, or the City of Mesa's AC loaner), so "I've arranged
+// help" waits for one call, and says which (Dec 7). After "needs follow-up" she calls the pharmacy first and
+// reads what the pharmacist told her; then the places open (Dec 8).
+let refStep = "";                       // the card and the calls made from it, as last drawn
 function referralCard() {
   const r = D.referral;
   if (!r) return null;
-  const mine = refCalled && refCalled.key === r.key ? refCalled : null;
-  const ring = (name, title, icon, what = null) => () => dial({ who: "other", name, title, icon, after: () => { refCalled = { key: r.key, what: what || (mine && mine.what) || null }; render(); } });
-  const wait = r.need_call && !(mine && mine.what);
+  const called = r.called || {}, rx = r.pharmacy;
+  // (a simulated call ends by itself; the server keeps which number she called)
+  const ring = (name, title, icon, what) => () => dial({ who: "other", name, title, icon, after: () => act("ring", { what }) });
+  const open = !rx || Boolean(called.pharmacy);          // after "needs follow-up" the places wait for the pharmacy call
+  // a call changes the card (the pharmacist's words, the button that wakes up): bring the whole card under the top bar
+  const step = `${r.key}:${called.pharmacy ? 1 : 0}${called.place ? 1 : 0}`;
+  // and the thing to press next is always in view: on a short screen nobody should have to find out that the page
+  // scrolls before they can go on (the pharmacy's number, then the two places, then "I've arranged help")
+  if (step !== refStep) {
+    const first = !refStep.startsWith(`${r.key}:`) || step.endsWith(":00");
+    refStep = step;
+    const press = r.done ? null : !open ? ".place.rx" : r.need_call && !called.place ? ".places" : ".arranged";
+    requestAnimationFrame(() => {
+      const card = document.querySelector(".tcard.refer"), top = document.querySelector(".app-top"), tabs = document.querySelector(".app-tabs");
+      if (!card || !top) return;
+      const ctl = press ? card.querySelector(press) : null;
+      const low = (tabs ? tabs.getBoundingClientRect().top : window.innerHeight) - 10;
+      let dy = first ? 0 : card.getBoundingClientRect().top - top.getBoundingClientRect().bottom - 8;
+      if (ctl && ctl.getBoundingClientRect().bottom - dy > low) dy = ctl.getBoundingClientRect().bottom - low;
+      if (dy) window.scrollBy({ top: dy, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+  const wait = r.need_call && !called.place;
   return h("div", { class: `tcard refer${r.done ? " done" : ""}` },
     h("div", { class: "tt" }, "HeatCare", sim("simulated push")),
     h("strong", { class: "tlead" }, r.title),
     h("div", { class: "tbody" }, r.lead),
-    r.pharmacy ? h("button", { type: "button", class: "place", disabled: Boolean(r.done), onclick: ring(r.pharmacy.name, r.pharmacy.calling, "rx") }, h("span", { class: "pic", "aria-hidden": "true" }, "✆"), h("span", {}, `Call ${r.pharmacy.name}`)) : null,
-    r.lead2 ? h("div", { class: "tbody" }, r.lead2) : null,
+    !rx ? null : rx.done ? h("div", { class: "tline ok" }, rx.done)
+      : h("button", { type: "button", class: "place rx", disabled: Boolean(r.done) || Boolean(working), onclick: ring(rx.name, rx.calling, "rx", "pharmacy") }, h("span", { class: "pic", "aria-hidden": "true" }, "✆"), h("span", {}, `Call ${rx.name}`)),
+    rx && rx.heard ? h("div", { class: "tbody heard" }, h("b", {}, rx.heard.who), " ", rx.heard.text) : null,
+    r.lead2 ? h("div", { class: `tbody${open ? "" : " off"}` }, r.lead2) : null,
     h("div", { class: "places" }, r.places.map((p) => {
-      const on = Boolean(mine && mine.what === p.key);
-      return h("button", { type: "button", class: `place${on ? " called" : ""}`, disabled: Boolean(r.done), onclick: ring(p.name, p.calling, p.icon, p.key) },
+      const on = called.place === p.key;                 // one place, once: the other steps back
+      return h("button", { type: "button", class: `place${on ? " called" : ""}`, disabled: Boolean(r.done) || !open || Boolean(called.place) || Boolean(working), onclick: ring(p.name, p.calling, p.icon, p.key) },
         h("span", { class: "pic", "aria-hidden": "true" }, on ? "✓" : "✆"), h("span", {}, p.label));
     })),
     r.done ? h("div", { class: "tline ok" }, r.done)
-      : h("button", { class: "btn go wide arranged", type: "button", disabled: Boolean(working) || wait, onclick: async () => { try { await post("/api/demo/clock", { minutes: 5 }); } catch { /* the clock stays */ } act("arranged", mine && mine.what ? { what: mine.what } : {}); } }, r.button));   // the calls took her a few minutes
+      : h("button", { class: "btn go wide arranged", type: "button", disabled: Boolean(working) || wait, onclick: async () => { try { await post("/api/demo/clock", { minutes: 5 }); } catch { /* the clock stays */ } act("arranged", called.place ? { what: called.place } : {}); } }, r.button));   // the calls took her a few minutes
 }
 // The last rung: nobody has reached Mom. The local police number (found from her address) and what to say.
 // Calling is Dana's choice, and the call is simulated; HeatCare itself calls no one.
@@ -865,7 +933,7 @@ function todayPanel() {
   const rest = items.filter((i) => !urgent.includes(i) && !inside.has(i) && !isNews(i) && i !== good);
   // the newest alert or plan sits right under the weather; only an open urgent alert (and what happens next) goes first
   const first = !urgent.length;
-  return [hero(), summaryCard(), referralCard(), ...urgent.map((i) => feedItem(i)), good ? okCard(good) : null, first ? card : null, comingUp(), first ? null : card,
+  return [proofSheet(), hero(), summaryCard(), referralCard(), ...urgent.map((i) => feedItem(i)), good ? okCard(good) : null, first ? card : null, comingUp(), first ? null : card,
     rest.length || current ? null : h("p", { class: "hint" }, "No dangerous heat in the forecast today. HeatCare is watching."),
     ...rest.map((i) => feedItem(i)), ...older.flatMap(earlierRow), safety()];
 }
@@ -888,10 +956,50 @@ function render() {
   if (typing && !working) return;                 // do not redraw under the keyboard; the next change will
   const step = tab !== "setup" ? tab : !D.setup.permission ? 1 : !aboutOk && !D.setup.answered ? 2 : !D.setup.explain ? (D.setup.medicines.length ? 3.5 : 3) : !D.setup.answered ? 4 : 5;
   if (step !== lastStep) { lastStep = step; window.scrollTo(0, 0); }
+  // which setup moment is on screen: the stage's panel beside the phone says what HeatCare does in it (Dec 11)
+  document.body.dataset.moment = D.setup.done || tab !== "setup" ? "" : step === 1 ? "permission" : step === 2 ? "about"
+    : step === 3 ? (readingUntil > Date.now() ? "reading" : rollOpen ? (rollScan > Date.now() ? "roll-scan" : "roll") : "meds")
+    : step === 3.5 ? "read" : step >= 4 ? "heat" : "";
   const parts = tab === "today" ? todayPanel() : tab === "meds" ? medsPanel() : setupPanel();
   panel.replaceChildren(...parts.flat().filter((p) => p != null && p !== false));
   island();
   slot("callsheet", "").replaceChildren(...[callSheet()].filter(Boolean));
+  cueDraw();
+}
+
+// -- the scroll thumb -------------------------------------------------------------------------------------
+// With a mouse the page gets a thin phone-style thumb, and a soft fade where more is below, instead of the wide bar of
+// the operating system. The thumb stays in view while the page is longer than the screen, and it can be dragged.
+let cueDraw = () => {};
+function scrollCue() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;      // a real phone keeps its own
+  document.documentElement.classList.add("cue");
+  const thumb = h("i"), bar = h("div", { class: "scue", "aria-hidden": "true", hidden: "" }, thumb), fade = h("div", { class: "sfade", "aria-hidden": "true" });
+  document.body.append(fade, bar);
+  let head = 0, run = 0, over = 0;
+  cueDraw = () => {
+    const root = document.scrollingElement, tabs = document.querySelector(".app-tabs");
+    const dock = [...document.querySelectorAll(".dock")].find((d) => d.getClientRects().length);
+    const low = Math.min(window.innerHeight, tabs.getClientRects().length ? tabs.getBoundingClientRect().top : dock ? dock.getBoundingClientRect().top + 12 : window.innerHeight);
+    head = document.querySelector(".app-top").getBoundingClientRect().bottom + 4;
+    over = root.scrollHeight - window.innerHeight;
+    bar.hidden = over < 4;
+    fade.classList.toggle("on", over >= 4 && !dock && window.scrollY < over - 4);
+    fade.style.bottom = `${window.innerHeight - low}px`;
+    if (bar.hidden) return;
+    const track = low - 4 - head, tall = Math.max(32, Math.round(track * window.innerHeight / root.scrollHeight));
+    run = track - tall;
+    thumb.style.height = `${tall}px`;
+    thumb.style.translate = `0 ${Math.round(head + run * Math.min(1, window.scrollY / over))}px`;
+  };
+  let from = null;
+  thumb.addEventListener("pointerdown", (e) => { from = { y: e.clientY, at: window.scrollY }; thumb.setPointerCapture(e.pointerId); thumb.classList.add("drag"); e.preventDefault(); });
+  thumb.addEventListener("pointermove", (e) => { if (from && run > 0) window.scrollTo({ top: from.at + (e.clientY - from.y) * over / run, behavior: "instant" }); });
+  for (const end of ["pointerup", "pointercancel"]) thumb.addEventListener(end, () => { from = null; thumb.classList.remove("drag"); });
+  window.addEventListener("scroll", cueDraw, { passive: true });
+  window.addEventListener("resize", cueDraw);
+  new ResizeObserver(cueDraw).observe($("main"));
+  cueDraw();
 }
 
 async function poll() {
@@ -915,6 +1023,7 @@ async function start() {
     $(`t-${next}`).focus();
   });
   show(D.setup.done ? "today" : "setup");
+  scrollCue();
   setInterval(poll, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 }

@@ -182,7 +182,10 @@ function paperSound(strength) {
 
 // ---- renderer, camera, lights, post -------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// Sharpness: at most 1.5 device pixels per CSS pixel (a retina screen at 2 drew 1.8x the pixels for a picture that is
+// soft on purpose: tilt-shift blur, paper grain). If the picture still cannot keep up, it drops once to 1 (Dec 10).
+let pxRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(pxRatio);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -262,7 +265,8 @@ cover.position.set(0, -0.46, BACK_Z + FLOOR_D / 2 + 0.05); cover.receiveShadow =
 // ---- sky: the back page itself ---------------------------------------------------------------------------
 const skyCanvas = document.createElement("canvas"); skyCanvas.width = 1240; skyCanvas.height = 600;
 const skyTex = tex(skyCanvas);
-const SKY = { 0: ["#9fd0f0", "#f3f1e2"], 1: ["#a9cfe6", "#f5ead0"], 2: ["#e0905a", "#f6d29a"], 3: ["#c4452f", "#f2b46c"], 4: ["#7e1420", "#f5a04a"], night: ["#0b1430", "#2a3558"] };
+// (Dec 11) the hottest days are a bright, white-hot midday, not a dark red that read as night
+const SKY = { 0: ["#9fd0f0", "#f3f1e2"], 1: ["#a9cfe6", "#f5ead0"], 2: ["#e0905a", "#f6d29a"], 3: ["#e8743c", "#ffd49a"], 4: ["#f06a2c", "#ffe2a8"], night: ["#0b1430", "#2a3558"] };
 function paintSky(level, night) {
   const g = skyCanvas.getContext("2d"), [top, bottom] = night ? SKY.night : SKY[level];
   const gr = g.createLinearGradient(0, 0, 0, 600); gr.addColorStop(0, top); gr.addColorStop(1, bottom); g.fillStyle = gr; g.fillRect(0, 0, 1240, 600);
@@ -803,8 +807,8 @@ const LV = [
   { key: "#fff4e2", keyI: 2.6, el: 64, hemi: 0.8, tint: [1.0, 1.0, 0.98], sat: 0.95, breath: 5.0, exp: 1.0 },
   { key: "#fff0d8", keyI: 2.6, el: 62, hemi: 0.75, tint: [1.0, 0.99, 0.97], sat: 0.95, breath: 4.6, exp: 0.98 },
   { key: "#ffdcae", keyI: 2.55, el: 57, hemi: 0.62, tint: [1.03, 0.98, 0.94], sat: 0.96, breath: 3.0, exp: 0.9 },
-  { key: "#ffc98e", keyI: 2.5, el: 52, hemi: 0.5, tint: [1.06, 0.97, 0.92], sat: 0.96, breath: 1.5, exp: 0.82 },
-  { key: "#ffb88a", keyI: 2.5, el: 50, hemi: 0.45, tint: [1.07, 0.95, 0.95], sat: 0.97, breath: 1.2, exp: 0.8 },
+  { key: "#ffd59e", keyI: 2.75, el: 60, hemi: 0.68, tint: [1.05, 0.99, 0.93], sat: 0.98, breath: 1.5, exp: 0.97 },
+  { key: "#ffd09a", keyI: 2.85, el: 64, hemi: 0.72, tint: [1.06, 0.98, 0.92], sat: 1.0, breath: 1.2, exp: 1.0 },
 ];
 const NIGHT = { key: "#9fb3e0", keyI: 0.7, el: 40, hemi: 0.35, tint: [0.9, 0.95, 1.08], sat: 0.85, exp: 0.9 };
 function placeKeyFront(elDeg) { const el = THREE.MathUtils.degToRad(elDeg), az = THREE.MathUtils.degToRad(-50); key.position.set(Math.sin(az) * Math.cos(el) * 24, Math.sin(el) * 24, Math.cos(az) * Math.cos(el) * 24); key.target.position.set(0, 0, 0); }
@@ -1069,8 +1073,21 @@ let last = performance.now(), acc = 0;
 const allPageFlaps = [...PAGES.rosa, ...PAGES.walter];
 const v3 = new THREE.Vector3();
 const REC = QS.has("rec"); let lastDraw = -1e9;
+let slowRun = 0, slowSum = 0;
 function frame(now) {
   if (REC && now - lastDraw < 36) { requestAnimationFrame(frame); return; }   // recording on a fake clock: one picture per video frame
+  // Nothing is drawn while the page covers the picture (the title curtain, Dana's setup): the paper still moves on as
+  // before (same timing), only the picture is not painted, and the graphics card is left to the page's own animations.
+  // The first half second is always drawn, so every shader is ready before the picture is first seen (Dec 10).
+  const unseen = !FIXED && !REC && t > 0.5 && Boolean(hooks.covered && hooks.covered());
+  if (!unseen && !FIXED && !REC && pxRatio > 1 && !QS.has("sharp")) {               // too slow for this screen: one step down, once
+    const d = now - last;
+    if (d < 100) { slowSum += d; slowRun++; } else { slowSum = 0; slowRun = 0; }   // a hidden tab or a pause is not slowness
+    if (slowRun >= 90) {
+      if (slowSum / slowRun > 26) { pxRatio = 1; renderer.setPixelRatio(1); composer.setPixelRatio(1); resize(); }
+      slowSum = 0; slowRun = 0;
+    }
+  }
   lastDraw = now;
   const dt = FIXED ? 1 / 30 : Math.min(CAP, (now - last) / 1000); last = now; t += dt; acc += dt; window.__bookT = t;
   while (acc >= FOLD.step) { flaps.forEach((f) => stepFlap(f, FOLD.step)); acc -= FOLD.step; }
@@ -1168,7 +1185,7 @@ function frame(now) {
   if (autoTurn && t >= autoTurn.at && !seq) { const s = autoTurn.side; autoTurn = null; turnTo(s); }
   if (openAt >= 0 && t >= openAt) { openAt = -1; setInside(true); }
   grade.uniforms.time.value = t % 100;
-  composer.render();
+  if (!unseen) composer.render();
   requestAnimationFrame(frame);
 }
 scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) addLeak(m); });
@@ -1182,6 +1199,8 @@ return {
   setSubject,
   setActor,
   get shot() { return shotMode; },
+  get wallFold() { return opened ? homes[page].wallFlap.p : 1; },   // 1 = Rosa's front wall stands, 0 = folded down
+  get wallDown() { return opened && homes[page].wallFlap.target === 0 && homes[page].wallFlap.p < 0.12; },   // the front wall has folded down (Dec 10: the light lands after it)
   get camState() { return { ...cam, actor, W, H, fov: camera.fov, aspect: camera.aspect, camFit, freeRight }; },
   intro,
   get side() { return page; },

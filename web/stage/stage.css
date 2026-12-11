@@ -2,8 +2,9 @@
    picture of Rosa's street. The sun, the sky, the rings under people and the relay line say what is going on;
    words are kept to one line above the picture. Phones and cards come from style.css. */
 .appframe{flex:1;min-height:0;width:100%;border:0;background:#f2f2f7;display:block}
-.now-line{align-items:baseline;gap:6px 16px}
-.now-line strong{font-size:26px;letter-spacing:-.01em}
+/* The stage and Dana's phone are sized to stop 14px above the clock bar (stage.js fit). The page keeps less than that
+   below them, so the page is never taller than the window: no page scrollbar beside the stage on Windows. */
+main{padding-bottom:12px}
 .scene-layout{grid-template-columns:var(--pw,340px) minmax(0,1fr);gap:26px}
 .scenewrap{position:relative;min-width:0;border-radius:26px;background:#0a1020;overflow:hidden;align-self:start}
 #scene{display:block;width:100%;height:100%}
@@ -85,7 +86,7 @@
 
 /* what opens when a person is tapped */
 .pops{position:absolute;z-index:3;right:14px;top:14px;display:grid;justify-items:end;gap:10px;max-height:calc(100% - 28px)}
-.pops .pop:not(.device){width:min(430px,40vw);max-height:100%;overflow-y:auto;scrollbar-width:thin}
+.pops .pop:not(.device){width:min(430px,40vw);max-height:100%;overflow-y:auto}
 .pop{display:grid;gap:8px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
 .pop[hidden]{display:none}
 .pop-h{display:flex;align-items:center;gap:10px;background:#0b1222;color:#fff;border-radius:12px;padding:6px 8px 6px 14px;font-size:15px}
@@ -158,7 +159,7 @@
   #sun-rays,#sun-face .eye,.ring,.node,#view-rx.nudge,#hit-rosa.hot .heatwaves path{animation:none}
 }
 @media (min-width:1700px) and (min-height:900px){
-  .clockbar .now b{font-size:32px}.clockbar .due{font-size:17px}.now-line strong{font-size:32px}
+  .clockbar .now b{font-size:32px}.clockbar .due{font-size:17px}
 }
 @media (max-width:1180px){
   .scene-layout{grid-template-columns:minmax(0,1fr)}
@@ -211,6 +212,8 @@
 /* The relay line: each person's face, ringed in the colour of their state, with the state's sign as a small badge. */
 .node .halo{fill:#1a2540;stroke:#4a5876;stroke-width:4;transition:stroke .5s}
 .node .face{transition:opacity .5s,filter .5s}
+.node.keep,.relay-n,.relay-h{transition:opacity .25s}
+.node.under,.relay-n.under,.relay-h.under{opacity:0!important}   /* behind an open phone, or cut by its edge: see tuckRelay() */
 .node .badge circle{fill:#4a5876;stroke:#101a30;stroke-width:3;transition:fill .5s}
 .node .badge text{font:800 14px/1 var(--stage);fill:#fff}
 .node.st-turn .halo{stroke:#ffb020}.node.st-turn .badge circle{fill:#ffb020}.node.st-turn .badge text{fill:#2b1d00}
@@ -252,6 +255,11 @@
 .devscreen.call.live .caller strong{font:600 24px/1.1 var(--ui);align-self:end}
 .devscreen.call.live .caller small{grid-column:2;font-size:16px;white-space:nowrap;align-self:start}
 .devscreen.call.live .caller .timer{grid-column:3;grid-row:1 / span 2;font:500 20px/1 var(--ui);font-variant-numeric:tabular-nums;color:#c3c8d2}
+.devscreen.call .caller .again{font:600 17px/1.3 var(--ui);color:#fff;margin-top:2px}   /* "Second call · 10 minutes later" */
+.devscreen.call .missed{align-self:stretch;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.1);
+  font:500 15px/1.3 var(--ui);color:#e6e9f0;margin:-6px 0 14px}                               /* the call she did not pick up, as a phone lists it */
+.devscreen.call .missed i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#d2473c;color:#fff;font:600 14px/1 var(--ui);font-style:normal;rotate:135deg}
+.ll-lcd small.again{opacity:1;font-weight:700}
 .devscreen.call .caller .for{font:600 17px/1.3 var(--ui);color:#ffcf5a;margin-top:4px}   /* who the call is for */
 /* the middle: the voice, then what she hears; together they sit in the space between the caller and the keys */
 .devscreen.call .heard{margin-block:auto;display:grid;gap:10px}
@@ -440,18 +448,19 @@ body.dana-first #col-dana{position:relative;z-index:20;transform-origin:50% 0;
   transform:translateX(calc(50vw - var(--pw,340px) / 2 - 28px)) scale(var(--danaBig,1.2))}
 @media (prefers-reduced-motion:reduce){#col-dana{transition:none}}
 
-/* The phone put away: Dana (or, on Walter's side, the pharmacist) stays where the phone was, as a slim rail with one
-   status line and a small phone; the stage takes the rest. Opening it grows the phone back in the same place. The
-   app stays loaded (display:none keeps the iframe's page). */
-.family.scene-layout{position:relative;transition:grid-template-columns .5s cubic-bezier(.3,.9,.3,1)}
+/* The phone put away: Dana (or, on Walter's side, the pharmacist) stays where the phone was, as a small card with one
+   status line and a small phone (only as tall as what it says: a full-height rail read as an empty box once the
+   group was centred, Dec 9); the stage takes the rest. Opening it unfolds the phone from under the card. The app
+   stays loaded (display:none keeps the iframe's page).
+   The phone and the stage are one group in the middle of the window: stage.js fit() gives the group its width. */
+.family.scene-layout{position:relative;margin-inline:auto;transition:grid-template-columns .5s cubic-bezier(.3,.9,.3,1),max-width .5s cubic-bezier(.3,.9,.3,1)}
 .family.scene-layout.docked{grid-template-columns:112px minmax(0,1fr);gap:14px}
 .family.scene-layout #scenewrap{grid-column:2}
 .family.docked #col-dana{align-self:start}
 .family.docked #dana-side .devwrap,.family.docked #rx-side .devwrap{display:none}
-.family.docked #dana-side,.family.docked #rx-side{height:100%}
 #dana-chip,#rx-chip{font:inherit;border:0;cursor:pointer;text-align:left;color:#fff}
 #dana-chip .dstat,#dana-chip .dphone,#dana-chip .dopen,#rx-chip .dstat,#rx-chip .dphone,#rx-chip .dopen{display:none}
-.family.docked #dana-chip,.family.docked #rx-chip{flex-direction:column;justify-content:flex-start;gap:10px;width:112px;height:100%;border-radius:20px;padding:18px 8px;text-align:center}
+.family.docked #dana-chip,.family.docked #rx-chip{flex-direction:column;justify-content:flex-start;gap:10px;width:112px;border-radius:20px;padding:16px 8px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .family.docked #dana-chip img,.family.docked #rx-chip img{width:64px;height:64px}
 .family.docked #dana-chip .idt,.family.docked #rx-chip .idt{display:grid;gap:6px;justify-items:center}
 .family.docked #dana-chip .idt small:not(.dstat),.family.docked #rx-chip .idt small:not(.dstat){display:none}
@@ -463,6 +472,16 @@ body.dana-first #col-dana{position:relative;z-index:20;transform-origin:50% 0;
 .family.docked #dana-chip:hover,.family.docked #rx-chip:hover{background:rgba(24,34,58,.95)}
 .family.docked .alert{box-shadow:0 0 0 3px #f2b93b,0 0 40px rgba(242,185,59,.45)}
 @media (prefers-reduced-motion:reduce){.family.scene-layout{transition:none}}
+/* Opening: the phone (or the tablet) unfolds from the card's lower edge, like a flap of the same paper; putting it
+   away folds it back up (stage.js danaDock holds the layout until it is folded). Reduced motion: no fold. */
+@media (prefers-reduced-motion:no-preference){
+  #col-dana.unfold .devwrap{transform-origin:50% 0;animation:devunfold .4s cubic-bezier(.2,.8,.2,1) both}
+  #col-dana.unfold .idstrip{animation:chipturn .32s ease both}
+  #col-dana.folding .devwrap{transform-origin:50% 0;animation:devfold .24s cubic-bezier(.5,0,.9,.5) both}
+}
+@keyframes devunfold{from{transform:perspective(1100px) rotateX(-84deg);filter:brightness(.5);opacity:.3}55%{filter:brightness(.88);opacity:1}to{transform:perspective(1100px) rotateX(0);filter:none}}
+@keyframes devfold{from{transform:perspective(1100px) rotateX(0)}to{transform:perspective(1100px) rotateX(-84deg);filter:brightness(.5);opacity:0}}
+@keyframes chipturn{from{opacity:0;translate:0 5px}}
 
 /* news on Dana's phone while it is put away: an iPhone-style red badge on the small phone, and a short nudge */
 .dbadge{position:absolute;top:-9px;right:-11px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0442c;color:#fff;font:800 12px/20px var(--ui);text-align:center;box-shadow:0 0 0 2px #0b1222}
@@ -529,7 +548,7 @@ body.dana-first .clockbar{visibility:hidden}
 @keyframes guidepulse{from{inset:-4px;opacity:1}to{inset:-18px;opacity:0}}
 .guide-tip{position:fixed;max-width:280px;background:#ffcf5a;color:#1c1405;font:700 15px/1.3 var(--ui);padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:all .35s cubic-bezier(.2,.8,.2,1)}
 .guide-tip::before{content:"";position:absolute;width:14px;height:14px;background:#ffcf5a;rotate:45deg}
-.guide-tip.l::before{right:-6px;top:calc(50% - 7px)}.guide-tip.r::before{left:-6px;top:calc(50% - 7px)}.guide-tip.u::before{bottom:-6px;left:22px}
+.guide-tip.l::before{right:-6px;top:var(--ay,calc(50% - 7px))}.guide-tip.r::before{left:-6px;top:calc(50% - 7px)}.guide-tip.u::before{bottom:-6px;left:22px}
 @media (prefers-reduced-motion:reduce){.guide-ring,.guide-tip{transition:none}.guide-ring::after{animation:none}}
 body.intro .guide,body.dana-first .guide{display:none}
 
@@ -753,6 +772,9 @@ dialog.endcard .ctl,.story.cine.pitch .ctl,.story.cine.pitch #story-skip{backgro
 dialog.endcard .ctl.primary,.story.cine.pitch .ctl.primary{background:#2c2118;color:#fbf6ec}
 dialog.endcard .ctl:hover,.story.cine.pitch .ctl:hover{background:rgba(44,33,24,.08)}
 dialog.endcard .ctl.primary:hover,.story.cine.pitch .ctl.primary:hover{background:#45362a}
+/* the quick setup is the quiet way in: a small grey text link beside the one button (Start the story) */
+.story #story-skip,.story.cine.pitch #story-skip{align-self:center;padding:8px 4px;margin-left:6px;border:0;border-radius:4px;background:none;box-shadow:none;font:500 14px/1.2 var(--ui);color:#7a6656;text-decoration:underline;text-decoration-color:rgba(122,102,86,.55);text-underline-offset:3px;cursor:pointer}
+.story #story-skip:hover,.story #story-skip:focus-visible{color:#2c2118;text-decoration-color:currentColor;background:none}
 dialog.endcard.recap .end-other{margin-top:8px;padding-top:12px;border-top:1px dashed #cdbb9f;font:600 15px/1.45 var(--ui);font-style:normal;color:#5a4636}
 @media (prefers-reduced-motion:reduce){dialog.endcard[open]{animation:none}}
 dialog#closing .end-notes,dialog.endcard.recap .end-other{margin-top:8px;padding:12px 0 0;border-top:1px dashed #cdbb9f;font-style:normal}
@@ -779,14 +801,16 @@ dialog.endcard.slogan h1 span{text-wrap:balance}
    The one HeatCare color is teal: the orb, the relay node and string, the dot by the wordmark, HeatCare's marks. */
 :root{--hc:#8fd3cf;--hc-deep:#1e6e6b}
 .hc-orb{position:fixed;left:0;top:0;z-index:56;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,#ffffff 0,#f2fffd 9%,rgba(190,238,234,.95) 17%,rgba(143,211,207,.62) 30%,rgba(143,211,207,.26) 46%,rgba(30,110,107,.12) 60%,rgba(30,110,107,0) 72%);
-  filter:drop-shadow(0 0 6px rgba(143,211,207,.55))}
+  background:radial-gradient(circle,#ffffff 0,#f2fffd 9%,rgba(190,238,234,.95) 17%,rgba(143,211,207,.66) 30%,rgba(143,211,207,.32) 46%,rgba(143,211,207,.14) 60%,rgba(143,211,207,0) 72%);
+}
 .hc-orb[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){.hc-orb:not(.flying){animation:hcbreath 2.8s ease-in-out infinite}}
 @keyframes hcbreath{50%{scale:1.14;opacity:.86}}
 .hc-orb.home{scale:.8}
 .hc-comet{position:fixed;inset:0;width:100vw;height:100vh;z-index:55;pointer-events:none}
-body.intro .hc-orb,body.dana-first .hc-orb{display:none}
+body.intro .hc-orb,body.pairing .hc-orb,body.pair-out .hc-orb{display:none}
+/* while HeatCare reads her label photos, the light by Dana's phone breathes quicker and a little larger (Dec 10) */
+.hc-orb.busy,.hc-orb.busy:not(.flying){scale:calc(1.12 + .2 * var(--hcb));opacity:1}
 /* the old guide ring gives way to the light: no yellow frame, no pulse; the stage still dims a little around the target */
 .guide-ring,.guide-ring.nodim{box-shadow:0 0 0 9999px rgba(4,6,14,.2)}
 .guide-ring.nodim{box-shadow:0 0 0 9999px rgba(4,6,14,0)}
@@ -1110,6 +1134,10 @@ dialog.ending[open] .e-stamp{animation:e-stamp .5s cubic-bezier(.3,1.6,.5,1) .35
 .e-btns{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin:0}
 dialog.ending .ctl{background:#fff;color:#2c2118;border:2px solid #2c2118}
 dialog.ending .ctl.primary{background:#2c2118;color:#fff}
+/* the last screen has three ways on: "Start over" is the quiet one, a text link at the left end of the row */
+.e-over{margin-right:auto;padding:8px 2px;border:0;background:none;font:600 15px/1.2 var(--ui);color:#5a4636;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.e-over:hover,.e-over:focus-visible{color:#2c2118}
+.e-over[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){dialog.ending[open],dialog.ending[open] .e-stamp,.e-frame.on{animation:none}}
 /* the closing card: the two of them in one hospital room, when both were found by police */
 dialog#closing{width:min(44rem,calc(100vw - 32px))}
@@ -1219,16 +1247,23 @@ body.cam-close .scenecard.low{top:3%;transition:top .9s cubic-bezier(.4,0,.2,1),
 
 /* ---- Setup: a painting of Dana in Chicago beside her phone (Dec 7) -------------------------------------------- */
 /* Her phone stays where it is for the whole story (no move to the middle); the painting takes the stage's place. */
-.setup-pic{margin:0;display:grid;place-items:center;pointer-events:none;z-index:6;position:fixed;left:var(--sp-l,360px);right:24px;top:var(--sp-t,128px);bottom:18px;
+.setup-pic{margin:0;display:grid;place-items:center;pointer-events:none;z-index:6;position:fixed;left:var(--sp-l,360px);right:var(--sp-r,24px);top:var(--sp-t,128px);bottom:18px;
   visibility:hidden;transition:visibility 0s 1.1s}
 body.dana-first .setup-pic,body.pairing .setup-pic{visibility:visible;transition:none}
 body.dana-first #col-dana{transform:none}
+/* her phone now reaches the bottom of the window, so the clock bar, put away, must not keep its place under it
+   (the page would scroll, and a tap in her app could shift the whole stage) */
+body.dana-first .clockbar{position:fixed;left:0;right:0}
 /* Put down: flat beside the phone. When setup is done it is peeled off (below); before setup it is not there. */
 .sp-card{position:relative;height:84%;aspect-ratio:1200/896;max-width:100%;transform-origin:50% 0;translate:0 -4%;rotate:-1.4deg;
   opacity:0;box-shadow:0 2px 0 #cfc5b2,0 26px 50px rgba(0,0,0,.55);transition:none}
 body.dana-first .sp-card{opacity:1;transition:opacity .3s ease .1s}
 /* while it is peeled, HeatCare's light and its hints wait: the street is seen first */
-body.lifting .guide,body.lifting .hc-orb,body.lifting .hc-frame,body.lifting .hc-comet{display:none}
+body.lifting .guide,body.lifting:not(.handing) .hc-orb,body.lifting .hc-frame,body.lifting:not(.handing) .hc-comet{display:none}
+/* the handover (Dec 10): Rosa's phone keeps its place on the stage (the camera frames around it) but is not seen
+   until the light is beside her; then it comes in as always. No guide meanwhile. */
+body.handing #rosa-pop{visibility:hidden;animation:none}
+body.handing .guide,body.handing .hc-frame{display:none}
 .sp-peel,.sp-frontw,.sp-front{position:absolute;inset:0}
 /* Lifting it off: the card's own shadow becomes the sheet's (it follows the cut edge). The lifted part is strips of the
    same sheet (.sp-strip) and, where it has turned over, of its plain back (.sp-bk); their shadow is .sp-shs. */
@@ -1240,7 +1275,7 @@ body.lifting .guide,body.lifting .hc-orb,body.lifting .hc-frame,body.lifting .hc
 .sp-strip,.sp-bk{transform-origin:0 0}
 .sp-shs{position:absolute;pointer-events:none}
 .sp-strip .sp-glow{animation:none}
-.bk-sheet,.bk-tag{background-color:#f6f1e6;background-image:var(--paper-fibre)}
+.bk-sheet,.bk-tag{background-color:#f6f1e6;background-image:linear-gradient(var(--bk-dim,transparent),var(--bk-dim,transparent)),var(--paper-fibre)}
 .bk-tag{position:absolute}
 .bk-lit{position:absolute;inset:0;pointer-events:none}
 /* until the corner is up the dark wall stays behind the print; then the street fades in under it */
@@ -1282,6 +1317,7 @@ body.wallhold #scenewrap{opacity:0}
 .opening::before{content:"";position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 0,#1a2238 0,#0c1120 55%,#070a13 100%)}
 body.pairing .opening,body.pair-out .opening{opacity:1;visibility:visible;transition:none}
 body.pairing .opening{pointer-events:auto}
+body.pair-done .opening{transition:none}
 :root{--u:10px;--pw:40vw;--tp-w:86px;--tp-h:26px}
 .pair-box{position:absolute;left:var(--pb-l,10vw);top:var(--pb-t,20vh);width:var(--pb-w,80vw);height:var(--pb-h,50vh)}
 .opening-top{position:fixed;inset:0;z-index:34;pointer-events:none;visibility:hidden}
@@ -1315,12 +1351,16 @@ body.pairing .sp-card{translate:var(--pp-x,0) var(--pp-y,0);scale:var(--pp-s,1);
   font:800 calc(var(--u) * 2.2)/1.2 var(--ui);box-shadow:0 2px 0 #d9cdb8,0 8px 18px rgba(0,0,0,.4);white-space:nowrap;z-index:3}
 .pair-tag::before{content:"";position:absolute;left:50%;top:calc(var(--u) * -1.1);width:2px;height:calc(var(--u) * 1.1);background:var(--hc);translate:-50% 0}
 .pair-orb{position:fixed;left:0;top:0;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;opacity:0;offset-rotate:0deg;offset-anchor:50% 50%;
-  background:radial-gradient(circle,#ffffff 0,#f2fffd 9%,rgba(190,238,234,.95) 17%,rgba(143,211,207,.62) 30%,rgba(143,211,207,.26) 46%,rgba(30,110,107,.12) 60%,rgba(30,110,107,0) 72%);
-  filter:drop-shadow(0 0 6px rgba(143,211,207,.55))}
+  background:radial-gradient(circle,#ffffff 0,#f2fffd 9%,rgba(190,238,234,.95) 17%,rgba(143,211,207,.66) 30%,rgba(143,211,207,.32) 46%,rgba(143,211,207,.14) 60%,rgba(143,211,207,0) 72%);
+}
 /* her phone is HeatCare's during setup: the light's own teal frame (it was the old yellow follow spot's) */
 #dana-phone{transition:box-shadow .5s ease}
 body.dana-first #dana-phone{box-shadow:0 0 0 3px var(--hc),0 0 0 4.5px var(--hc-deep),0 0 46px 8px rgba(143,211,207,.42)}
 body.pairing #dana-phone,body.pair-out:not(.landed) #dana-phone{box-shadow:none}
+/* her phone rises from below the window and now ends 14px above its bottom edge: the page must not scroll (and Windows
+   must not flash a page scrollbar) while it is on its way */
+body.pairing,body.pair-out{overflow:hidden}
+body.pairing main,body.pair-out main{overflow:clip}
 @media (prefers-reduced-motion:no-preference){
   /* the curtain parts (1.45 s); the thread is drawn across, then the distance is hung on it */
   body.pairing .pair-knot.k2{animation:pairPop .3s ease 1.05s both}
@@ -1380,3 +1420,102 @@ body.pairing #dana-phone,body.pair-out:not(.landed) #dana-phone{box-shadow:none}
   .story{transition:opacity .32s ease,display .32s allow-discrete}
   .story[hidden]{opacity:0;pointer-events:none}
 }
+
+/* ---- The caption (Dec 9): what is happening now, in the middle of the clock bar ------------------------------------
+   It was a line above the stage; nobody read it there and it took the phone's height. stage.js placeHint() gives it
+   its place: the middle of the window when it fits in two lines there, otherwise the room between the clock and
+   Next event (or the tip beside it), and it never lies under that tip. */
+.now-line{position:absolute;left:var(--cap-l,22%);width:var(--cap-w,56%);top:50%;translate:0 -50%;margin:0;text-align:center;text-wrap:balance;pointer-events:none}
+.now-line strong{font:600 21px/1.24 var(--ui);letter-spacing:-.005em}
+.now-line #hint-more{display:block;margin-top:2px;font:500 15px/1.25 var(--ui);color:var(--dim)}
+.now-line #hint-more:empty,.now-line.tight #hint-more{display:none}
+.now-line.small strong{font-size:17.5px}.now-line.small #hint-more{font-size:13.5px}
+@media (max-width:1400px){.now-line strong{font-size:18px}.now-line.small strong{font-size:16px}}
+@media (min-width:1700px) and (min-height:900px){.now-line strong{font-size:24px}.now-line.small strong{font-size:20px}}
+/* while Dana sets up the bar is put away: the sentence stays for screen readers only */
+body.dana-first .now-line{visibility:visible;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Setup: her phone and the painting are one pair in the middle of the window (stage.js place() measures the margin) */
+body.dana-first .family.scene-layout{max-width:none!important;margin-left:calc(var(--setup-m,24px) - 24px);margin-right:0;transition:none}
+
+/* -- Dana's moments (Dec 11): her phone over the dimmed stage, and the panel that says what HeatCare did -------- */
+.dfocus{position:fixed;left:0;right:0;top:0;bottom:0;z-index:22;background:rgba(6,9,18,.84);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
+body.dana-focus .dfocus{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s ease}
+body.dana-focus header.top{position:relative;z-index:23}
+body.dana-focus #dana-side{position:fixed;left:var(--fl);top:var(--ft);width:var(--fw);z-index:24}
+body.dana-focus #dana-chip{margin-bottom:12px}
+body.dana-focus .guide,body.dana-focus .hc-frame{display:none}
+body.dana-focus .clockbar .now-line,body.dana-focus #btn-next{visibility:hidden}
+.aipanel{position:fixed;z-index:25;box-sizing:border-box;padding:28px 32px 24px;border-radius:6px;background:#f6f0e4;background-image:var(--paper-fibre);color:#1f1a14;
+  box-shadow:0 2px 0 #d8ccb6,0 24px 50px rgba(0,0,0,.5);font-family:var(--ui);overflow:auto}
+.aipanel::before,.aipanel::after{content:"";position:absolute;top:-11px;width:96px;height:26px;background:rgba(232,216,172,.85);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.aipanel::before{left:26px;rotate:-4deg}.aipanel::after{right:26px;rotate:5deg}
+.ap-eb{display:flex;align-items:center;gap:10px;font:700 15px/1.2 var(--ui);color:#1e6e6b;letter-spacing:.01em}
+.ap-dot{width:11px;height:11px;border-radius:50%;background:#8fd3cf;box-shadow:0 0 10px 4px rgba(143,211,207,.8);flex:none}
+.aipanel h2{margin:12px 0 18px;font:800 clamp(22px,2vw,30px)/1.22 var(--ui);color:#1f1a14;text-wrap:balance}
+.ap-steps{list-style:none;margin:0;padding:0;display:grid}
+.ap-s{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;padding:11px 0;border-top:1px solid #e2d8c6}
+.ap-tag{justify-self:start;font:800 12px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;margin-top:2px}
+.ap-s.ai .ap-tag{background:#1e6e6b;color:#fff}
+.ap-s.rule .ap-tag{background:#e9e2d4;color:#4a3f30;box-shadow:inset 0 0 0 1.5px #c9bca5}
+.ap-s.person .ap-tag{background:#2f7d43;color:#fff}
+.ap-tx b{display:block;font:600 clamp(16px,1.3vw,19px)/1.35 var(--ui);color:#1f1a14}
+.ap-tx small{display:block;margin-top:3px;font:500 14px/1.35 var(--ui);color:#6b6152}
+.ap-go{margin-top:20px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;border:0;border-radius:14px;cursor:pointer;
+  background:#1f1a14;color:#fff;font:700 clamp(18px,1.5vw,22px)/1.2 var(--ui);text-align:left;box-shadow:0 4px 0 #000,0 10px 22px rgba(0,0,0,.3);transition:translate .12s ease,box-shadow .12s ease}
+.ap-go:hover{translate:0 -2px;box-shadow:0 6px 0 #000,0 14px 26px rgba(0,0,0,.35)}
+.ap-go:active{translate:0 2px;box-shadow:0 2px 0 #000}
+.ap-go i{font-style:normal;font-size:28px;line-height:1}
+.ap-keys{display:block;margin-top:9px;text-align:center;font:500 13px var(--ui);color:#7a6f5f}
+.aipanel[hidden],.ap-go[hidden],.ap-keys[hidden]{display:none}
+/* each step comes in after the one before, so the viewer reads them in order */
+.aipanel.in .ap-s{animation:apin .5s cubic-bezier(.3,.9,.3,1) both;animation-delay:calc(.25s + var(--i) * .45s)}
+.aipanel.in h2{animation:apin .4s ease both}
+@keyframes apin{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.aipanel.in .ap-s,.aipanel.in h2{animation:none}}
+/* in setup the panel is a note taped on the painting, beside her phone */
+.aipanel[data-kind="setup"]{z-index:7;padding:22px 24px 18px;rotate:-.6deg}
+.aipanel[data-kind="setup"] h2{font-size:clamp(19px,1.6vw,25px);margin:10px 0 12px}
+.aipanel[data-kind="setup"] .ap-s{grid-template-columns:64px minmax(0,1fr);padding:9px 0}
+.aipanel[data-kind="setup"] .ap-tx b{font-size:clamp(14.5px,1.15vw,17px)}
+body:not(.setup-panel) .aipanel[data-kind="setup"]{display:none}
+body.lifting .aipanel{display:none}
+
+/* (Dec 11) the way out to the try page, on the title and on the last card: a plain link, not a button */
+.try-link{display:inline-block;margin-top:18px;font:600 16px/1.3 var(--ui);color:#1e6e6b;text-decoration:underline;text-underline-offset:4px;
+  opacity:0;animation:rise .6s ease 3.9s forwards}
+.story.cine .try-link{opacity:1;animation:none}
+dialog.endcard.slogan .try-link{color:#1e6e6b;opacity:1;animation:none}
+@media (prefers-reduced-motion:reduce){.try-link{animation:none;opacity:1}}
+
+/* (Dec 11) setup: the painting sinks into the bottom-right corner, dimmed; her phone and the card are the scene */
+.sp-card{transition:opacity .3s ease .1s,scale .9s cubic-bezier(.45,0,.2,1),filter .9s ease,translate .9s cubic-bezier(.45,0,.2,1)}
+body.sp-small .setup-pic{z-index:23}
+body.sp-small .sp-card{scale:var(--sps,.28);translate:var(--spx,0) var(--spy,0);rotate:-1.4deg}
+.sp-card.sp-measure{translate:0 0!important;scale:1!important;rotate:0deg!important;transition:none!important}
+body.dana-focus.dana-first #col-dana{z-index:24}
+body.sp-small .sp-tag,body.sp-small .sp-tape{opacity:0!important;animation:none!important;transition:opacity .3s ease}
+@media (prefers-reduced-motion:reduce){.sp-card{transition:none}}
+.aipanel[data-kind="setup-focus"] h2{margin-bottom:8px}
+.ap-count{margin:0 0 14px;font:800 clamp(17px,1.35vw,21px)/1.2 var(--ui);color:#1e6e6b}
+.ap-count[hidden]{display:none}
+
+/* (Dec 11, second pass) setup: her phone is seen only once the painting is in its corner, and it rises in its place */
+body.dana-first.sp-small:not(.dana-focus) #dana-side{opacity:0;animation:none}
+@media (prefers-reduced-motion:no-preference){body.dana-first.dana-focus #dana-side{animation:phoneRise .6s cubic-bezier(.2,.8,.2,1) both}}
+/* a beat or news waits on her closed phone: it rings (shakes) until it is opened */
+@media (prefers-reduced-motion:no-preference){.family.docked #dana-chip.news .dphone{animation:ringPhone 2.4s ease-in-out .4s infinite}}
+@keyframes ringPhone{0%,40%,100%{rotate:0deg}4%{rotate:-14deg}8%{rotate:12deg}12%{rotate:-10deg}16%{rotate:8deg}20%{rotate:-5deg}24%{rotate:0deg}}
+
+/* (Dec 11) a new day's title holds the day and the hour: wider paper, so "Thursday · 6:00 AM" is not cut */
+.daycard b,.daycard span{width:clamp(380px,46vw,700px)}
+.daycard b{font-size:clamp(30px,3.6vw,56px)}
+body.pair-out.sp-small .setup-pic,body.pairing.sp-small .setup-pic{z-index:33}   /* above the opening backdrop while it travels (no blink) */
+
+/* Recording mode (?video): what a presenter needs and a film does not is put away. HeatCare's light, the "simulated"
+   labels and the AI tag stay. The buttons are still there for the page itself to press. */
+body.video .guide,body.video .hc-frame{opacity:0!important;pointer-events:none}
+body.video #hint-line,body.video #btn-next,body.video #btn-presenter,body.video #sim-note,body.video .scen .sep{visibility:hidden}
+body.video .ap-steps,body.video .ap-count,body.video .ap-go,body.video .ap-keys{display:none}
+body.video .aipanel h2{margin-bottom:0}
+body.video-auto,body.video-auto *{cursor:none!important}

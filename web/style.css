@@ -281,3 +281,13 @@ dialog .ctl.primary{background:#0b1222;color:#fff;border-color:#0b1222}
 .word.logo img{display:block;height:30px;width:auto}
 .avatar.logo{background:none}
 .avatar.logo img{display:block;width:100%;height:100%}
+
+/* Areas that scroll inside a phone, the tablet, the pharmacy page or a card: a thin rounded bar that stays in view,
+   never the wide grey bar of the operating system. (Dana's app page draws its own thumb: app/app.js scrollCue.) */
+:is(.screen,.sheet,.picklist,.thread,.tab-screen,.e-card,.pops .pop,.rxportal .plist,.rxportal .dscroll,.rxportal .prev)::-webkit-scrollbar{width:7px;height:7px}
+:is(.screen,.sheet,.picklist,.thread,.tab-screen,.e-card,.pops .pop,.rxportal .plist,.rxportal .dscroll,.rxportal .prev)::-webkit-scrollbar-track{background:transparent}
+:is(.screen,.sheet,.picklist,.thread,.tab-screen,.e-card,.pops .pop,.rxportal .plist,.rxportal .dscroll,.rxportal .prev)::-webkit-scrollbar-thumb{background:rgba(60,48,36,.34);border-radius:4px;border:1.5px solid transparent;background-clip:padding-box}
+:is(.screen,.sheet,.picklist,.thread,.tab-screen,.e-card,.pops .pop,.rxportal .plist,.rxportal .dscroll,.rxportal .prev)::-webkit-scrollbar-thumb:hover{background-color:rgba(60,48,36,.6)}
+@supports not selector(::-webkit-scrollbar){
+  :is(.screen,.sheet,.picklist,.thread,.tab-screen,.e-card,.pops .pop,.rxportal .plist,.rxportal .dscroll,.rxportal .prev){scrollbar-width:thin;scrollbar-color:rgba(60,48,36,.4) transparent}
+}

@@ -95,7 +95,9 @@ class DemoSession:
             self.extra = {"dana_called": None, "arranged": None, "police": {}, "rx_silent": None,
                           "rx_arranged": {}, "walter_retry": None, "walter_run": 0,
                           # Walter said he needs help: on the same call he can be put through to 911 (he chooses)
-                          "walter_offer": False, "walter_911": None, "rx_review": None}
+                          "walter_offer": False, "walter_911": None, "rx_review": None,
+                          # the numbers Dana called from the card with places: {"pharmacy": "10:17", "place": "ride"}
+                          "calls": {}}
             self.history = []                   # snapshots before each step, for Undo (a presenter's tool, not the product's)
             self.checkpoint = None              # the story right after Thursday's check-in went out: "Try another path"
             self.replays = 0
@@ -178,7 +180,7 @@ class DemoSession:
             call = self.pending["elena"]["call"]
             if call == "request" and not rosa.get("ask_button_used"):
                 call = "request_auto"                                    # nobody asked: the 30 minutes ran out
-            who.append(("elena", f"elena_{call}"))
+            who.append(("elena", f"elena_{self.pending['elena']['call']}_again" if self.pending["elena"].get("again") else f"elena_{call}"))
         # Rosa's street first, then Walter's: the stage tells one street's story at a time (it starts on Rosa's)
         if rosa["state"] == "AWAITING_ELDER":
             who.append(("rosa", "rosa"))
@@ -194,7 +196,7 @@ class DemoSession:
         elif summary and not summary["done"]:                 # the last rung: the number for Mesa police, and what to say
             who.append(("dana", f"summary_{summary['why']}"))
         if "walter" in self.pending:
-            who.append(("walter", "walter"))
+            who.append(("walter", "walter_again" if self.pending["walter"].get("again") else "walter"))
         if self.extra.get("walter_offer"):                   # he needs help: 911 now, on the same call, if he chooses
             who.append(("walter", "walter_offer"))
         step = self._rx_step()
@@ -205,6 +207,9 @@ class DemoSession:
             who.append(("pharmacy", f"pharmacy_{said}" if said in ("ac", "help") else "pharmacy"))
         # each line with whose street it belongs to, so the stage can tell one street's story at a time
         hints = [(person, data.HINTS[key]) for person, key in who]
+        for n, (person, key) in enumerate(who):               # a second call says when the first one was, and how long ago
+            if key.endswith("_again"):
+                hints[n] = (person, data.HINTS[key].format(**{k: self.pending[person]["again"][k] for k in ("time", "gap")}))
         called = self.extra["dana_called"]
         if called and who and who[0] == ("dana", "dana"):     # she tried her mom herself: said, with what HeatCare does about it
             hints[0:1] = [("dana", data.HINTS["dana_called"].format(time=called)), ("dana", data.HINTS["dana_called_tip"])]
@@ -360,7 +365,9 @@ class DemoSession:
             text, log = data.OUTCOME["follow_up"], self._rx_log("rosa")
             at = log["time"] if log else arranged["time"]
             return {"key": f"{self.runs}-{self.replays}-follow_up", "path": "follow_up", "time": at, "minutes": None,
-                    "head": text["head"].format(time=at), "after": "", "how": text["how"].format(time2=arranged["time"]),
+                    "head": text["head"].format(time=at), "after": "",
+                    "how": (text["how_help"].format(help=data.WALTER_HELP[arranged["what"]], time2=arranged["time"]) if arranged.get("what")
+                            else text["how"].format(time2=arranged["time"])),       # the place she called is the help she arranged
                     "other": self._other(text), "title": text["head"].format(time=at), "rows": self._recap("follow_up", arranged=arranged),
                     "bridge": self._bridge(True)}
         by = rosa.get("closed_by")
@@ -436,7 +443,12 @@ class DemoSession:
             if self.called_911:
                 tags.append({"who": "elena", "time": self.called_911, "text": F["called_911"]})
             arranged = self.extra["arranged"]
-            if arranged and arranged["kind"] == "ac":
+            if arranged and arranged["kind"] == "follow_up" and (self.extra.get("calls") or {}).get("pharmacy"):
+                # what she did was call the pharmacy; the engine's "reached" event only closes the check-in behind it
+                last = next((t for t in reversed(tags) if t["text"] == F["primary_tap_reached"]), None)
+                if last:
+                    last.update(text=F["dana_rx_call"], time=self.extra["calls"]["pharmacy"])
+            if arranged and (arranged["kind"] == "ac" or arranged.get("what")):
                 tags.append({"who": "dana", "time": arranged["time"], "text": F["dana_loaner" if self._loaner() else "dana_ride"]})
             if police:
                 tags.append({"who": "dana", "time": police, "text": F["dana_police"]})
@@ -450,6 +462,12 @@ class DemoSession:
                 tags.append({"who": "pharmacy", "time": police, "text": F["rx_police"]})
         if police:
             tags.append({"who": "police", "time": None, "text": F["found"].format(obj=obj)})
+        n = 1
+        while len(tags) > 8 and n < len(tags):                # too long: a step said twice in a row is said once
+            if tags[n]["who"] == tags[n - 1]["who"] and tags[n]["text"] == tags[n - 1]["text"]:
+                del tags[n - 1]
+            else:
+                n += 1
         if len(tags) > 8:                                     # the start and the end matter most
             tags = tags[:3] + tags[-5:]
         if tags:
@@ -462,7 +480,7 @@ class DemoSession:
             return out
         path, rosa, D = out["path"], self.episodes["rosa"], data.ENDING["did"]
         arranged = self.extra["arranged"]
-        ac = bool(arranged and arranged["kind"] == "ac")
+        ac = bool(arranged and (arranged["kind"] == "ac" or arranged.get("what")))      # Dana called a place: that is the picture
         pid = {"self": "rosa_self", "auto": "rosa_elena_ok", "asked": "rosa_elena_ok", "reached_help": "rosa_elena_stays",
                "reached": "rosa_dana", "reached_last": "rosa_dana", "pharmacist": "rosa_pharmacist",
                "pharmacist_last": "rosa_pharmacist", "pharmacist_alone": "rosa_pharmacist", "follow_up": "rosa_pharmacist",
@@ -545,7 +563,7 @@ class DemoSession:
         pictures, captions = list(E["pictures"][pid]), list(E["captions"].get(pid, []))
         if end == "police" and (self._outcome() or {}).get("path") == "police":   # both were found by police: one hospital room
             pictures[-1:], captions[-1:] = list(E["pictures"]["both_hospital"]), [E["captions"]["both_hospital"]]
-        return {"key": f"{self.runs}-{self.replays}-walter-{end}-{what}-{log['id'] if log else 0}", "end": end,
+        return {"key": f"{self.runs}-{self.replays}-{self.extra['walter_run']}-walter-{end}-{what}-{log['id'] if log else 0}", "end": end,
                 "title": title, "rows": rows, "ending": pid, "pictures": pictures,
                 "captions": captions, "did": did,
                 "without": None if end == "self" else E["without_walter"],
@@ -572,7 +590,8 @@ class DemoSession:
             "pharmacist_alone": lambda: [row("heatcare", "hc_alert", at), row("dana", "dana_none"), row("pharmacy", "rx_reached", end)],
             "pharmacist": lambda: [row("heatcare", "hc_alert", at), row("pharmacy", "rx_reached", end)],
             "follow_up": lambda: [row("pharmacy", "rx_follow", log["time"] if log else None), row("heatcare", "hc_places"),
-                                  row("dana", "dana_arranged", arranged["time"] if arranged else None)],
+                                  row("dana", "dana_ac" + self._loaner() if arranged and arranged.get("what") else "dana_arranged",
+                                      arranged["time"] if arranged else None)],
             "help911": lambda: [row("elena", "elena_help"), row("heatcare", "hc_told"), row("elena", "elena_911", self.called_911)],
         }.get(path)
         if not rows:
@@ -642,13 +661,22 @@ class DemoSession:
             return None
         text = data.REFERRAL[kind]
         at = log["time"] if log else ""
+        calls = self.extra.get("calls") or {}
+        rx_at, place = calls.get("pharmacy"), calls.get("place")
+        pharmacy = None
+        if kind == "follow_up":                               # her pharmacy first: what she hears is why the places matter
+            pharmacy = {"name": data.PHARMACY, "calling": f"Calling {data.PHARMACY}… (simulated)",
+                        "done": text["called"].format(time=rx_at) if rx_at else None,
+                        "heard": copy.deepcopy(text["heard"]) if rx_at else None}
+        # the tip follows the step she is at: the pharmacy, then one of the two places, then the button
+        tip = (data.REFERRAL["tip_after"] if place else data.REFERRAL["ac"]["tip"] if kind == "ac" or rx_at else text["tip"])
         return {"key": f"{self.runs}-{self.replays}-referral-{kind}", "kind": kind, "title": text["title"],
                 "lead": text["lead"].format(time=at, pharmacy_phone=data.PHARMACY_PHONE), "lead2": text.get("lead2"),
-                "places": copy.deepcopy(data.PLACES),
-                "pharmacy": {"name": data.PHARMACY, "calling": f"Calling {data.PHARMACY}… (simulated)"} if kind == "follow_up" else None,
-                "button": data.REFERRAL["button"], "tip": text["tip"], "line": data.HINTS[f"referral_{kind}"],
-                # Rosa's AC: which place Dana calls is her choice of help, so the button waits for a call
-                "need_call": kind == "ac", "tip_after": data.REFERRAL["tip_after"] if kind == "ac" else None,
+                "places": copy.deepcopy(data.PLACES), "pharmacy": pharmacy,
+                "called": {"pharmacy": rx_at, "place": place},
+                "button": data.REFERRAL["button"], "tip": tip, "line": data.HINTS[f"referral_{kind}"],
+                # which place Dana calls is her choice of help, so the button waits for one call (and only one)
+                "need_call": True, "tip_after": data.REFERRAL["tip_after"],
                 "done": data.REFERRAL["done"].format(time=arranged["time"]) if arranged else None}
 
     @staticmethod
@@ -800,8 +828,9 @@ class DemoSession:
             rosa_line = text["rosa"]["reached" + ac]
         elif path in ("pharmacist", "pharmacist_last", "pharmacist_alone"):
             rosa_line = text["rosa"]["pharmacist" + ac]
-        elif path == "follow_up":
-            rosa_line = text["rosa"]["follow_up"]
+        elif path == "follow_up":                            # the place Dana called is named, as on Walter's street
+            rosa_line = (text["rosa"]["follow_up_help"].replace("{help}", data.WALTER_HELP[arranged["what"]]) if arranged and arranged.get("what")
+                         else text["rosa"]["follow_up"])
         elif path == "police":
             rosa_line = text["rosa"]["police_replied" if self._replied("rosa") else "police"]
         else:
@@ -923,8 +952,26 @@ class DemoSession:
 
     def _ring(self, who: str, kind: str, text: str, at: datetime.datetime):
         self._end_ring(who, "ended")
+        missed = self._missed(who, kind, at)                  # (looked up before this call joins the feed)
         item = self._post(who, "call", text, at, call=kind, state="ringing")
         self.pending[who] = {"call": kind, "feed_id": item["id"], "expires": (at + RING).isoformat()}
+        if missed:
+            self.pending[who]["again"] = missed
+
+    def _missed(self, who: str, kind: str, at: datetime.datetime):
+        """This call comes after one of the same kind that nobody picked up today: when that was, and how long ago,
+        in the words the phone shows. None for a first call."""
+        same = (kind, "first") if kind == "second" else (kind,)          # Walter's two calls are named first and second
+        last = next((i for i in reversed(self.feeds[who]) if i["kind"] == "call" and i.get("call") in same), None)
+        if not last or last.get("state") != "no answer" or last["day"] != _day(at):
+            return None
+        minutes = int((at - datetime.datetime.fromisoformat(last["at"])).total_seconds() // 60)
+        if minutes <= 0:
+            return None
+        A = data.AGAIN
+        gap = ((A["hour"] if minutes == 60 else A["hours"].format(n=minutes // 60)) if minutes % 60 == 0
+               else A["minute"] if minutes == 1 else A["minutes"].format(n=minutes))
+        return {"time": last["time"], "gap": gap, "missed": A["missed"].format(time=last["time"]), "line": A["line"].format(gap=gap)}
 
     def _end_ring(self, who: str, state: str):
         ring = self.pending.pop(who, None)
@@ -1223,12 +1270,32 @@ class DemoSession:
         referral = self._referral()
         if not referral or referral["done"]:
             raise _conflict("There is nothing to arrange now.")
-        what = payload.get("what") if payload.get("what") in ("ride", "loaner") else None
+        what = (self.extra.get("calls") or {}).get("place") or (payload.get("what") if payload.get("what") in ("ride", "loaner") else None)
         if referral["kind"] == "ac" and not what:             # (an older page sends no place: a 211 ride, as before)
             what = "ride"
         self.extra["arranged"] = {"kind": referral["kind"], "time": self.now.strftime("%H:%M"), "what": what}
         if referral["kind"] == "follow_up" and self.episodes["rosa"]["state"] in _OPEN:
             self._send("rosa", "primary_tap_reached")
+
+    def _dana_ring(self, payload):
+        """Dana calls a number on the card with places (simulated: nobody is called, and HeatCare sends nothing).
+        After "needs follow-up" her pharmacy comes first; then one place, once: it is the help she arranges."""
+        referral, what = self._referral(), payload.get("what")
+        if not referral or referral["done"]:
+            raise _conflict("There is nobody to call now.")
+        calls = self.extra.setdefault("calls", {})
+        if what == "pharmacy":
+            if referral["kind"] != "follow_up" or calls.get("pharmacy"):
+                raise _conflict("That call is already made.")
+            calls["pharmacy"] = self.now.strftime("%H:%M")
+        elif what in ("ride", "loaner"):
+            if referral["kind"] == "follow_up" and not calls.get("pharmacy"):
+                raise _conflict("Call the pharmacy first.")
+            if calls.get("place"):
+                raise _conflict("One place is already called.")
+            calls["place"] = what
+        else:
+            raise HTTPException(status_code=400, detail="No such number")
 
     def _dana_call_police(self, _payload):
         """Dana asks Mesa police to check on her mom (her own call, simulated). HeatCare calls no one: nothing is

@@ -57,7 +57,9 @@ class ClockBody(BaseModel):
 def demo_state(since: int | None = None, session: DemoSession = Depends(session_of)) -> dict:
     if since is not None and since == session.version:
         return {"version": session.version, "changed": False}
-    return session.state()
+    # "visitor": a public link, one story per visitor. The stage starts every opening at the title card then (it
+    # resets this visitor's story on load): a link somebody opens again must not resume in the middle of a story.
+    return {**session.state(), "visitor": per_visitor()}
 
 
 @router.post("/api/demo/act")
